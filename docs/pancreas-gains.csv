@@ -1,0 +1,8 @@
+design,train,test,phase,training_interval,training_people_min,training_people_max,peptide_gain_min,peptide_gain_max,ratio_gain_min,ratio_gain_max
+excluded-study,UPF+LCLF+Luukkonen,Bath,fasting,entry-first,43,43,2.622233,2.622233,-1.564433,-1.564433
+excluded-study,Bath+LCLF+Luukkonen,UPF,fasting,entry-first,75,75,2.484892,2.484892,-1.403170,-1.403170
+excluded-study,Bath+UPF+Luukkonen,LCLF,fasting,entry-first,78,78,2.272436,2.272436,-1.536648,-1.536648
+excluded-study,Bath+UPF+LCLF,Luukkonen,fasting,entry-first,83,83,1.705980,1.705980,-0.743617,-0.743617
+held-out-person-and-visit,Bath,Bath,fasting,entry-first,49,50,0.744358,1.463388,-1.116236,-0.110451
+held-out-person-and-visit,Bath,Bath,meal-0-30,entry-first,46,47,1.071537,1.499165,-2.235471,-1.648212
+held-out-person-and-visit,Bath,Bath,meal-0-120,entry-first,46,47,0.546304,0.775556,-0.324785,-0.142743

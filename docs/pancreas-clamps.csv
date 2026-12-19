@@ -1,0 +1,13 @@
+train,test,visit,model,people,source_entry_gain,mean_entry_gain,mean_visit_gain,mean_high_pmol_l,mae_pmol_l,rmse_pmol_l,bias_pmol_l
+Oxford,Maastricht,second,other-study-high-mean,8,12.387917,9.534500,9.310500,356.047500,351.890000,357.951105,351.890000
+Oxford,Maastricht,second,carry-entry-high,8,12.387917,9.534500,9.310500,356.047500,52.770000,59.993430,18.975000
+Oxford,Maastricht,second,other-study-dose-gain,8,12.387917,9.534500,9.310500,356.047500,92.322500,100.896949,92.322500
+Oxford,Maastricht,second,carry-entry-dose-gain,8,12.387917,9.534500,9.310500,356.047500,32.085000,45.218480,6.720000
+Oxford,Maastricht,third,other-study-high-mean,8,12.387917,9.534500,8.726000,336.172500,371.765000,374.189924,371.765000
+Oxford,Maastricht,third,carry-entry-high,8,12.387917,9.534500,8.726000,336.172500,38.850000,46.362688,38.850000
+Oxford,Maastricht,third,other-study-dose-gain,8,12.387917,9.534500,8.726000,336.172500,109.857500,116.222899,109.857500
+Oxford,Maastricht,third,carry-entry-dose-gain,8,12.387917,9.534500,8.726000,336.172500,24.255000,27.717240,24.255000
+Maastricht,Oxford,second,other-study-high-mean,24,9.534500,12.387917,12.584177,652.091667,277.069167,300.732800,-277.069167
+Maastricht,Oxford,second,carry-entry-high,24,9.534500,12.387917,12.584177,652.091667,105.387500,166.256149,55.845833
+Maastricht,Oxford,second,other-study-dose-gain,24,9.534500,12.387917,12.584177,652.091667,123.942083,150.215297,-121.987083
+Maastricht,Oxford,second,carry-entry-dose-gain,24,9.534500,12.387917,12.584177,652.091667,59.483750,74.943941,-7.850417

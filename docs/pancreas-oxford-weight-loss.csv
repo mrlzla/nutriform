@@ -1,0 +1,13 @@
+sample,session,stage,people,mean_isr_log_change,mean_insulin_log_change,mean_basal_apparent_clearance_log_change,insulin_persistence_mae_log,insulin_fixed_basal_clearance_mae_log
+all-figure-7,day,basal,11,-0.057905,-0.501132,0.443227,0.644489,0.546575
+all-figure-7,day,low,11,-0.186625,-0.089331,,0.423538,
+all-figure-7,day,high,11,-0.316988,-0.027553,,0.247745,
+all-figure-7,night,basal,11,-0.281824,-0.522781,0.240957,0.594732,0.499457
+all-figure-7,night,low,11,-0.492775,-0.132091,,0.364604,
+all-figure-7,night,high,11,-0.165504,0.003117,,0.223966,
+linked-to-figure-5,day,basal,10,-0.081707,-0.598750,0.517043,0.661433,0.571739
+linked-to-figure-5,day,low,10,-0.173433,-0.076265,,0.443892,
+linked-to-figure-5,day,high,10,-0.294957,-0.031234,,0.271594,
+linked-to-figure-5,night,basal,10,-0.290193,-0.561087,0.270894,0.640232,0.543561
+linked-to-figure-5,night,low,10,-0.523603,-0.150031,,0.396335,
+linked-to-figure-5,night,high,10,-0.184256,0.015694,,0.234097,
