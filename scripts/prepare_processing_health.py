@@ -23,6 +23,10 @@ def measurements(folder, year, letter, tables):
 
     with ThreadPoolExecutor(4) as pool:
         labs = pd.concat(list(pool.map(load, names)), axis=1)
+    # CDC GLU_E analytic notes, Roche 911 to ModP plasma glucose (mg/dL).
+    # GLU_F insulin already incorporates the CDC cross-assay adjustment.
+    if year == 2005:
+        labs["LBXGLU"] += 1.148
     # Include caloric beverages. Exclude plain water and other zero-energy items.
     items = pd.read_sas(folder / f"DR1IFF_{letter}.xpt")
     mass = items[items.DR1IKCAL > 1e-8].groupby("SEQN").DR1IGRMS.sum()
