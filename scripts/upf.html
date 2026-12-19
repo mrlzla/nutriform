@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eating speed and food processing · NutriForm</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1070px;padding:36px 5%;background:#fafaf7;color:#17363b;font:16px/1.53 system-ui}
+small{font-size:12px;color:#0f7065;font-weight:650;letter-spacing:1.6px}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p{color:#486164;max-width:83ch;margin:9px 0 16px}
+h2{font-size:21px;margin:12px 0}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+label{flex:1;min-width:210px;font-size:13px;font-weight:600}
+select{appearance:auto;width:100%;margin-top:5px;padding:10px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px}
+section{border-top:1px solid #bfd0ca;margin:24px 0;padding-top:16px}
+#limit{background:#f6eddf;border-left:3px solid #ac6534;padding:12px 18px;max-width:none;color:#69421e}
+.grid{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);gap:25px}
+.bar{display:grid;grid-template-columns:minmax(115px,26%) 1fr 85px;gap:14px;align-items:center;margin-top:8px;font-size:15px}
+.bar i{display:block;height:16px;background:#96adb6}.bar.model i{background:#09776a}
+b,td{font-variant-numeric:tabular-nums;text-align:right}
+.scroller{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid #d5dfda;text-align:right;padding:10px 8px;white-space:nowrap}th{font-size:13px}
+th:first-child,td:first-child,td:nth-child(2),th:nth-child(2){text-align:left}td:nth-child(5){color:#006f63;font-weight:600}
+summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
+@media(max-width:630px){body{padding:24px 4%}.grid{grid-template-columns:1fr;gap:0}.bar{font-size:13px;grid-template-columns:114px 1fr 69px;gap:6px}table{font-size:13px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; EXCLUDED STUDIES</small>
+<h1>Food processing and intake</h1>
+<p>Explore which changes in food structure, eating speed and composition helped predict other experiments. Separate panels cover chemical exposures and intestinal markers.</p>
+<nav><label>Question<select id="group"></select></label><label>Comparison<select id="test"></select></label></nav>
+<section aria-live="polite">
+<small id="kind"></small><h2 id="title"></h2>
+<p id="interpret"></p>
+<div id="bars"></div>
+<p id="wins"></p>
+<div class="grid"><div><small>CALIBRATION</small><p id="fit"></p></div><div><small>EXCLUDED</small><p id="holdout"></p></div></div>
+<p id="limit"></p>
+</section>
+<section>
+<h2>What happened in the excluded studies?</h2>
+<p id="scale"></p>
+<div class="scroller"><table><thead><tr><th>Study group</th><th>Contrast</th><th>Observed</th><th>Reference</th><th>Model</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section><details><summary>Portion calculations and assay limitations</summary><pre id="details"></pre></details></section>
+<p>These are retrospective group comparisons. Repeated rows and alternate comparators can use the same participants. An estimate of chemical intake does not determine absorbed dose or disease risk.</p>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const groups=[
+ ['Meal intake',['Meal','Meal vs zero','Meal vs texture alone','Meal vs Bolhuis contrast','Meal without Teo','Measured pace'],'Percentage change relative to the softer meal. A negative value means fewer calories consumed.'],
+ ['Structure and eating rate',['Structure to rate'],'Percentage change in grams per minute relative to the softer food.'],
+ ['Energy density',['Density','Density vs fixed mass','Daily density'],'The first two tests increase offered energy density. The last reduces it by 25% over two days.'],
+ ['Daily intake',['Daily','Food processing'],'The texture comparison measures a percentage change. The complete-diet comparison measures excess kcal per day.'],
+ ['Satiety',['Satiety','Satiety vs none'],'Positive values indicate fewer calories consumed in the main course after eating a first course.'],
+ ['Frying products',['Edible polar material','TPC vs mixing'],'Total polar compounds as a percentage of the finished food’s lipid. The prepared foods share one group weight. This assay cannot quantify individual aldehydes.'],
+ ['Carrageenan and stool marker',data.scores.filter(x=>x.module.startsWith('UC ')).map(x=>x.module),'Fecal calprotectin in ulcerative colitis. Different doses and study lengths. The 2023 study found no significant difference.'],
+ ['Carrageenan and urinary marker',data.scores.filter(x=>x.module.startsWith('Urine ')).map(x=>x.module),'Exploratory comparison of means with approximate medians. A figure-reading range of 1.18 to 1.53 includes all three model values.']
+];
+function render(){
+ const name=el('test').value;
+ const s=data.scores.find(r=>r.module===name);
+ const panels=data.rows.filter(r=>r.split==='test'&&r.module===name);
+ el('kind').textContent='MEAN ABSOLUTE ERROR  /  '+s.unit;
+ el('title').textContent=s.endpoint;
+ el('interpret').textContent='Shorter bars mean lower error. Each test group has equal weight.';
+ el('bars').replaceChildren();
+ const max=Math.max(+s.model_mae,+s.baseline_mae);
+ for(const [label,val,cls] of [[s.reference,s.baseline_mae,'bar'],[s.rule,s.model_mae,'bar model']]){
+  const row=document.createElement('div');row.className=cls;
+  const i=document.createElement('i');i.style.width=100*val/max+'%';
+  const num=document.createElement('b');num.textContent=Number(val).toFixed(4);
+  row.append(label,i,num);el('bars').append(row)
+ }
+ el('wins').textContent='Lower model error in '+s.wins+' of '+s.n_groups+' excluded groups.';
+ el('fit').textContent=s.train_ids;el('holdout').textContent=s.test_ids;el('limit').textContent=s.limits;
+ el('scale').textContent=groups[el('group').selectedIndex][2];
+ const body=document.querySelector('tbody');body.replaceChildren();
+ for(const x of panels){
+  const row=body.insertRow();
+  for(const a of [x.study,x.arm,...[x.observed,x.baseline,x.model].map(v=>Number(v).toFixed(3))])row.insertCell().textContent=a;
+ }
+}
+function tests(){
+ const g=groups[el('group').selectedIndex];
+ el('test').replaceChildren();
+ for(const name of g[1])el('test').add(new Option(name,name));
+ render();
+}
+for(const g of groups)el('group').add(new Option(g[0]));
+el('details').textContent=data.details;el('test').onchange=render;el('group').onchange=tests;tests()
+</script></html>
