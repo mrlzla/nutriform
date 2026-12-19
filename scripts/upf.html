@@ -8,7 +8,7 @@ h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 
 p{color:#486164;max-width:83ch;margin:9px 0 16px}
 h2{font-size:21px;margin:12px 0}
 nav{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
-label{flex:1;min-width:210px;font-size:13px;font-weight:600}
+label{flex:1;min-width:210px;max-width:100%;font-size:13px;font-weight:600}
 select{appearance:auto;width:100%;margin-top:5px;padding:10px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px}
 section{border-top:1px solid #bfd0ca;margin:24px 0;padding-top:16px}
 #limit{background:#f6eddf;border-left:3px solid #ac6534;padding:12px 18px;max-width:none;color:#69421e}
@@ -23,7 +23,7 @@ summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:an
 </style>
 <main><small>NUTRIFORM &nbsp; / &nbsp; EXCLUDED STUDIES</small>
 <h1>Food processing and health</h1>
-<p>Explore which changes in food structure, eating speed and composition helped predict other experiments. Explore satiety, body composition, blood markers and cardiovascular events, then check the linked NHANES results below.</p>
+<p>Explore which changes in food structure, eating speed and composition helped predict other experiments. Compare adaptive expenditure, satiety hormones, protein, mitochondrial function, glycation and inflammation. The linked NHANES analysis appears below.</p>
 <nav><label>Question<select id="group"></select></label><label>Comparison<select id="test"></select></label></nav>
 <section aria-live="polite">
 <small id="kind"></small><h2 id="title"></h2>
@@ -54,7 +54,16 @@ summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:an
 <script>
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);
+const matching=re=>data.scores.filter(x=>re.test(x.module)).map(x=>x.module);
 const groups=[
+ ['Adaptive energy expenditure',matching(/^Adaptive expenditure in controlled/),'Observed intake changes drive both projections. The comparison retains the thermic effect of food and the changing cost of body mass.'],
+ ['Adaptive weight and fat in UPF trials',matching(/^Adaptive expenditure in UPF/),'Fixed intake uses the same 508 kcal/day from Hall in both trials. The other comparisons use intake reported during each excluded study. Predicting zero change gives MAE 1.03 kg for weight and 1.04 kg for fat.'],
+ ['Adaptive weight and inflammation',matching(/^Adaptive UPDATE/),'Eight-week UPF minus minimally processed CRP difference. The two comparisons use the same test. Only the weight model changes.'],
+ ['Satiety hormones',matching(/^(Longitudinal appetite|Fasting |Postprandial whey)/),'Fasting changes use measured weight loss. Meal responses are relative to the fasting value after taking whey. The pooled fasting error and individual hormone errors share observations.'],
+ ['Protein and intake',matching(/^(Protein source|Partial protein)/),'Positive source contrast means less intake after whey than casein. Protein leverage compares total calories with a 15% protein diet.'],
+ ['Mitochondrial adaptation',matching(/^(Training and |Detraining and )/),'Exercise studies. ATP, oxygen flux, coupling and whole-body substrate switching are distinct. Extra bars show other simple forecasts on the same held-out observations.'],
+ ['Dietary glycation products',matching(/^AGE clamp/),'High minus low diet change in clamp insulin sensitivity. Three compounds changed together. These tests reuse the same two trials and cannot isolate a single compound.'],
+ ['Inflammation and insulin resistance',matching(/^(Cross-lag|Visceral fat|Permeability and|LPS and)/),'The cross-lag tests transfer published coefficients. The other tests use concurrent changes in measured signals. None demonstrates a causal chain.'],
  ['Meal intake',['Meal','Meal vs zero','Meal vs texture alone','Meal vs Bolhuis contrast','Meal without Teo','Measured pace'],'Percentage change relative to the softer meal. A negative value means fewer calories consumed.'],
  ['Structure and eating rate',['Structure to rate'],'Percentage change in grams per minute relative to the softer food.'],
  ['Energy density',['Density','Density vs fixed mass','Daily density'],'The first two tests increase offered energy density. The last reduces it by 25% over two days.'],
@@ -78,14 +87,23 @@ function render(){
  el('title').textContent=s.endpoint;
  el('interpret').textContent='Shorter bars mean lower error. Each test group has equal weight.';
  el('bars').replaceChildren();
- const max=Math.max(+s.model_mae,+s.baseline_mae);
- for(const [label,val,cls] of [[s.reference,s.baseline_mae,'bar'],[s.rule,s.model_mae,'bar model']]){
+ const keys={
+  'Training and lipid-supported respiratory capacity':['Fixed capacity','Linear capacity'],
+  'Training and respiratory coupling control':['Fixed coupling'],
+  'Training and ex vivo mitochondrial ATP production':['Fixed ATP','Linear ATP'],
+  'Detraining and retained muscle ATP capacity':['Reset retained gain'],
+  'Training and insulin-stimulated metabolic flexibility':['Pooled flexibility']
+ };
+ const other=data.alternatives.filter(r=>(keys[name]||[]).includes(r.alternative))
+   .map(r=>[r.alternative,r.alternative_mae,'bar']);
+ const max=Math.max(+s.model_mae,+s.baseline_mae,...other.map(r=>+r[1]));
+ for(const [label,val,cls] of [[s.reference,s.baseline_mae,'bar'],...other,[s.rule,s.model_mae,'bar model']]){
   const row=document.createElement('div');row.className=cls;
   const i=document.createElement('i');i.style.width=100*val/max+'%';
   const num=document.createElement('b');num.textContent=Number(val).toFixed(4);
   row.append(label,i,num);el('bars').append(row)
  }
- el('wins').textContent='Lower model error in '+s.wins+' of '+s.n_groups+' excluded groups.';
+ el('wins').textContent='Lower model error in '+s.wins+' of '+s.n_groups+' groups vs '+s.reference+'.';
  el('fit').textContent=s.train_ids;el('holdout').textContent=s.test_ids;el('limit').textContent=s.limits;
  el('scale').textContent=groups[el('group').selectedIndex][2];
  const body=document.querySelector('tbody');body.replaceChildren();
