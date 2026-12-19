@@ -154,6 +154,7 @@ def report (data : Data) : Option (List String) := do
     let food ← fit train months .food
     let mut scores := [← compareModels test months false "clinical-vs-basic" .basic .clinical basic clinical,
       ← compareModels test months false "diet-vs-clinical" .clinical .food clinical food,
+      ← compareModels twice months true "two-vs-clinical" .clinical .repeat clinical food,
       ← compareModels twice months true "two-vs-one-recall" .food .repeat food food]
     if months ≤ 120 then
       let adapt ← update clinical (recent.filter (·.year ≤ 2005)) months
