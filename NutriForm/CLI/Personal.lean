@@ -1,6 +1,9 @@
 module
 public import NutriForm.Validation.PersonalTransfer
 public import NutriForm.Validation.MealPairs
+public import NutriForm.CLI.MealOptions
+public import NutriForm.Validation.PersonalProcessing
+public import NutriForm.Validation.ExerciseTiming
 public import NutriForm.CLI.PersonalDays
 public import NutriForm.Validation.PersonalMarkers
 
@@ -9,6 +12,8 @@ namespace CLI.Personal
 open NutriForm.Validation PersonalGlucose PersonalTransfer
 
 def help := "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv\n" ++
+  "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
+  "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
   "nutriform personal daily-fit | daily RESTING_KCAL FAT_KG DAILY.tsv"
 
 def modelHeader := "target\tprior\tpenalty\tcontext\tdecay\tradius\tmae\tconstant\tpre\ttrend\tcarbs"
@@ -105,7 +110,7 @@ def fileLines (file : String) : IO (List String) := do
   let text ← IO.FS.readFile file
   return (text.trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
 
-def forecastFile (path : String) : IO UInt32 := do
+def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
   let file := "data/curated/studies/personal-glucose.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Run from the repository root with the fitted model present."
@@ -114,6 +119,7 @@ def forecastFile (path : String) : IO UInt32 := do
   unless h == modelHeader do return 1
   let some avg := parseFit .average s | return 1
   let some peak := parseFit .peak t | return 1
+  if alternatives then return ← MealOptions.run path avg peak
   unless ← System.FilePath.pathExists path do IO.eprintln "Missing local meal history"; return 2
   let heading :: data ← fileLines path | return 2
   unless heading == historyHeader do IO.eprintln s!"Expected TSV columns {historyHeader}"; return 2
@@ -130,6 +136,12 @@ def forecastFile (path : String) : IO UInt32 := do
 
 def run (args : List String) : IO UInt32 := do
   match args with
+  | ["context-fit"] => MealOptions.exportModels
+  | ["compare",path] => forecastFile path true
+  | ["processing"] => PersonalProcessing.run
+  | "processing" :: rest => PersonalProcessing.scenario rest
+  | ["exercise"] => ExerciseTiming.run
+  | "exercise" :: rest => ExerciseTiming.scenario rest
   | ["pairs"] => MealPairs.run
   | ["context"] => ContextTransfer.run
   | ["glucose"] => PersonalTransfer.run

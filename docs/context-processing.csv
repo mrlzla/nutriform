@@ -1,0 +1,13 @@
+evaluation,comparison,source,test,endpoint,n_source,n_test,reference,alternative,predicted,factor,unchanged_mae,forecast_mae,unchanged_rmse,forecast_rmse
+leave_one_person_out,whole-to-blended-mixed-fruit,Hutchins 2025,Hutchins 2025,cgm_signed_mean_0_120_from_time_zero_mg_dl,14,15,11.544997,14.059674,,,4.241173,4.600412,5.755867,5.547311
+cohort_contrast,whole-to-blended-mixed-fruit-gi,Hutchins 2025,,capillary_gi_0_120,15,,56.522664,54.698328,,0.967724,,,,
+cohort_contrast,fresh-to-reheated-white-rice,Sonia 2015,,capillary_iauc_0_120_mmol_min_l,15,,152.000000,125.000000,,0.822368,,,,
+cohort_contrast,fresh-to-reheated-parboiled-rice,Lu 2017,,capillary_iauc_0_120_mmol_min_l,28,,94.900000,83.500000,,0.879874,,,,
+cohort_contrast,coarse-to-fine-cooked-wheat-porridge,Elbalshy 2021,,capillary_iauc_0_180_mmol_min_l,18,,369.000000,535.000000,,1.449864,,,,
+cohort_contrast,uncooked-to-cooked-coarse-wheat-porridge,Elbalshy 2021,,capillary_iauc_0_180_mmol_min_l,18,,94.000000,369.000000,,3.925532,,,,
+cohort_contrast,coarse-stoneground-to-fine-roller-milled-bread,Mete 2021,,capillary_iauc_0_180_mmol_min_l,23,,259.000000,282.000000,,1.088803,,,,
+cohort_contrast,less-processed-to-finely-milled-wholegrains,Aberg 2020,,cgm_iauc_0_180_mmol_min_l,28,,423.000000,466.000000,,1.101655,,,,
+cohort_contrast,whole-to-juiced-apple-peak,Guzman 2020,,plasma_maximum_0_120_mg_dl,58,,121.300000,121.200000,,0.999176,,,,
+excluded_study_transfer,whole-to-blended-mixed-fruit-gi,Hutchins 2025,Redfern 2017,capillary_gi_0_120,15,19,66.200000,32.700000,64.063316,0.967724,33.500000,31.363316,,
+excluded_study_transfer,fresh-to-reheated-white-rice,Sonia 2015,Lu 2017,capillary_iauc_0_120_mmol_min_l,15,28,94.900000,83.500000,78.042763,0.822368,11.400000,5.457237,,
+excluded_study_transfer,coarse-to-fine-cooked-wheat-porridge,Elbalshy 2021,Mete 2021,capillary_iauc_0_180_mmol_min_l,18,23,259.000000,282.000000,375.514905,1.449864,23.000000,93.514905,,
