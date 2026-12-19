@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Personal forecast validation</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:35px 5%;font:16px/1.53 system-ui;background:#faf9f5;color:#183636}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p,footer{color:#486164;max-width:86ch;margin:8px 0 16px}
+h2{font-size:20px;margin:12px 0 0}section{border-top:1px solid #bfd0ca;margin:18px 0;padding-top:6px}
+nav,.pick,.key{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:170px;max-width:100%;font-size:13px;font-weight:600}select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+aside{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;margin:18px 0;color:#693f19}
+.key{font-size:14px;gap:4px 20px}.key b{margin-right:4px}.plot{padding-right:17px}
+.row{display:grid;grid-template-columns:104px 1fr;align-items:center;font-size:14px}
+.lane{position:relative;height:48px;border-bottom:1px solid #c9d6d1;background:repeating-linear-gradient(90deg,#dbe4df 0 1px,transparent 1px 20%)}
+.lane:after{content:'';position:absolute;left:60%;height:100%;border-left:2px dashed #7b8b88}
+.lane i{position:absolute;font:600 16px/14px system-ui;transform:translateX(-50%);z-index:2}
+.axis{height:25px;position:relative;margin-left:104px;font-size:12px;color:#4f6664}
+.axis span{position:absolute;transform:translateX(-50%)}footer{font-size:13px}a{color:#14665b}
+@media(max-width:600px){body{padding:22px 4%}table,button,select{font-size:13px}label{min-width:137px}.row{grid-template-columns:85px 1fr;font-size:13px}.axis{margin-left:85px;font-size:10px}}
+</style>
+<main>
+<small>NUTRIFORM &nbsp; / &nbsp; WHOLE-STUDY VALIDATION</small>
+<h1>How much does personal history help?</h1>
+<p>Each study below was left out of training. The models could use a person’s earlier observations once the measurement window ended.</p>
+<nav aria-label="Comparison"></nav>
+<div class="pick">
+<label>Glucose response<select id="target"><option value="mean">Two-hour mean</option><option value="peak">Sampled peak</option></select></label>
+<label>Completed meals<select id="history"><option value="updated">One or more</option><option value="ten_plus">Ten or more</option></select></label>
+</div>
+<article aria-live="polite"></article>
+<footer>These are retrospective research estimates. Interval coverage can vary across people and studies.
+<a href="https://github.com/mrlzla/nutriform/blob/main/docs/HIERARCHY.md">Methods and study sources</a></footer>
+</main>
+<script>
+const data=__DATA__, $=q=>document.querySelector(q);
+const f=x=>Number(x).toFixed(2), pct=x=>(x*100).toFixed(1)+'%';
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const cohort=x=>x==='FoodYou'?'Food & You':x;
+const table=(heads,rows)=>'<div class="scroller"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const part=(head,note,body)=>'<section><h2>'+head+'</h2><p>'+note+'</p>'+body+'</section>';
+const styles={previous:['Previous model','●','#5b6274'],adaptive:['Adaptive','◆','#007365'],personal_rank:['Personal error rank','▲','#b34e17']};
+const names=Object.values(styles).map(x=>x[0]);
+function plot(rows){
+ const key=Object.values(styles).map(([name,s,c])=>'<span><b style="color:'+c+'">'+s+'</b>'+name+'</span>').join('');
+ const axis=[50,60,70,80,90,100].map(x=>'<span style="left:'+2*(x-50)+'%">'+x+'%</span>').join('');
+ const lines=[...new Set(rows.map(r=>r.study))].map(study=>{
+  const marks=rows.filter(r=>r.study===study).map((r,i)=>{
+   const [label,s,color]=styles[r.method];
+   return '<i title="'+label+' '+pct(r.coverage80)+'" style="color:'+color+';top:'+(1+15*i)+'px;left:'+(200*r.coverage80-100)+'%">'+s+'</i>';
+  }).join('');
+  return '<div class="row"><b>'+safe(study)+'</b><div class="lane">'+marks+'</div></div>';
+ }).join('');
+ return '<div class="key">'+key+'</div><div class="plot"><div class="axis">'+axis+'</div>'+lines+'</div>';
+}
+let page=0;
+function render(){
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(page===i)));
+ $('#history').parentElement.hidden=page>1;
+ $('#target').parentElement.hidden=page===3;
+ const target=$('#target').value, history=$('#history').value;
+ const cells=rows=>rows.filter(r=>r.target===target&&r.history===history);
+ let html='';
+ if(page===0){
+  const rs=cells(data.coverage);
+  html=part('How often did the interval contain the observation?', 'The dashed line marks the 80% target. The personal error rank uses earlier errors from the same recording after ten completed meals. It uses the adaptive interval before then.',plot(rs))+
+  part('Coverage and precision','Narrower intervals can miss more observations. The interval score penalizes both width and misses. Lower scores are better. Width is in mg/dL.',
+  table(['Excluded study','Method','People','Coverage','Mean width','Score'],rs.map(r=>[r.study,styles[r.method][0],r.people,pct(r.coverage80),f(r.mean_width),f(r.interval_score)])))+
+  '<aside>The rank method was tried after seeing differences across these cohorts. It needs a fresh test on new data.</aside>';
+ }else if(page===1){
+  const rows=cells(data.glucose);
+  html=part('Does fitting separate groups of coefficients help?', 'Mean absolute error in mg/dL. Positive gains favor the new grouped model over earlier personal slopes. SE measures variation in gain across participants.',
+  table(['Excluded study','People','Meals','Population','Previous','Grouped','Gain','SE'],rows.map(r=>[r.test,r.people,r.meals,f(r.frozen_mae),f(r.existing_slopes_mae),f(r.grouped_mae),f(r.gain),f(r.gain_se)])))+
+  part('How strongly did the model favor the population?', 'Higher precision keeps the personal correction closer to zero. Only training studies contributed to the selection out of 36 combinations.',
+  table(['Held out','Intercept','Glucose and carbs','Context'],rows.map(r=>[r.test,+r.intercept_precision,+r.core_precision,+r.context_precision])))+
+  '<aside>Small differences between the best training settings made the selected parameters sensitive to which studies were available.</aside>';
+ }else if(page===2){
+  const pick=r=>r.target===target+'_rise_mg_dl';
+  const rs=data.repeats.filter(pick);
+  for(const [key,name] of [['repeat','Second visit'],['third','Third visit'],['contrast','Difference between two foods']]){
+   const rows=rs.filter(r=>r.task===key);
+   html+=part(name, 'Mean absolute error in mg/dL. The 90% interval uses a fitted estimate of day-to-day variation.',
+   table(['Held out','People','Pairs or series','Previous','Hierarchical','Coverage','Width'],rows.map(r=>[cohort(r.test),r.people,r.comparisons,f(r.previous_mae),f(r.hier_mae),pct(r.hier_coverage),f(r.hier_width)])));
+  }
+  html+='<aside>The repeat estimate combines stable differences among people, foods and cohorts. It cannot isolate a biological effect unique to one person.</aside>';
+ }else{
+  const rs=data['intake-scores'];
+  for(const [key,name] of [['updated','After earlier intake records'],['entry','First day in the study'],['switch_day','First day after a diet change']]){
+   html+=part(name,'Mean absolute error in kcal/day. The final column measures coverage of the nominal 90% hierarchical interval.',
+   table(['Excluded trial','People','Days','Population','Period average¹','Hierarchical','Coverage'],rs.filter(r=>r.window===key).map(r=>[r.test,r.people,r.days,f(r.frozen_food_mae),f(r.running_period_mae),f(r.hier_mae),pct(r.coverage90)])));
+  }
+  html+='<aside>¹ The period average falls back to prior intake across periods at the switch and to an entry forecast on the first day. UPF tested food processing. LCLF compared low-carbohydrate and low-fat menus.</aside>';
+ }
+ $('article').innerHTML=html;
+}
+['Prediction intervals','Meal forecasts','Repeated breakfasts','Daily intake'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{page=i;render()};$('nav').append(b);
+});
+$('#target').onchange=$('#history').onchange=render;render();
+</script>
+</html>
