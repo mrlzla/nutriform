@@ -17,12 +17,12 @@ inductive Design where
   deriving Repr, DecidableEq
 
 inductive Scale where
-  | riskRatio | hazardRatio | rateRatio
+  | riskRatio | hazardRatio | rateRatio | meanRatio
   | percent | percentagePoints | mgDL | mmolL | nmolL | kg
   deriving Repr, DecidableEq
 
 def Scale.isRatio : Scale → Bool
-  | .riskRatio | .hazardRatio | .rateRatio => true
+  | .riskRatio | .hazardRatio | .rateRatio | .meanRatio => true
   | _ => false
 
 def Scale.nullValue (s : Scale) : Rat := if s.isRatio then 1 else 0
@@ -31,6 +31,7 @@ def Scale.unit : Scale → String
   | .riskRatio => "RR"
   | .hazardRatio => "HR"
   | .rateRatio => "rate ratio"
+  | .meanRatio => "ratio of means"
   | .percent => "%"
   | .percentagePoints => "percentage points"
   | .mmolL => "mmol/L"
