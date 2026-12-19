@@ -1,3 +1,4 @@
+import NutriForm.Validation.PersonalTransfer
 import NutriForm.Validation.MealHistory
 import NutriForm.Validation.SensorPanel
 import NutriForm.Validation.EatingBehavior
@@ -752,6 +753,7 @@ def main (args : List String) : IO UInt32 := do
   | [] | ["demo"] => demo
   | "food" :: rest => CLI.Food.main rest
   | "diet" :: rest => CLI.Diet.main rest
+  | ["personal","glucose"] => Validation.PersonalTransfer.run
   | ["meal-history"] => Validation.MealHistory.run false
   | ["meal-history","offsets"] => Validation.MealHistory.run true
   | ["sensor-panel"] => Validation.SensorPanel.run
