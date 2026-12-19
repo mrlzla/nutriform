@@ -1,5 +1,7 @@
 # Seven health questions, scoped decisions and excluded-study tests
 
+See [the larger longitudinal tests](PROSPECTIVE.md) for updated meal forecasts and separate cohorts with diabetes and cardiovascular follow-up.
+
 See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
 
 See [food processing and health outcomes](PROCESSING_HEALTH.md) for the linked mortality analysis, trial transfers, satiety and mitochondrial measurements.

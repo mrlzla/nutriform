@@ -1,5 +1,7 @@
 # Do glucose spikes add predictive information beyond glucose exposure?
 
+See [the larger longitudinal tests](PROSPECTIVE.md) for updated meal forecasts and separate cohorts with diabetes and cardiovascular follow-up.
+
 The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
 
 **The direct test found no reliable improvement in later insulin resistance. The available event data cannot settle the independent diabetes or cardiovascular question.** A sampled challenge peak, a fixed one-hour reading and an ordinary meal spike measure different things. These retrospective analyses do not test whether suppressing a spike prevents disease.

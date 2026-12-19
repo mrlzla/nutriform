@@ -1,5 +1,7 @@
 # Seed oils, food processing and heart disease
 
+See [the larger longitudinal tests](PROSPECTIVE.md) for updated meal forecasts and separate cohorts with diabetes and cardiovascular follow-up.
+
 See [food processing and health outcomes](PROCESSING_HEALTH.md) for the linked mortality analysis, trial transfers, satiety and mitochondrial measurements.
 
 See the [seven food processing mechanisms](UPF.md) for excluded-study tests of meal intake, frying products and intestinal markers.

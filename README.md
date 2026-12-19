@@ -2,6 +2,16 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## New longitudinal results
+
+[Methods and results](docs/PROSPECTIVE.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/prospective.html)
+
+Earlier meals improved glucose forecasts on average in each of four excluded studies. A shared cohort adjustment matched or beat personal updating in one of them. The longer-term tests cover 12,525 people in two diabetes surveys and 24,427 adults followed for cardiovascular mortality. These are separate analyses with different endpoints.
+
+Save the HTML file and open it locally, or run `python3 -B scripts/prospective_report.py` to regenerate it from aggregate results. The [meal histories](docs/meal-history.csv), [eating behavior experiments](docs/EATING_BEHAVIOR.md), [sensor comparisons](docs/SENSOR_PANEL.md), [diabetes analysis](docs/INCIDENT_DIABETES.md) and [mortality scores](docs/long-risk.csv) can be inspected without downloading participant files. New participant-level data and raw literature downloads remain in local caches outside Git.
+
+## Earlier models and tests
+
 The [participant-level validation report](docs/FEEDING_PANEL.md) covers two public dietary crossovers, three exercise trials, dynamic water and tissue changes, appetite, FTO interactions and prediction intervals. Run `python3 -B scripts/feeding_report.py` to generate the local explorer at `data/build/feeding.html`.
 
 The [six adaptation models](docs/ADAPTIVE_PROCESSING.md) cover energy expenditure, appetite hormones, protein, mitochondrial function, dietary glycation and inflammation. Their report includes the excluded-study results and runnable scenarios.
