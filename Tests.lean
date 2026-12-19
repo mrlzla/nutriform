@@ -996,3 +996,34 @@ open Validation.FeedingPanel
   (features .resistance .crossMarker {(default : Period) with
   early := 2000, baseHoma := some 2, baseCRP := some 1, homa := some 5})
 end PanelAssays
+
+namespace ProspectiveTests
+open Validation
+
+def firstMeal : MealHistory.Meal := ⟨"CGMacros",1,1,0,110,5,45,20⟩
+def laterMeal := {firstMeal with minute := 120, delta := 100}
+
+#guard MealHistory.forecast {} 10 (some 0) == 10
+#guard MealHistory.forecast (MealHistory.update {} 10 20) 5 (some 1) == 10
+#guard MealHistory.forecast (MealHistory.update {} 10 20) 5 none == 5
+#guard (MealHistory.sequence #[firstMeal, {laterMeal with minute := 119}] #[0,0,0,0]).isNone
+#guard (MealHistory.sequence #[firstMeal,laterMeal] #[0,0,0,0]).any fun s =>
+  s[1]?.any fun r => r.memory.n == 1 && r.memory.residual == 20
+#guard (MealHistory.sequence #[firstMeal,{laterMeal with session := 2}] #[0,0,0,0]).any fun s =>
+  s[1]?.any fun r => r.memory.n == 0
+#guard (MealHistory.fit #[firstMeal] "CGMacros").isNone
+#guard (MealHistory.parse "CGMacros\t1\t1\t0\t110\t5\t0\t20").isNone
+#guard (SensorPanel.parse "study\t1\t5\t0\t40\t0\tNA\tNA\t2").any fun p =>
+  (SensorPanel.featurePair .full p).isNone && (SensorPanel.featurePair .meal p).isSome
+#guard (IncidentDiabetes.parse "NHEFS\t1\t40\t0\t25000000\t7").any fun p =>
+  p.event 7 && !p.event 5
+#guard (IncidentDiabetes.parse "NLSY79\t1\t43\t0\t25000000\t0").any fun p => !p.event 7
+#guard (LongRisk.parse "bad").isNone
+#guard LongRisk.event 96 {(default : LongRisk.Exam) with cause := 5, months := 96}
+#guard !LongRisk.event 96 {(default : LongRisk.Exam) with cause := 1, months := 97}
+#guard !LongRisk.event 96 {(default : LongRisk.Exam) with cause := 2, months := 24}
+#guard (LongRisk.fit #[{(default : LongRisk.Exam) with year := 2005}] 96 .food).isNone
+#guard (LongRisk.update #[0] #[{(default : LongRisk.Exam) with year := 2007}] 96).isNone
+#guard EatingBehavior.relativeLift 100 150 == 0.5
+
+end ProspectiveTests
