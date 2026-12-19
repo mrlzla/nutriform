@@ -206,10 +206,22 @@ private def parseHistory (line : String) : Option (Input × Option Outcome) := d
   guard outcome.valid
   return (input,some outcome)
 
+/-- First ten forecasts use the source scale. Thereafter use the empirical
+    rank ceil(0.8*(n+1)). No exchangeability guarantee for a time series. -/
+def cutoff (initial : Float) (past : Vec) : Float :=
+  if past.size < 10 then initial
+  else
+    let sorted := past.qsort (· < ·)
+    sorted[(4*(past.size+1)+4)/5-1]?.getD initial
+
+#guard cutoff 20 #[1,8,7,6,5,4,3,2,9] == 20
+#guard cutoff 20 #[1,8,7,6,5,4,3,2,9,10] == 9
+
 structure Estimate where
   population : Float
   point : Float
   radius : Float
+  pastRadius : Option Float
   deriving Repr
 
 def predict (target : Target) (m : Calibrated) (rows : Array (Input × Option Outcome)) : Option Estimate := do
@@ -217,24 +229,34 @@ def predict (target : Target) (m : Calibrated) (rows : Array (Input × Option Ou
   guard (pending.isNone && m.model.sourceLoss.isFinite && m.model.sourceLoss > 0)
   let mut profile ← AdaptiveGlucose.Profile.start m.model
   let mut pastError := 0.0
+  let mut scores : Vec := #[]
   for (x,y) in rows.pop do
     let y ← y
     guard y.valid
     let observed := if target == .average then y.meanRise else y.peakRise
     let p ← profile.next x
-    pastError := pastError + (p.estimate-observed).abs
+    let scale := forecastScale m.model.sourceLoss (AdaptiveGlucose.leverage p) scores.size pastError
+    let error := (p.estimate-observed).abs
+    guard (scale.isFinite && scale > 0 && error.isFinite)
+    scores := scores.push (error/scale)
+    pastError := pastError + error
     profile := {profile with state := ← PersonalGlucose.observe p observed}
   let p ← profile.next next
   let s := forecastScale m.model.sourceLoss (AdaptiveGlucose.leverage p) profile.state.count pastError
   let radius := m.adaptiveQuantile*s
   guard (radius.isFinite && radius > 0 && (p.estimate-radius).isFinite && (p.estimate+radius).isFinite)
-  return ⟨p.population,p.estimate,radius⟩
+  let localWidth := cutoff m.adaptiveQuantile scores * s
+  guard (localWidth.isFinite && localWidth ≥ 0)
+  return ⟨p.population,p.estimate,radius,if scores.size ≥ 10 then some localWidth else none⟩
 
 private def fileLines (path : String) : IO (List String) := do
   return ((← IO.FS.readFile path).trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
 
 private def describe (name : String) (r : Estimate) : String :=
-  s!"{name} predicted change {r.point} mg/dL (population {r.population}, empirical 80% band {r.point-r.radius} to {r.point+r.radius} mg/dL)"
+  let extra := match r.pastRadius with
+    | none => ""
+    | some w => s!"\nExploratory 80% band from this recording’s past errors {r.point-w} to {r.point+w} mg/dL"
+  s!"{name} predicted change {r.point} mg/dL (population {r.population}, empirical 80% band {r.point-r.radius} to {r.point+r.radius} mg/dL){extra}"
 
 def scenario (file : String) : IO UInt32 := do
   unless ← System.FilePath.pathExists modelFile do

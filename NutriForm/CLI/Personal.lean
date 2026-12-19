@@ -1,6 +1,6 @@
 module
 public import NutriForm.CLI.RepeatForecast
-public import NutriForm.Validation.AdaptiveBands
+public import NutriForm.Validation.LocalCoverage
 public import NutriForm.Validation.AdaptiveIntake
 public import NutriForm.Validation.MealSequence
 public import NutriForm.Validation.GastricFood
@@ -17,7 +17,7 @@ public import NutriForm.Validation.PersonalMarkers
 namespace CLI.Personal
 open NutriForm.Validation PersonalGlucose PersonalTransfer
 
-def hierarchyHelp := "nutriform personal hierarchy glucose | glucose-parameters | bands | calibrate | forecast HISTORY.tsv\n" ++
+def hierarchyHelp := "nutriform personal hierarchy glucose | glucose-parameters | bands | coverage | calibrate | forecast HISTORY.tsv\n" ++
   "nutriform personal hierarchy repeats | repeat-parameters | repeat-calibrate | intake | intake-parameters\n" ++
   RepeatForecast.help
 
@@ -25,6 +25,7 @@ def hierarchy : List String → IO UInt32
   | ["glucose"] => AdaptiveGlucose.run
   | ["glucose-parameters"] => AdaptiveGlucose.runParameters
   | ["bands"] => AdaptiveBands.run
+  | ["coverage"] => LocalCoverage.run
   | ["calibrate"] => AdaptiveBands.calibrate
   | ["forecast",path] => AdaptiveBands.scenario path
   | ["repeats"] => AdaptiveRepeat.run
