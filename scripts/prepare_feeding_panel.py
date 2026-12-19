@@ -58,6 +58,7 @@ def panel(study):
         w = read(z, "deltabw")
         fat = read(z, "deltafm" if first else "deltabc")
         glucose = read(z, "ogttindex" if first else "insulinindex")
+        labs = read(z, "bloodpartone" if first else "labblood")
         activity = read(z, "accelerometry" if first else "physicalactivity")
         chamber = read(z, "chamber" if first else "chamberhip")
         survey = read(z, "hungrysatiety")
@@ -114,6 +115,21 @@ def panel(study):
     require(out.drop(columns=["fat","met","rq","hunger","fullness"]).notna().all().all(), "Missing core")
     require(out.fat.isna().sum() == int(first), "Unexpected fat scans")
     require(out.hunger.isna().equals(out.fullness.isna()), "Incomplete rating pair")
+    # Match the two releases by their own lab dictionaries. Never replace
+    # a missing assay by a detection limit or a population mean.
+    if first:
+        col, value = "flag", "observedvalue"
+        codes = {6: "glucose", 36: "insulin", 33: "crp"}
+        labs["diet"] = labs.diet.replace({"BaseLine": "BA", "Processe": "PROC", "Unproces": "UNPROC"})
+    else:
+        col, value = "observationname", "value"
+        codes = {"Glucose": "glucose", "Insulin": "insulin", "CRP,High Sensitivity, Comprehensive": "crp"}
+    results = labs[labs[col].isin(codes)].pivot(index=keys, columns=col, values=value).rename(columns=codes)
+    order = ["glucose", "insulin", "crp"]
+    baseline = results.xs("BA", level="diet")[order]
+    require(set(baseline.index) == set(b.index), "Missing baseline lab roster")
+    out = out.join(baseline.add_prefix("base_"), on="id", validate="m:1")
+    out = out.join(results[order], validate="1:1")
     out["study"] = study
     out["person"] = out.groupby(level=0).ngroup()+1
     print(study, "people", n, "diet-days", len(d), "observed by period", out[
