@@ -1,0 +1,53 @@
+CGM matched meal panel (mg/dL)
+Cohort | Participants | Matched pairs | Pairs with carbs | Pairs with movement | Pairs with sleep | Pairs with insulin
+CGMacros | 43 | 226 | 226 | 168 | 0 | 0
+BUT-CGM | 56 | 300 | 300 | 290 | 189 | 0
+HUPA-UCM | 21 | 498 | 498 | 498 | 277 | 498
+AZT1D | 23 | 421 | 421 | 0 | 0 | 421
+
+carbohydrate | whole-study holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+CGMacros | 43 | 226 | 19.796496 | 25.358757 | 19.962293 | 19.885035 | -5.741781
+BUT-CGM | 56 | 300 | 10.965356 | 15.908416 | 13.292291 | 13.151724 | 5.681480
+HUPA-UCM | 21 | 498 | 13.318083 | 32.905438 | 29.024950 | 35.491533 | 13.646039
+AZT1D | 23 | 421 | 16.744378 | 33.371191 | 28.810811 | 28.826209 | -4.663528
+
+activity | whole-study holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+CGMacros | 32 | 168 | 21.296473 | 26.580219 | 19.664503 | 19.760659 | -9.626601
+BUT-CGM | 55 | 290 | 11.014984 | 15.914965 | 13.063982 | 13.058026 | 5.183438
+HUPA-UCM | 21 | 498 | 13.318083 | 32.905438 | 36.294467 | 36.294078 | 13.420838
+
+sleep | whole-study holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+BUT-CGM | 53 | 189 | 10.365316 | 15.536513 | 12.100106 | 12.054187 | -5.895168
+HUPA-UCM | 20 | 277 | 8.084648 | 34.186665 | 31.520133 | 31.052439 | 10.350894
+
+insulin | whole-study holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+HUPA-UCM | 21 | 498 | 13.318083 | 32.905438 | 40.429102 | 54.087639 | 37.451413
+AZT1D | 23 | 421 | 16.744378 | 33.371191 | 28.997803 | 28.971632 | -6.439965
+
+all channels | participant holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+HUPA-UCM participants 1/3 | 7 | 195 | 23.670869 | 41.093592 | 39.374261 | 47.361587 | -31.262533
+HUPA-UCM participants 2/3 | 7 | 64 | 6.848051 | 28.579759 | 36.096021 | 35.089422 | 6.457496
+HUPA-UCM participants 3/3 | 6 | 18 | -8.656581 | 32.669973 | 34.187476 | 33.188066 | 10.644126
+
+carbohydrate (reported carbs ≤250 g) | whole-study holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+CGMacros | 43 | 226 | 19.796496 | 25.358757 | 19.974478 | 19.405993 | -5.481344
+BUT-CGM | 56 | 299 | 10.961612 | 15.924160 | 13.148690 | 13.079965 | 6.715702
+HUPA-UCM | 19 | 491 | 13.000701 | 33.594276 | 28.902413 | 29.491213 | 4.556234
+AZT1D | 23 | 421 | 16.744378 | 33.371191 | 28.911491 | 28.943596 | -5.697582
+
+insulin (reported carbs ≤250 g) | whole-study holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+HUPA-UCM | 19 | 491 | 13.000701 | 33.594276 | 30.187092 | 32.067951 | 13.288860
+AZT1D | 23 | 421 | 16.744378 | 33.371191 | 28.983166 | 29.043704 | -7.681474
+
+all channels (reported carbs ≤250 g) | participant holdouts
+Holdout | Participants | Pairs | Mean observed contrast | Zero MAE | Baseline MAE | Enriched MAE | Enriched bias
+HUPA-UCM participants 1/3 | 6 | 194 | 8.459763 | 28.786274 | 29.345431 | 38.370100 | -20.609295
+HUPA-UCM participants 2/3 | 7 | 63 | 8.026622 | 29.758330 | 28.441955 | 30.253141 | 1.017919
+HUPA-UCM participants 3/3 | 6 | 17 | -8.207755 | 33.433449 | 32.975490 | 32.270927 | 10.753577

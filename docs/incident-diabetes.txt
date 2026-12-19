@@ -1,0 +1,67 @@
+Incident diabetes or high blood sugar, conditional on observed follow-up
+
+Calendar-year horizon: 7
+
+NHEFS age 40–44 → NLSY79 age 40–44 | n=6675, cases=306, observed=4.584270%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.500000 | 2.760736 | 44.073671
+Age + sex | 0.494651 | 2.578678 | 44.171121
+Age + sex + BMI | 0.747684 | 3.243417 | 42.692609
+Age + sex + BMI + BMI hinge at 30 | 0.735793 | 3.422790 | 42.512272
+BMI minus demographics Brier x 1000: -1.478512 (95% interval -2.243174, -0.713849)
+
+NLSY79 age 40–44 → NHEFS age 40–44 | n=978, cases=27, observed=2.760736%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.500000 | 4.584270 | 27.177723
+Age + sex | 0.520076 | 5.146241 | 27.561081
+Age + sex + BMI | 0.790513 | 3.970587 | 27.240486
+Age + sex + BMI + BMI hinge at 30 | 0.798964 | 3.757771 | 26.630415
+BMI minus demographics Brier x 1000: -0.320595 (95% interval -1.505608, 0.864418)
+
+NHEFS age 35–74 → NLSY79 age 40–44 | n=6675, cases=306, observed=4.584270%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.500000 | 2.981494 | 43.998033
+Age + sex | 0.497900 | 2.220692 | 44.298741
+Age + sex + BMI | 0.752282 | 3.186919 | 42.915603
+Age + sex + BMI + BMI hinge at 30 | 0.751425 | 3.255205 | 42.298377
+BMI minus demographics Brier x 1000: -1.383139 (95% interval -2.388537, -0.377741)
+
+NHEFS age 35–74, within-cohort five-fold | n=5836, cases=174, observed=2.981494%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.469112 | 2.982617 | 28.931972
+Age + sex | 0.581751 | 2.979185 | 28.895009
+Age + sex + BMI | 0.787687 | 2.986746 | 28.073395
+Age + sex + BMI + BMI hinge at 30 | 0.785992 | 2.982060 | 27.793273
+
+NLSY79 age 40–44, within-cohort five-fold | n=6675, cases=306, observed=4.584270%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.480441 | 4.585590 | 43.746927
+Age + sex | 0.547341 | 4.587099 | 43.676987
+Age + sex + BMI | 0.748674 | 4.586278 | 42.217345
+Age + sex + BMI + BMI hinge at 30 | 0.752999 | 4.582742 | 41.878183
+
+Calendar-year horizon: 5
+
+NHEFS age 40–44 → NLSY79 age 40–44 | n=6675, cases=183, observed=2.741573%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.500000 | 1.738241 | 26.764776
+Age + sex | 0.443838 | 1.590208 | 26.842136
+Age + sex + BMI | 0.739719 | 2.097323 | 26.286840
+Age + sex + BMI + BMI hinge at 30 | 0.738893 | 2.194578 | 26.058854
+BMI minus demographics Brier x 1000: -0.555296 (95% interval -1.234655, 0.124063)
+
+NLSY79 age 40–44 → NHEFS age 40–44 | n=978, cases=17, observed=1.738241%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.500000 | 2.741573 | 17.180932
+Age + sex | 0.456479 | 3.025805 | 17.342923
+Age + sex + BMI | 0.821326 | 2.307953 | 17.108852
+Age + sex + BMI + BMI hinge at 30 | 0.837118 | 2.176710 | 16.778853
+BMI minus demographics Brier x 1000: -0.234071 (95% interval -0.867840, 0.399698)
+
+NHEFS age 35–74 → NLSY79 age 40–44 | n=6675, cases=183, observed=2.741573%
+Model | ROC AUC | Mean predicted (%) | Brier x 1000
+Source prevalence | 0.500000 | 2.107608 | 26.704299
+Age + sex | 0.496783 | 1.411945 | 26.856389
+Age + sex + BMI | 0.758618 | 2.134424 | 26.521244
+Age + sex + BMI + BMI hinge at 30 | 0.755783 | 2.179772 | 26.013466
+BMI minus demographics Brier x 1000: -0.335145 (95% interval -1.173888, 0.503598)
