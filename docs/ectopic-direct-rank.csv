@@ -1,0 +1,16 @@
+training_studies,held_out,endpoint,training_n,test_n,timing,score,spearman_direct_change
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_egp_suppression,32,8,baseline_forecast,entry_homa,0.261905
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_egp_suppression,32,8,baseline_forecast,entry_homa_and_lipid,0.571429
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_egp_suppression,32,8,cochange,observed_lipid_change,0.455098
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_egp_suppression,32,8,cochange,entry_homa_and_lipid_plus_observed_lipid_change,0.571429
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_egp_suppression,32,8,cochange,observed_homa_change,-0.119048
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_clamp_si,32,7,baseline_forecast,entry_homa,-0.285714
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_clamp_si,32,7,baseline_forecast,entry_homa_and_lipid,-0.321429
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_clamp_si,32,7,cochange,observed_lipid_change,-0.108112
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_clamp_si,32,7,cochange,entry_homa_and_lipid_plus_observed_lipid_change,-0.321429
+Hall2019+Hall2021+Luukkonen2020,Remie2021,liver_clamp_si,32,7,cochange,observed_homa_change,-0.464286
+Hall2019+Hall2021+Remie2021,Luukkonen2020,liver_basal_egp,32,8,baseline_forecast,entry_homa,0.142857
+Hall2019+Hall2021+Remie2021,Luukkonen2020,liver_basal_egp,32,8,baseline_forecast,entry_homa_and_lipid,0.452381
+Hall2019+Hall2021+Remie2021,Luukkonen2020,liver_basal_egp,32,8,cochange,observed_lipid_change,0.119048
+Hall2019+Hall2021+Remie2021,Luukkonen2020,liver_basal_egp,32,8,cochange,entry_homa_and_lipid_plus_observed_lipid_change,0.547619
+Hall2019+Hall2021+Remie2021,Luukkonen2020,liver_basal_egp,32,8,cochange,observed_homa_change,0.714286

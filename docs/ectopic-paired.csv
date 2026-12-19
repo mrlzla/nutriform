@@ -1,0 +1,12 @@
+study,group,endpoint,response_change_unit,n,mean_lipid_before,mean_lipid_after,mean_log_lipid_change,mean_response_before,mean_response_after,mean_response_change,se_response_change,spearman_lipid_change_response_change
+Hall2019,all,liver_homa1,log_ratio_of_HOMA,12,1.311629,1.135801,-0.221142,3.148292,2.484177,-0.059827,0.104384,0.111888
+Hall2021,all,liver_homa1,log_ratio_of_HOMA,12,3.998768,3.223141,-0.008403,2.689444,1.633395,-0.557010,0.128759,0.244755
+Remie2021,all,liver_homa1,log_ratio_of_HOMA,8,6.062500,6.950000,0.204016,1.642156,2.122444,0.304186,0.261063,0.011976
+Luukkonen2020,all,liver_homa1,log_ratio_of_HOMA,8,10.300000,7.125000,-0.464392,3.034700,1.168700,-0.993283,0.209142,0.119048
+Remie2021,all,liver_egp_suppression,pp_decrease,8,6.062500,6.950000,0.204016,41.592500,41.892500,-0.300000,6.563098,0.455098
+Remie2021,all,liver_clamp_si,published_Si_decrease,7,5.357143,6.271429,0.224348,0.026857,0.026000,0.000857,0.008456,-0.108112
+Luukkonen2020,all,liver_basal_egp,log_ratio_of_basal_EGP,8,10.300000,7.125000,-0.464392,922.000000,715.202500,-0.248459,0.044891,0.119048
+Mezincescu2024,athlete_deconditioning,muscle_homa2,log_ratio_of_HOMA,23,0.035696,0.039252,0.071786,1.268003,1.285557,0.019912,0.044690,-0.038538
+Mezincescu2024,diabetes_training,muscle_homa2,log_ratio_of_HOMA,20,0.056065,0.051560,-0.053175,2.216018,1.848005,-0.151621,0.055122,0.189474
+Mezincescu2024,athlete_deconditioning,muscle_saturation_homa2,log_ratio_of_HOMA,23,0.882696,0.868691,-0.015904,1.268003,1.285557,0.019912,0.044690,-0.303360
+Mezincescu2024,diabetes_training,muscle_saturation_homa2,log_ratio_of_HOMA,20,0.818415,0.880575,0.076469,2.216018,1.848005,-0.151621,0.055122,0.099248
