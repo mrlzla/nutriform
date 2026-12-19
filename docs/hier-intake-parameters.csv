@@ -1,0 +1,3 @@
+train,test,source_people,source_days,person_sd,period_sd,day_sd,intercept,ree,day_in_period,second_period,has_yesterday,lag_intake,lag_protein,lag_carbohydrate,lag_fiber,lag_density,drop_one_person_sd_min,drop_one_person_sd_max,drop_one_period_sd_min,drop_one_period_sd_max,drop_one_day_sd_min,drop_one_day_sd_max
+UPF,LCLF,20,560,127.438077,114.835467,455.753007,2594.031108,435.208913,-60.545161,9.264803,-135.432543,476.389160,-139.650665,79.649460,-27.856009,-111.029721,108.399595,145.708178,85.558922,138.775253,435.869762,465.206500
+LCLF,UPF,16,447,169.801509,0.000000,452.945283,2237.259996,346.985265,-12.348626,3.311813,-34.395692,610.114472,-19.480922,-159.328596,86.866597,-44.886727,165.712763,181.719927,0.000000,0.000000,421.485892,463.789290
