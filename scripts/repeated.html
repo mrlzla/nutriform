@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Repeated meal challenges</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1070px;padding:35px 5%;font:16px/1.53 system-ui;background:#faf9f5;color:#183636}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p{color:#486164;max-width:89ch;margin:9px 0 16px}
+h2{font-size:21px;margin:12px 0}section{border-top:1px solid #bfd0ca;margin:22px 0;padding-top:16px}
+nav,.pick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:170px;max-width:100%;font-size:13px;font-weight:600}
+select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+#context{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;color:#693f19;max-width:none}
+.line{display:grid;grid-template-columns: minmax(155px,28%) 1fr 65px;align-items:center;margin-bottom:12px;font-size:15px}
+.bar{margin:0 12px}.bar i{display:block;background:#9aafb5;height:10px}.bar i+ i{background:#087868;margin-top:3px}
+.line b{font-variant-numeric:tabular-nums;text-align:right}.key{display:inline-block;width:12px;height:12px;background:#9aafb5;margin-right:6px}.dark{background:#087868;margin-left:18px}
+footer{font-size:14px;color:#486164}a{color:#006e64}
+@media(max-width:600px){body{padding:24px 4%}.line{font-size:13px;grid-template-columns:108px 1fr 46px}table{font-size:13px}button{font-size:13px}label{min-width:142px}}
+</style>
+<style>
+.bar{margin-left:8px}.bar i{border-radius:1px}.key{border-radius:2px}.line{grid-template-columns:22% 1fr 124px}.line b{font-weight:550}
+#out{min-height:450px}section{margin-top:24px;padding-top:10px}strong{color:#10665d}nav button:hover{border-color:#12675d}
+@media(max-width:600px){.line{grid-template-columns:90px 1fr 94px}.bar{margin:0 6px}}
+</style>
+<main>
+<small>NUTRIFORM &nbsp; / &nbsp; REPEATED MEAL CHALLENGES</small>
+<h1>How predictable is breakfast?</h1>
+<p>842 people repeated the same breakfast or glucose drink. Forecasts improved on the second visit, but the model struggled to tell which of two foods would give someone the higher response.</p>
+<nav aria-label="Analysis"></nav>
+<div class="pick">
+<label>Two-hour response<select id="target">
+<option value="mean_rise_mg_dl">Mean change · mg/dL</option>
+<option value="peak_rise_mg_dl">Peak rise · mg/dL</option>
+<option value="positive_iauc_mg_min_dl">Positive iAUC · mg·min/dL</option>
+</select></label>
+<label>Comparison<select id="visit"><option value="second">First to second visit</option><option value="last">First to final visit</option></select></label>
+</div>
+<div id="out" aria-live="polite"></div>
+<footer>Calculated in Lean from public records and published comparisons. This page works offline and contains aggregate results only.
+<a href="https://github.com/mrlzla/nutriform/blob/main/docs/REPEATED_MEALS.md">Methods, sources and limitations</a></footer>
+</main>
+<script>
+const data=__DATA__;
+const $=q=>document.querySelector(q), fmt=(x,n=2)=>Number(x).toFixed(n), pct=x=>fmt(100*x,1)+'%';
+const label=x=>({FoodYou:'Food & You',bread:'White bread',bread_butter:'Bread + butter',glucose:'Glucose drink',CF:'Cornflakes mix',PB:'Peanut butter bread',Bar:'Protein bar',cereal280:'Cereal · 280 kcal'}[x]||x);
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const table=(heads,rows)=>'<div class="scroller"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const part=(head,note,body)=>'<section><h2>'+head+'</h2><p>'+note+'</p>'+body+'</section>';
+const notice=t=>'<p id="context">'+t+'</p>';
+function bars(rows,a,b,first,second){
+ const max=Math.max(...rows.flatMap(r=>[+r[a],+r[b]]));
+ const bar=x=>'<i style="width:'+100*x/max+'%"></i>';
+ return '<p><span class="key"></span>'+first+'&emsp;<span class="key dark"></span>'+second+'</p>'+
+ rows.map(r=>'<div class="line"><span>'+safe(label(r.test))+'</span><div class="bar">'+bar(r[a])+bar(r[b])+'</div><b>'+fmt(r[a])+' / '+fmt(r[b])+'</b></div>').join('');
+}
+let page=0;
+function render(){
+ const filter=r=>r.target===$('#target').value, test=t=>data.repeats.filter(r=>filter(r)&&r.task===t&&r.visit===$('#visit').value);
+ const units=$('#target').selectedIndex===2?'mg·min/dL':'mg/dL';
+ const loss='Mean absolute error in '+units+'. Lower is better. ';
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===page)));
+ $('#target').parentElement.hidden=page===3;
+ $('#visit').parentElement.hidden=page!==0&&page!==2;
+ let html='';
+ if(page===0){
+ const r=test('repeat');
+ html=part('Same meal on another day',loss+'Each row tests a study excluded from fitting. The fitted forecast uses the earlier response and the change in starting glucose.',
+ bars(r,'copy_mae','fit_mae','Copy earlier response','Fitted forecast'))+
+ part('What did each input add?', 'All models use the same test pairs. The first column of errors uses the average response from the training studies. Each single-input model is refitted separately.',
+ table(['Held out','People','Pairs','Training mean','Prior only','Start change only','Both'],r.map(x=>[label(x.test),x.n_test,x.pairs,...[x.source_mean_mae,x.prior_only_mae,x.baseline_only_mae,x.fit_mae].map(v=>fmt(v))])))+
+ notice('Food &amp; You dominates the participant count. Stanford and Duke estimates are imprecise. The final-visit check overlaps the second-visit analysis.');
+ }
+ if(page===1){
+ const r=data.noise.filter(filter);
+ html=part('Same food, different response','Absolute differences between first and second visits in '+units+'. The 90th percentile shows how large some differences were. Groups with fewer than five people are omitted.',
+ table(['Challenge','Cohort','People','Median gap','Mean gap','90th percentile'],r.map(x=>[label(x.food),label(x.study),x.people,fmt(x.median_abs_gap),fmt(x.mean_abs_gap),fmt(x.p90_abs_gap)])))+
+ part('Does averaging help on a third visit?',loss+'Only people with at least three eligible visits contribute. Both rules use the same third visits.',
+ bars(data.third.filter(filter),'last_mae','two_mean_mae','Copy second visit','Average first two'))+
+ notice('The third-visit check includes 135 people in Food &amp; You and seven at Duke. Variation includes sensor error, adherence and day-to-day differences.');
+ }
+ if(page===2){
+ const r=test('contrast');
+ html=part('Which food gave the higher response?', 'Agreement with the observed ranking on a later pair of days. Both first responses had to finish before either repeat. Ties count as half.',
+ table(['Held out','People','Comparisons','Copy order','Fitted order'],r.map(x=>[label(x.test),x.n_test,x.pairs,pct(x.copy_order),pct(x.fit_order)])))+
+ part('How far off was the predicted difference?',loss+'A smaller error can still give the wrong ranking.',
+ bars(r,'copy_mae','fit_mae','Copy difference','Fitted difference'))+
+ part('Separate comparison with peers', 'Always uses the earliest and latest visits. Peers are other people’s first differences for the same two foods in this cohort. '+loss,
+ table(['Foods','People','Assume zero','Peers','Own first pair'],data.peers.filter(x=>filter(x)&&x.visits_per_food_per_block==='1').map(x=>[label(x.first_food)+' vs '+label(x.second_food),x.people,fmt(x.zero_mae),fmt(x.peers_mae),fmt(x.personal_mae)])))+
+ notice('The peer comparison uses the same cohort. It cannot establish the effect of prescribing one food over another.');
+ }
+if(page===3){
+ const seq=data.sequence.filter(x=>x.analysis==='study_excluded_summary');
+ const g=data.summary[0];
+ html=part('Meal order · trial averages','Mean absolute error in percentage points of relative glucose iAUC change, with each study excluded in turn. Pooled scores give equal weight to vegetable and protein precedence.',
+ table(['Window','Ignore order','Pooled','Separate'],[120,180].map(t=>[t+' min',...['no_order','pooled_precedence','separate_with_fallback'].map(m=>fmt(seq.find(r=>+r.window_min===t&&r.model===m).absolute_error_pp))])))+
+ part('Gastric half-emptying · MRI','Treatment minus reference in minutes. Across four excluded studies, the model error was '+fmt(g.food_model_mae_min)+' minutes against '+fmt(g.zero_change_mae_min)+' for predicting zero change.',
+ table(['Study','Treatment','Reference','Observed','Predicted'],data.gastric.filter(r=>r.split==='holdout_mean').map(r=>[r.study,r.treatment,r.reference,fmt(r.observed_delta_min),fmt(r.food_model_delta_min)])))+
+ part('Sleep and previous-day activity · free-living meals','Two-hour mean response error in mg/dL. Positive changes mean the context model did worse. Numbered folds hold out people within one study. Other rows hold out entire studies.',
+ table(['Measurement','Test','People','Baseline','With context','Change'],data['prior-day'].map(r=>[r.feature.replaceAll('-',' '),r.holdout,r.test_participants,fmt(r.baseline_mae),fmt(r.context_mae),fmt(r.context_minus_baseline_mae,3)])))+
+ notice('The measured biological phase model has no public validation here. None of these adjustments are added to the repeated-breakfast forecast.');
+ }
+ $('#out').innerHTML=html;
+}
+['Repeat forecast','Day-to-day variation','Food ranking','Order, digestion & sleep'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{page=i;render()};$('nav').append(b);
+});
+$('#target').onchange=$('#visit').onchange=render;render();
+</script>
+</html>
