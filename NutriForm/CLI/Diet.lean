@@ -12,6 +12,7 @@ public import NutriForm.CLI.Forecast
 public import NutriForm.CLI.OilContext
 public import NutriForm.CLI.UPF
 public import NutriForm.CLI.ProcessingHealth
+public import NutriForm.CLI.Adaptation
 
 @[expose] public section
 namespace CLI.Diet
@@ -20,6 +21,7 @@ open IR (fmt)
 open IR.Pathways (precise)
 
 def help := "nutriform diet validate [details|csv|rows|folds]\n" ++
+  CLI.Adaptation.help ++ "\n" ++
   CLI.ProcessingHealth.help ++ "\n" ++
   CLI.UPF.help ++ "\n" ++
   CLI.OilContext.help ++ "\n" ++
@@ -236,6 +238,8 @@ def menu (args : List String) (file : Option String) : IO UInt32 := do
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["--help"] => IO.println help; return 0
+  | "validate" :: "adaptation" :: opts => CLI.Adaptation.validate opts
+  | "adapt" :: opts => CLI.Adaptation.run opts
   | "validate" :: "upf-health" :: opts => CLI.ProcessingHealth.validate opts
   | "upf" :: "pathway" :: opts => CLI.ProcessingHealth.pathway opts
   | "validate" :: "upf" :: opts => CLI.UPF.validate opts
