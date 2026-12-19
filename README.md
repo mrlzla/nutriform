@@ -2,7 +2,23 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
-## New longitudinal results
+## Personalized longitudinal model
+
+[Model and validation](docs/PERSONAL.md) · [Download the interactive results](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/personal.html)
+
+Learn from completed meals and daily measurements. Across four excluded CGM studies, personal response slopes reduced two-hour mean error from 22.81 to 21.66 mg/dL compared with updating only the offset. The first few meals showed little benefit. The two feeding studies gave mixed results for scale weight, intake and blood markers.
+
+Try the bundled synthetic examples without downloading the participant archives. Keep private logs outside Git.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform personal forecast examples/synthetic-meals.tsv
+.lake/build/bin/nutriform personal daily 1550 23 examples/synthetic-days.tsv
+```
+
+These research forecasts have no validated role in selecting insulin doses or setting calorie targets.
+
+## Larger cohort studies
 
 [Methods and results](docs/PROSPECTIVE.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/prospective.html)
 

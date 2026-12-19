@@ -1,5 +1,7 @@
 # Can personal measurements improve longitudinal predictions?
 
+See [personal longitudinal forecasts](PERSONAL.md) for multi-parameter updates, replay examples and comparisons against the earlier models.
+
 See [the larger longitudinal tests](PROSPECTIVE.md) for updated meal forecasts and separate cohorts with diabetes and cardiovascular follow-up.
 
 **Yes for short-term weight and fat change in both feeding studies.** Adding entry age, recorded sex, body weight, fat mass and resting expenditure to one week of observations reduced weight error by 34% when the low-fat/ketogenic trial was excluded and by 24% when the processing trial was excluded. The average errors improved more reliably than the prediction intervals. The model still cannot predict an individual's response precisely.

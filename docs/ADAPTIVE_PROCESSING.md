@@ -1,5 +1,7 @@
 # Six extensions to the food-processing model
 
+See [personal longitudinal forecasts](PERSONAL.md) for multi-parameter updates, replay examples and comparisons against the earlier models.
+
 The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
 
 **The clearest improvement was in weight and expenditure given a measured or assigned intake change.** Fat-mass prediction worsened in controlled feeding. The model still cannot reliably infer long-term changes in body composition from a processing category alone.
