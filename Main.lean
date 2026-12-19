@@ -1,4 +1,4 @@
-import NutriForm.Validation.PersonalTransfer
+import NutriForm.CLI.Personal
 import NutriForm.Validation.MealHistory
 import NutriForm.Validation.SensorPanel
 import NutriForm.Validation.EatingBehavior
@@ -31,6 +31,7 @@ namespace CLI
 
 def usage := "nutriform demo\n" ++
   "nutriform food --help                               (composition and processing)\n" ++
+  CLI.Personal.help ++ "\n" ++
   "nutriform meal-history [offsets] | sensor-panel | eating-behavior | incident-diabetes\n" ++
   "nutriform diet --help                               (validation and menu optimization)\n" ++
   "nutriform ir [validate|fructose|matrix|process|course|adapt|--help]                (insulin resistance)\n" ++
@@ -753,7 +754,7 @@ def main (args : List String) : IO UInt32 := do
   | [] | ["demo"] => demo
   | "food" :: rest => CLI.Food.main rest
   | "diet" :: rest => CLI.Diet.main rest
-  | ["personal","glucose"] => Validation.PersonalTransfer.run
+  | "personal" :: opts => CLI.Personal.run opts
   | ["meal-history"] => Validation.MealHistory.run false
   | ["meal-history","offsets"] => Validation.MealHistory.run true
   | ["sensor-panel"] => Validation.SensorPanel.run

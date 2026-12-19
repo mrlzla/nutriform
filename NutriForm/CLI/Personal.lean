@@ -1,0 +1,135 @@
+module
+public import NutriForm.Validation.PersonalTransfer
+
+@[expose] public section
+namespace CLI.Personal
+open NutriForm.Validation PersonalGlucose PersonalTransfer
+
+def help := "nutriform personal glucose | calibrate | forecast HISTORY.tsv"
+
+def modelHeader := "target\tprior\tpenalty\tcontext\tdecay\tradius\tmae\tconstant\tpre\ttrend\tcarbs"
+
+def historyHeader := "minute\tpre\ttrend\tcarbs\tclock\tactivity\tsleep\tbolus\tchange\tpeak"
+
+def exportFit (target : Target) (f : Fit) : String :=
+  String.intercalate "\t" ([target.label,toString f.rule.shift,toString f.rule.slopes,
+    toString f.rule.context,toString f.rule.decay,toString f.radius,toString f.sourceMAE] ++
+    f.population.toList.map toString)
+
+def calibrate : IO UInt32 := do
+  let some data ← loadPanel | return 2
+  let some avg := fit data "deployment" .average | return 1
+  let some peak := fit data "deployment" .peak | return 1
+  IO.println modelHeader
+  IO.println (exportFit .average avg)
+  IO.println (exportFit .peak peak)
+  return 0
+
+def flag : String → Option Bool
+  | "true" => some true
+  | "false" => some false
+  | _ => none
+
+def parseFit (target : Target) (line : String) : Option Fit := do
+  let [label,a,b,c,d,r,m,x,y,z,w] := line.splitOn "\t" | none
+  let [shift,slopes,radius,mae] ← [a,b,r,m].mapM MealHistory.scalar | none
+  guard (target.label == label && shift > 0 && slopes > 0 && radius > 0 && mae > 0)
+  let pop ← [x,y,z,w].mapM MealHistory.scalar
+  return ⟨pop.toArray,none,⟨shift,slopes,← flag c,← flag d⟩,radius,mae⟩
+
+structure History where
+  x : Input
+  y : Option Outcome
+  deriving Inhabited
+
+def parseHistory (line : String) : Option History := do
+  let [m,a,b,c,t,u,v,w,y,z] := line.splitOn "\t" | none
+  let [pre,trend,carbs] ← [a,b,c].mapM MealHistory.scalar | none
+  let x := Input.mk (← m.toNat?) pre trend carbs (← t.toNat?) (← optional u)
+    (← optional v) (← optional w)
+  guard x.valid
+  if y == "NA" && z == "NA" then return ⟨x,none⟩
+  let outcome := Outcome.mk (← MealHistory.scalar y) (← MealHistory.scalar z)
+  guard outcome.valid
+  return ⟨x,some outcome⟩
+
+structure Track where
+  model : Fit
+  profile : Profile
+  absError : Float
+
+def start (f : Fit) : Option Track := do
+  return ⟨f, ← Profile.start f.population f.rule,0⟩
+
+def learn (t : Track) (x : Input) (observed : Float) : Option Track := do
+  let p ← t.profile.next x
+  let state ← observe p observed
+  return ⟨t.model,{t.profile with state},t.absError+(observed-p.estimate).abs⟩
+
+structure Result where
+  population : Float
+  personal : Float
+  radius : Option Float
+  deriving Repr
+
+def next (t : Track) (x : Input) : Option Result := do
+  let p ← t.profile.next x
+  let n := t.profile.state.count
+  return ⟨p.population,p.estimate,
+    if n == 0 then none else some (personalRadius t.model n t.absError)⟩
+
+/-- Each file is one recording from one person. Only its final row can
+    request a prediction. Never pool histories from multiple people. -/
+def predict (avg peak : Fit) (rows : Array History) : Option (Result × Result) := do
+  let last ← rows.back?
+  guard last.y.isNone
+  let mut a ← start avg
+  let mut b ← start peak
+  for r in rows.pop do
+    let y ← r.y
+    a ← learn a r.x y.meanRise
+    b ← learn b r.x y.peakRise
+  return (← next a last.x,← next b last.x)
+
+def describe (name : String) (r : Result) : String :=
+  let interval := match r.radius with
+    | none => "no previous meals for an error band"
+    | some h => s!"exploratory band {r.personal-h} to {r.personal+h}"
+  s!"{name} predicted change {r.personal} mg/dL (population {r.population}, {interval})"
+
+def fileLines (file : String) : IO (List String) := do
+  let text ← IO.FS.readFile file
+  return (text.trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
+
+def forecastFile (path : String) : IO UInt32 := do
+  let file := "data/curated/studies/personal-glucose.tsv"
+  unless ← System.FilePath.pathExists file do
+    IO.eprintln "Run from the repository root with the fitted model present."
+    return 2
+  let [h,s,t] ← fileLines file | return 1
+  unless h == modelHeader do return 1
+  let some avg := parseFit .average s | return 1
+  let some peak := parseFit .peak t | return 1
+  unless ← System.FilePath.pathExists path do IO.eprintln "Missing local meal history"; return 2
+  let heading :: data ← fileLines path | return 2
+  unless heading == historyHeader do IO.eprintln s!"Expected TSV columns {historyHeader}"; return 2
+  let some records := data.mapM parseHistory | do IO.eprintln "Invalid meal input"; return 2
+  let some (a,b) := predict avg peak records.toArray | do
+    IO.eprintln "Use completed meals at least 120 minutes apart, ending with one pending meal."
+    return 2
+  IO.println s!"Research forecast after {records.length-1} completed meals. Relative to the pre-meal mean."
+  IO.println (describe "Two-hour mean" a)
+  IO.println (describe "Sampled peak" b)
+  if b.personal < a.personal then IO.println "Independent forecasts disagree on ordering. Treat this forecast as unreliable."
+  IO.println "No dosing guidance. These bands have variable coverage across cohorts."
+  return 0
+
+def run (args : List String) : IO UInt32 := do
+  match args with
+  | ["glucose"] => PersonalTransfer.run
+  | ["calibrate"] => calibrate
+  | ["forecast",path] => forecastFile path
+  | ["--help"] => IO.println help; return 0
+  | _ => IO.eprintln help; return 2
+
+end CLI.Personal
