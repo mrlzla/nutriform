@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Held-out forecasts</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f8f4;color:#163637;font:16px/1.53 system-ui;margin:0 auto;padding:36px 5%;max-width:1120px}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p{color:#486164;max-width:88ch;margin:9px 0 16px}
+h2{font-size:21px;margin:12px 0}section{border-top:1px solid #bfd0ca;margin:22px 0;padding-top:16px}
+nav,.pick{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:190px;max-width:100%;font-size:13px;font-weight:600}
+select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+#context{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;color:#693f19;max-width:none}
+.line{display:grid;grid-template-columns: minmax(114px,20%) 1fr 69px;align-items:center;margin-bottom:12px;font-size:15px}
+.bar{margin:0 12px}.bar i{display:block;background:#9aafb5;height:10px}.bar i+ i{background:#087868;margin-top:3px}
+.line b{font-variant-numeric:tabular-nums;text-align:right}.key{display:inline-block;width:12px;height:12px;background:#9aafb5;margin-right:6px}.dark{background:#087868;margin-left:18px}
+footer{font-size:14px;color:#486164}a{color:#006e64}#bars:empty{display:none}
+@media(max-width:600px){body{padding:24px 4%}.line{font-size:13px;grid-template-columns:95px 1fr 58px}table{font-size:13px}button{font-size:13px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; EXCLUDED STUDIES</small>
+<h1>What improves prediction?</h1>
+<p>Explore how forecasts changed when the model learned from previous meals, incorporated more measurements or moved to a different cohort.</p>
+<nav id="tabs"></nav>
+<section aria-live="polite">
+<small id="metric"></small><h2 id="title"></h2>
+<div class="pick" id="pick"></div>
+<div id="bars"></div>
+<p id="context"></p>
+<div id="table" class="scroller"></div>
+<p id="note"></p>
+</section>
+<footer>These are retrospective research tests. Participants can appear in more than one comparison. No individual records are embedded. <a href="https://github.com/mrlzla/nutriform/blob/main/docs/PROSPECTIVE.md">Methods and sources</a></footer>
+</main>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id), num=(x,d=2)=>x===''?'—':Number(x).toFixed(d);
+function table(head,rows){
+ const t=document.createElement('table'),h=t.createTHead().insertRow();
+ for(const a of head){const b=document.createElement('th');b.textContent=a;h.append(b)}
+ const body=t.createTBody();for(const row of rows){const r=body.insertRow();for(const v of row)r.insertCell().textContent=v}
+ el('table').replaceChildren(t)
+}
+function choose(label,entries){
+ const l=document.createElement('label'),s=document.createElement('select');l.append(label,s);
+ for(const [key,name] of entries)s.add(new Option(name,key));el('pick').append(l);s.onchange=draw;return s
+}
+function bars(values,a,b){
+ const max=Math.max(...values.flatMap(r=>r.slice(1).map(Number))),root=el('bars');
+ const labels=document.createElement('p');labels.innerHTML='<i class="key"></i>'+a+'<i class="key dark"></i>'+b;root.append(labels);
+ for(const [name,base,newer] of values){
+  const row=document.createElement('div'),c=document.createElement('div'),n=document.createElement('b');
+  row.className='line';c.className='bar';
+  for(const v of [base,newer]){const i=document.createElement('i');i.style.width=100*v/max+'%';c.append(i)}
+  n.textContent=num(newer);row.append(name,c,n);root.append(row)
+ }
+}
+function explain(title,unit,context,note){
+ el('title').textContent=title;el('metric').textContent=unit;el('context').textContent=context;el('note').textContent=note
+}
+const labels=['Meal history','Matched CGM','Eating behavior','Diabetes','Heart and stroke deaths'];
+let current,sel,opt;
+function select(i){
+ current=i;el('pick').replaceChildren();opt=null;
+ for(const [j,btn] of [...el('tabs').children].entries())btn.setAttribute('aria-pressed',j===i);
+ if(i===0){
+ sel=choose('Previous eligible meals',[['updated','At least one'],['first','None'],['one_to_three','One to three'],['four_to_nine','Four to nine'],['ten_plus','Ten or more'],['offset','Other people as the comparison']]);
+ opt=choose('Carbohydrate records',[['all','All positive values'],['1_to_200g','1–200 g sensitivity']])
+ }else if(i===1){
+ sel=choose('Variable and validation split',[...new Set(data.sensor.map(x=>x[0]))].map(x=>[x,x]))
+ }else if(i===2){
+ sel=choose('Excluded cohort',[['2009','NHANES 2009–10'],['2007','NHANES 2007–08'],['2005','NHANES 2005–06'],['UPF','NIH food processing'],['LCLF','NIH low fat vs ketogenic']])
+ }else if(i===3){
+ sel=choose('Calibration → test',[...new Set(data.diabetes.map(r=>r[1]))].map(x=>[x,x]));
+ opt=choose('Horizon',[['7','7 calendar years'],['5','5 calendar years']])
+ }else{
+ sel=choose('Horizon',[['96','8 years'],['120','10 years'],['168','14 years']])
+ }
+ draw()
+}
+function draw(){
+ el('bars').replaceChildren();
+ if(current===0){
+ const offset=sel.value==='offset';opt.disabled=offset;
+ const rows=offset?data['meal-offsets']:data['meal-history'].filter(r=>r.history===opt.value+'_'+sel.value);
+ const vals=rows.map(r=>[r.test,offset?r.other_people_mae:r.frozen_mae,offset?r.individual_mae:r.personal_mae]);
+ explain('Can past meals predict the next glucose response?','MEAN ABSOLUTE ERROR  /  mg/dL',
+ offset?'This separate test starts after three meals. A local comparison uses the early errors of other people in the receiving study. It slightly beat personal updating in BUT-CGM.':'Each trial was excluded from fitting. The update uses earlier completed two-hour responses of the same person. On the first eligible meal the two rules are identical.',
+ 'Shorter bars mean lower error. The outcome is mean glucose over two hours minus the preceding 30-minute mean. A positive gain favors the personal model. SE measures variation between people.');
+ bars(vals,offset?'Other people':'Frozen model','Personal update');
+ table(['Test','People','Meals','Reference','Updated','Gain','Paired SE'],rows.map((r,j)=>[r.test,r.people,r.meals,num(vals[j][1]),num(vals[j][2]),num(offset?r.personal_gain:r.gain),num(offset?r.paired_se:r.gain_se)]))
+ }else if(current===1){
+ const rows=data.sensor.filter(x=>x[0]===sel.value);
+ explain('Adding information to a matched meal comparison','MEAN ABSOLUTE ERROR  /  mg/dL','This test subtracts a matched meal-free response. Only HUPA-UCM recorded all four channels together. Its combined model is tested on other people from the same study.',
+ 'Matching uses a different day at the same clock time. Insulin is an observed exposure and these estimates cannot guide dosing.');
+ table(['Test','People','Pairs','Zero','Reference','Added input','Bias'],rows.map(x=>[x[1],x[2],x[3],...x.slice(5).map(v=>num(v))]))
+ }else if(current===2){
+ const rows=data.behavior.filter(x=>x.excluded===sel.value&&x.outcome.startsWith('kcal'));
+ explain('How much did people eat later?','MEAN ABSOLUTE ERROR  /  kcal','The survey predicts the second recall. The inpatient experiments predict days 12–14 using earlier measurements. Compare the richer models with both history and simple carry-forward intake.',
+ 'A smaller error means a closer intake estimate. The two NIH trials and three survey cycles differ in measurement and setting.');
+ table(['Model','Train n','Test n','MAE','RMSE','Bias'],rows.map(r=>[r.model.replaceAll('_',' '),r.n_train,r.n_test,num(r.mae),num(r.rmse),num(r.bias)]))
+ }else if(current===3){
+ const r=data.diabetes.find(x=>x[0]===opt.value&&x[1]===sel.value);
+ explain('Later reported diabetes or high blood sugar','EXTERNAL COHORT  /  '+r[0]+' YEARS',r[3]+' cases among '+r[2]+' people. The observed proportion was '+num(r[4])+'%. NLSY79 also counted clinician-reported high blood sugar.',
+ 'Higher AUC means better ranking. Lower Brier score means better probability estimates. The BMI hinge allows a different slope above 30.');
+ table(['Model','AUC','Predicted %','Observed %','Brier × 1,000'],r[5].map(x=>[x[0],num(x[1],3),num(x[2]),num(r[4]),num(x[3],3)]))
+ }else{
+ const rows=data['long-risk'].filter(r=>r.months===sel.value);
+ explain('Heart and cerebrovascular mortality','NHANES III → LATER SURVEYS  /  '+sel.value/12+' YEARS','Models trained on 10,693 adults. Comparisons requiring two recalls use the same eligible people on each side. The updated model changes only the starting risk using an intermediate survey group.',
+ 'Lower Brier scores are better. Positive gain favors the new model. The observed and predicted columns show weighted percentages. A higher AUC indicates better ranking.');
+ table(['New vs reference','Test n','Deaths','Observed %','Predicted %','Reference Brier × 1,000','New Brier × 1,000','Gain','SE','AUC'],rows.map(r=>[r.comparison.replaceAll('-',' '),r.test_n,r.events,num(r.observed_pct),num(r.model_pct),...[r.reference_brier1000,r.model_brier1000,r.gain1000,r.paired_se1000,r.model_auc].map(v=>num(v,3))]))
+ }
+}
+labels.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>select(i);el('tabs').append(b)});select(0)
+</script></html>
