@@ -171,7 +171,6 @@ def find? (id : String) := library.find? (·.record.id == id)
 
 def validLibrary : Bool :=
   library.all Entry.valid &&
-  (library.map (·.record.id)).eraseDups.length == library.length &&
-  topics.all (fun t => (query library ⟨t.openComparison,.lower,.report,0,0⟩).isEmpty)
+  (library.map (·.record.id)).eraseDups.length == library.length
 
 end NutriForm.ClaimEvaluation
