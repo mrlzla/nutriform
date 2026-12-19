@@ -2,6 +2,8 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+The [participant-level validation report](docs/FEEDING_PANEL.md) covers two public dietary crossovers, three exercise trials, dynamic water and tissue changes, appetite, FTO interactions and prediction intervals. Run `python3 -B scripts/feeding_report.py` to generate the local explorer at `data/build/feeding.html`.
+
 The [six adaptation models](docs/ADAPTIVE_PROCESSING.md) cover energy expenditure, appetite hormones, protein, mitochondrial function, dietary glycation and inflammation. Their report includes the excluded-study results and runnable scenarios.
 
 See the [seven food processing mechanisms](docs/UPF.md) for excluded-study tests of meal intake, frying products and intestinal markers. The [longitudinal health analysis](docs/PROCESSING_HEALTH.md) covers body composition, insulin sensitivity, ApoB, inflammation and cardiovascular outcomes. Read the [food and satiety comparisons](docs/PROCESSING_SATIETY.md) and [mitochondrial evidence](docs/PROCESSING_MITO.md) for the corresponding measurements.
@@ -16,6 +18,8 @@ lake exe nutriform diet validate vascular
 lake exe nutriform diet validate upf
 lake exe nutriform diet validate upf-health
 lake exe nutriform diet validate adaptation
+lake exe nutriform diet validate longitudinal-panel
+python3 -B scripts/feeding_report.py
 python3 -B scripts/upf_report.py
 lake exe nutriform diet apob 20=100 25=80 40=60
 lake exe nutriform diet cholesterol

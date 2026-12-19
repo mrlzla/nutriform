@@ -1,5 +1,7 @@
 # From food processing to measured health outcomes
 
+The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
+
 See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
 
 **Food composition and processing codes added modest information about baseline waist, insulin resistance and inflammation. They did not improve prediction of later heart-disease death once clinical and blood measurements were known.** Separately, cohort studies found higher rates of cardiovascular events in groups consuming more ultra-processed food (UPF). The two tests ask different questions. A group association can coexist with little incremental prediction for individuals.

@@ -1,5 +1,7 @@
 # Food composition, vitamins and processing
 
+The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
+
 The [empirical interaction analysis](INTERACTIONS.md) checks measured recipe coverage and compares fiber, hesperidin and sugar models on excluded studies. Use `ir validate interactions recipes` for the measurement audit. The timing coefficients accepted by `food isolate` remain hypothetical.
 
 NutriForm has **15,249 source-specific food and study records**. The four national collections contribute 1,102,761 populated entries, including reported zeros, estimated amounts and traces. Food names that look alike can describe different analytical samples, edible portions, recipes, fortification or processing histories. The catalog keeps their identities separate.

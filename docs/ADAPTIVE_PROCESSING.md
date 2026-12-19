@@ -1,5 +1,7 @@
 # Six extensions to the food-processing model
 
+The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
+
 **The clearest improvement was in weight and expenditure given a measured or assigned intake change.** Fat-mass prediction worsened in controlled feeding. The model still cannot reliably infer long-term changes in body composition from a processing category alone.
 
 [Study comparisons](adaptation-scores.csv) · [Calibration and test rows](adaptation-rows.csv) · [Alternative mitochondrial forecasts](adaptation-comparators.csv) · [Lean integration](../NutriForm/Validation/AdaptiveProcessing.lean) · [Independent arithmetic checks](../scripts/test_adaptation.py)

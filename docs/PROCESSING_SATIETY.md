@@ -1,5 +1,7 @@
 # Food form, satiety and subsequent intake
 
+The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
+
 See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
 
 Food can affect how much people eat before they stop (**satiation**), how full they feel between meals (**subjective satiety**), when they start eating again, and how much they eat at that meal. These outcomes can diverge. In a fruit crossover, a solid-fruit first course reduced intake of the immediate entrée more than a juice first course, while time until the next eating occasion was similar. [Houchins et al., 2013, Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC3582731/)
