@@ -54,7 +54,10 @@ def source_bytes(name):
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(f"SHA-256 mismatch for {path.name}")
     if not path.exists():
-        path.write_bytes(data)
+        with NamedTemporaryFile(dir=BUILD, delete=False) as handle:
+            temp = Path(handle.name)
+            handle.write(data)
+        temp.replace(path)
     return data
 
 
@@ -86,7 +89,10 @@ def prepare():
         targets[key] = target
 
     subjects = {subject for subject, _ in targets}
-    visits = {subject: INITIAL_VISIT if subject in initial else VALIDATION_VISIT for subject in subjects}
+    visits = {
+        subject: INITIAL_VISIT if subject in initial else VALIDATION_VISIT
+        for subject in subjects
+    }
     if any((subject, visit) not in targets for subject, visit in visits.items()):
         raise ValueError("Stanford subject missing metabolic record for their cohort visit")
     for (subject, visit), target in targets.items():
