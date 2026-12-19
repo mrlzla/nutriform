@@ -14,6 +14,7 @@ public import NutriForm.CLI.UPF
 public import NutriForm.CLI.ProcessingHealth
 public import NutriForm.CLI.Adaptation
 public import NutriForm.CLI.LongitudinalPanel
+public import NutriForm.Validation.LongRisk
 
 @[expose] public section
 namespace CLI.Diet
@@ -23,6 +24,7 @@ open IR.Pathways (precise)
 
 def help := "nutriform diet validate [details|csv|rows|folds]\n" ++
   "nutriform diet validate feeding-panel\n" ++
+  "nutriform diet validate long-risk\n" ++
   CLI.LongitudinalPanel.help ++ "\n" ++
   CLI.Adaptation.help ++ "\n" ++
   CLI.ProcessingHealth.help ++ "\n" ++
@@ -243,6 +245,7 @@ def main (args : List String) : IO UInt32 := do
   | ["--help"] => IO.println help; return 0
   | "validate" :: "longitudinal-panel" :: opts => CLI.LongitudinalPanel.run opts
   | "compartments" :: opts => CLI.LongitudinalPanel.compartments opts
+  | ["validate","long-risk"] => LongRisk.run
   | ["validate","feeding-panel"] => CLI.FeedingPanel.run
   | "validate" :: "adaptation" :: opts => CLI.Adaptation.validate opts
   | "adapt" :: opts => CLI.Adaptation.run opts
