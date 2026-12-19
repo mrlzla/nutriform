@@ -1,0 +1,14 @@
+feature,validation,holdout,train_participants,train_pairs,test_participants,test_pairs,previous_meal_mae,baseline_mae,context_mae,context_minus_baseline_mae,paired_participant_se
+sleep-continuity,whole-study,BUT-CGM,19,605,47,231,10.286475,13.402429,13.396875,-0.005554,0.408139
+sleep-continuity,whole-study,HUPA-UCM,47,231,19,605,35.055158,28.664469,29.011106,0.346637,0.340407
+sleep-midpoint-timing,whole-study,BUT-CGM,19,605,47,231,10.286475,13.396875,13.341294,-0.055581,0.278832
+sleep-midpoint-timing,whole-study,HUPA-UCM,47,231,19,605,35.055158,29.011106,28.704049,-0.307057,0.287695
+fitbit-sleep-efficiency,participant-fold,HUPA-UCM 1/3,12,440,7,165,30.085689,25.789872,26.473033,0.683161,0.694264
+fitbit-sleep-efficiency,participant-fold,HUPA-UCM 2/3,13,559,6,46,37.427761,30.708870,30.571305,-0.137566,0.843451
+fitbit-sleep-efficiency,participant-fold,HUPA-UCM 3/3,13,211,6,394,38.480268,29.617598,29.156534,-0.461065,0.860777
+sleep-quality-rating,participant-fold,BUT-CGM 1/3,30,113,15,74,9.079549,8.127904,8.274691,0.146787,0.106334
+sleep-quality-rating,participant-fold,BUT-CGM 2/3,30,132,15,55,10.981269,8.928496,9.392232,0.463737,0.233496
+sleep-quality-rating,participant-fold,BUT-CGM 3/3,30,129,15,58,11.652099,8.930642,8.961635,0.030993,0.025687
+previous-day-activity,whole-study,BUT-CGM,51,1076,50,201,10.966483,13.492207,13.433740,-0.058467,0.116013
+previous-day-activity,whole-study,CGMacros,68,942,33,335,21.546567,19.492882,19.493858,0.000976,0.020869
+previous-day-activity,whole-study,HUPA-UCM,83,536,18,741,36.636062,31.506723,31.615533,0.108810,0.070836

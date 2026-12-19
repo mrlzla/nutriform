@@ -1,0 +1,25 @@
+term,value
+min_per_kcal,0.104875
+shake_thickening_min,13.450000
+intact_apple_form_min,25.500000
+
+split,id,study,reference,treatment,reference_t50_min,treatment_t50_min,observed_delta_min,energy_only_delta_min,food_model_delta_min,food_model_abs_error_min
+calibration_mean,shake-energy-thin,Camps 2016,thin dairy shake 100 kcal,thin dairy shake 500 kcal,26.500000,69.500000,43.000000,41.950000,41.950000,1.050000
+calibration_mean,shake-energy-thick,Camps 2016,thick dairy shake 100 kcal,thick dairy shake 500 kcal,41.000000,81.900000,40.900000,41.950000,41.950000,1.050000
+calibration_mean,shake-thickening-100,Camps 2016,thin dairy shake 100 kcal,thick dairy shake 100 kcal,26.500000,41.000000,14.500000,0.000000,13.450000,1.050000
+calibration_mean,shake-thickening-500,Camps 2016,thin dairy shake 500 kcal,thick dairy shake 500 kcal,69.500000,81.900000,12.400000,0.000000,13.450000,1.050000
+calibration_mean,apple-whole-vs-puree,Krishnasamy 2020,apple puree,whole apple with water,41.000000,65.000000,24.000000,0.000000,25.500000,1.500000
+calibration_mean,apple-whole-vs-juice,Krishnasamy 2020,apple juice,whole apple with water,38.000000,65.000000,27.000000,0.000000,25.500000,1.500000
+calibration_mean,apple-puree-vs-juice,Krishnasamy 2020,apple juice,apple puree,38.000000,41.000000,3.000000,0.000000,0.000000,3.000000
+holdout_mean,oat-flakes-vs-flour,Mackie 2017,oat flour porridge,oat flake porridge,74.000000,84.000000,10.000000,0.000000,25.500000,15.500000
+holdout_mean,unblended-vs-soup,Marciani 2012,blended chicken and vegetable soup,same solids with water separately,92.000000,77.000000,-15.000000,0.000000,25.500000,40.500000
+holdout_mean,uht-vs-pasteurized,Milan 2024,pasteurized cow milk,UHT cow milk,89.000000,102.000000,13.000000,0.501315,0.501315,12.498685
+holdout_mean,formula-vs-breast-milk,Camps 2021,breast milk,infant formula in lactating adults,75.900000,81.000000,5.100000,-0.608275,-0.608275,5.708275
+holdout_median,gum-water-high-vs-low,Marciani 2000,low-viscosity locust bean gum drink,high-viscosity locust bean gum drink,17.000000,19.000000,2.000000,0.000000,13.450000,11.450000
+
+metric,studies,zero_change_mae_min,energy_only_mae_min,food_model_mae_min
+heldout_mean_contrasts,4,10.775000,10.801740,18.551740
+
+sample,n,breast_milk_mean_min,formula_mean_min,paired_delta_mean_min,paired_delta_sd_min,n_formula_slower,zero_change_mae_min,energy_only_mae_min
+all complete pairs,14,76.060000,81.180000,5.130000,44.850000,10,34.420000,34.680000
+initial gastric volume difference <20 mL,12,66.010000,86.070000,20.060000,24.630000,10,26.080000,26.490000
