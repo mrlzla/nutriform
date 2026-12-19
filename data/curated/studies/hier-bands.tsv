@@ -1,0 +1,3 @@
+target	shift_precision	slope_precision	context_precision	source_mae	fixed_radius	adaptive_quantile	population_coefficients
+mean	1.000000	3.000000	15.000000	21.812204	32.064906	27.631103	17.825676,-9.985965,8.006921,3.874386
+peak	1.000000	3.000000	15.000000	28.749274	41.163144	36.499385	47.443672,-8.086551,9.267839,6.304286
