@@ -72,7 +72,7 @@ def dose (agent : Agent) (items : List Ingredient) : Option Rat := do
     guard (i.grams ≥ 0)
     if i.grams == 0 then return 0
     let concentration ← i.mgPerKg
-    guard (concentration ≥ 0)
+    guard (concentration ≥ 0 && concentration ≤ 1000000)
     return concentration*i.grams/1000
   return amounts.sum
 
