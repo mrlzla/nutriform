@@ -1,6 +1,7 @@
 module
 
 public import NutriForm.Numbers
+public import NutriForm.CLI.Physiology
 public import NutriForm.CLI.Personal
 public import NutriForm.Validation.MealHistory
 public import NutriForm.Validation.SensorPanel
