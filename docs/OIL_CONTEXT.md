@@ -1,5 +1,7 @@
 # Seed oils, food processing and heart disease
 
+See [food processing and health outcomes](PROCESSING_HEALTH.md) for the linked mortality analysis, trial transfers, satiety and mitochondrial measurements.
+
 See the [seven food processing mechanisms](UPF.md) for excluded-study tests of meal intake, frying products and intestinal markers.
 
 **The US timeline does not support a simple claim that more cooking oil consistently led to more heart-disease deaths.** In an exploratory analysis of 9,018 adults, accounting for food processing and dietary composition changed the estimated oil association very little. Repeating the analysis with two dietary recalls also showed no clear association. Much of the estimated oil was in mixed foods with uncertain processing labels. The data cannot establish the safety or harm of an isolated oil, the effect of replacing butter, or which component of a packaged food caused an outcome.

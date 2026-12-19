@@ -1,5 +1,7 @@
 # Which features of processed food improve predictions?
 
+See [food processing and health outcomes](PROCESSING_HEALTH.md) for the linked mortality analysis, trial transfers, satiety and mitochondrial measurements.
+
 **Texture improved estimates of how much people ate in a meal.** Adding a texture-based estimate of eating speed to energy density cut mean absolute error from 14.36 to 9.65 percentage points across four excluded studies. The largest miss came when both texture and processing level changed. The rule also underestimated the drop in daily intake in all three longer comparisons.
 
 **The evidence for chemical exposures ends much earlier in the causal chain.** The calculations estimate amounts in food. They do not establish how much reaches tissue, whether an exposure causes disease, or whether seed oil in a processed food changes cardiovascular risk. The [oil and mortality analysis](OIL_CONTEXT.md) addresses a different question.
