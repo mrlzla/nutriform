@@ -39,6 +39,14 @@ def loss (rows : Array CT) (p k : Float) : Float := Id.run do
 
 def fitPower (rows : Array CT) (p : Float) : Option Growth := do
   guard (p ≥ 0 && p ≤ 1 && !rows.isEmpty && rows.all fun r => validNumbers [r.start,r.finish])
+  -- Constant increments minimize absolute loss at any median. Choose the
+  -- lower median directly, so accumulation order cannot break an exact tie.
+  if p == 0 then
+    let deltas := (rows.map fun r => r.finish-r.start).qsort (· < ·)
+    let k := max 0 (← deltas[(rows.size-1)/2]?)
+    let err := loss rows p k
+    guard err.isFinite
+    return ⟨p,k,err⟩
   let mut best := Growth.mk p 0 (loss rows p 0)
   for r in rows do
     let k := candidate p r
