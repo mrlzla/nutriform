@@ -949,3 +949,22 @@ open Validation
 #guard (ProcessingCohort.predict #[] #[] ProcessingCohort.core ProcessingCohort.heart true 10).isNone
 
 end ProcessingHealthTests
+
+namespace AdaptiveProcessingTests
+open Validation
+
+#guard (AdaptiveProcessing.project 0 250).isNone
+#guard (AdaptiveProcessing.project 183 250).isNone
+#guard (AdaptiveProcessing.protein 12 2000 15).any (·.adaptive.weightKg == 0)
+#guard (AdaptiveProcessing.protein 12 2000 30).any (·.adaptive.weightKg < 0)
+#guard (AdaptiveProcessing.protein 12 2000 2).isNone
+#guard AdaptiveProcessing.suites.any fun ss =>
+  ss.length == 34 && ss.all Benchmark.Suite.valid && (ss.map (·.test.length)).sum == 107
+#guard (AdaptiveProcessing.fastingByHormone .ghrelin).test.length == 5
+#guard (DietaryGlycation.portion .cel 30 1 ⟨0.3,some 1⟩ ⟨0.9,none⟩).isSome
+#guard (DietaryGlycation.portion .cel 30 0.9 ⟨0.3,some 1⟩ ⟨0.9,none⟩).isNone
+#guard (MitoAdaptation.couplingIndex 0 0).isNone
+#guard (InflammatoryFeedback.bogalusa.map fun p =>
+  InflammatoryFeedback.advance p ⟨0,0⟩) == some ⟨0,0⟩
+
+end AdaptiveProcessingTests
