@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="625" viewBox="0 0 1000 625">
+<title>US cooking-oil supply kept rising after heart deaths peaked</title><rect width="1000" height="625" fill="#f9faf7"/>
+<g font-family="system-ui, sans-serif">
+<text x="38" y="46" text-anchor="start" font-size="28" font-weight="660" fill="#18363b">US cooking-oil supply kept rising after heart deaths peaked</text>
+<text x="38" y="79" text-anchor="start" font-size="16" font-weight="400" fill="#486365">Period averages, 1909–1999. Each chart has its own vertical scale.</text>
+<text x="38" y="122" text-anchor="start" font-size="19" font-weight="640" fill="#076e64">Salad and cooking oils available • lb per person per year</text>
+<path d="M86 291.0 L950 291.0" stroke="#ccd9d6" stroke-width="1"/>
+<text x="70" y="296.0" text-anchor="end" font-size="14" font-weight="400" fill="#486365">0</text>
+<path d="M86 218.0 L950 218.0" stroke="#ccd9d6" stroke-width="1"/>
+<text x="70" y="223.0" text-anchor="end" font-size="14" font-weight="400" fill="#486365">16</text>
+<path d="M86 145.0 L950 145.0" stroke="#ccd9d6" stroke-width="1"/>
+<text x="70" y="150.0" text-anchor="end" font-size="14" font-weight="400" fill="#486365">32</text>
+<rect x="89" y="281.41875" width="52" height="9.581250000000011" fill="#076e64"/>
+<text x="115" y="272.41875" text-anchor="middle" font-size="15" font-weight="600" fill="#076e64">2.1</text>
+<rect x="189" y="271.8375" width="52" height="19.162500000000023" fill="#076e64"/>
+<text x="215" y="262.8375" text-anchor="middle" font-size="15" font-weight="600" fill="#076e64">4.2</text>
+<rect x="289" y="264.08125" width="52" height="26.91874999999999" fill="#076e64"/>
+<text x="315" y="255.08125" text-anchor="middle" font-size="15" font-weight="600" fill="#076e64">5.9</text>
+<rect x="389" y="258.60625" width="52" height="32.39375000000001" fill="#076e64"/>
+<text x="415" y="249.60625" text-anchor="middle" font-size="15" font-weight="600" fill="#076e64">7.1</text>
+<rect x="489" y="246.74375" width="52" height="44.256249999999994" fill="#076e64"/>
+<text x="515" y="267.74375" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">9.7</text>
+<rect x="589" y="228.0375" width="52" height="62.962500000000006" fill="#076e64"/>
+<text x="615" y="249.0375" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">13.8</text>
+<rect x="689" y="198.8375" width="52" height="92.1625" fill="#076e64"/>
+<text x="715" y="219.8375" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">20.2</text>
+<rect x="789" y="176.025" width="52" height="114.975" fill="#076e64"/>
+<text x="815" y="197.025" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">25.2</text>
+<rect x="889" y="156.8625" width="52" height="134.1375" fill="#076e64"/>
+<text x="915" y="177.8625" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">29.4</text>
+<text x="38" y="347" text-anchor="start" font-size="19" font-weight="640" fill="#b35129">Age-adjusted heart-disease deaths • annual rate per 100,000</text>
+<path d="M86 516.0 L950 516.0" stroke="#ccd9d6" stroke-width="1"/>
+<text x="70" y="521.0" text-anchor="end" font-size="14" font-weight="400" fill="#486365">0</text>
+<path d="M86 443.0 L950 443.0" stroke="#ccd9d6" stroke-width="1"/>
+<text x="70" y="448.0" text-anchor="end" font-size="14" font-weight="400" fill="#486365">300</text>
+<path d="M86 370.0 L950 370.0" stroke="#ccd9d6" stroke-width="1"/>
+<text x="70" y="375.0" text-anchor="end" font-size="14" font-weight="400" fill="#486365">600</text>
+<rect x="89" y="430.59000000000003" width="52" height="85.40999999999997" fill="#b35129"/>
+<text x="115" y="451.59000000000003" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">351</text>
+<text x="115" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1909-19</text>
+<rect x="189" y="412.4008333333333" width="52" height="103.59916666666669" fill="#b35129"/>
+<text x="215" y="433.4008333333333" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">426</text>
+<text x="215" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1920-29</text>
+<rect x="289" y="393.0631333333333" width="52" height="122.93686666666667" fill="#b35129"/>
+<text x="315" y="414.0631333333333" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">505</text>
+<text x="315" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1930-39</text>
+<rect x="389" y="382.6509" width="52" height="133.34910000000002" fill="#b35129"/>
+<text x="415" y="403.6509" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">548</text>
+<text x="415" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1940-49</text>
+<rect x="489" y="378.4753" width="52" height="137.5247" fill="#b35129"/>
+<text x="515" y="399.4753" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">565</text>
+<text x="515" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1950-59</text>
+<rect x="589" y="384.0135666666667" width="52" height="131.9864333333333" fill="#b35129"/>
+<text x="615" y="405.0135666666667" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">542</text>
+<text x="615" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1960-69</text>
+<rect x="689" y="406.50243333333333" width="52" height="109.49756666666667" fill="#b35129"/>
+<text x="715" y="427.50243333333333" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">450</text>
+<text x="715" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1970-79</text>
+<rect x="789" y="424.84003333333334" width="52" height="91.15996666666666" fill="#b35129"/>
+<text x="815" y="445.84003333333334" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">375</text>
+<text x="815" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1980-89</text>
+<rect x="889" y="444.09013333333337" width="52" height="71.90986666666663" fill="#b35129"/>
+<text x="915" y="465.09013333333337" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">296</text>
+<text x="915" y="542" text-anchor="middle" font-size="14" font-weight="500" fill="#18363b">1990-99</text>
+<text x="38" y="579" text-anchor="start" font-size="16" font-weight="550" fill="#18363b">The oil series includes non-seed oils. Mortality also depends on survival after an event.</text>
+<text x="38" y="605" text-anchor="start" font-size="14" font-weight="400" fill="#486365">USDA Table 1c and CDC/NCHS 6rkc-nb2q. Death registration expanded through 1933 and coding changed over time.</text>
+</g></svg>

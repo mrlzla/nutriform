@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="475" viewBox="0 0 1000 475">
+<title>Seed-oil estimates across dietary adjustments</title><rect width="1000" height="475" fill="#f9faf7"/>
+<g font-family="system-ui, sans-serif">
+<text x="38" y="46" text-anchor="start" font-size="28" font-weight="660" fill="#18363b">Seed-oil estimates across dietary adjustments</text>
+<text x="38" y="78" text-anchor="start" font-size="16" font-weight="400" fill="#486365">Odds of death from heart disease within eight years per additional 10 g of recipe oil per 2,000 kcal.</text>
+<path d="M395.0 128 L395.0 382" stroke="#d7e1df" stroke-width="1"/>
+<text x="395.0" y="404" text-anchor="middle" font-size="14" font-weight="500" fill="#486365">0.8</text>
+<path d="M490.0 128 L490.0 382" stroke="#d7e1df" stroke-width="1"/>
+<text x="490.0" y="404" text-anchor="middle" font-size="14" font-weight="500" fill="#486365">0.9</text>
+<path d="M585.0 128 L585.0 382" stroke="#718985" stroke-width="2"/>
+<text x="585.0" y="404" text-anchor="middle" font-size="14" font-weight="500" fill="#486365">1.0</text>
+<path d="M680.0000000000001 128 L680.0000000000001 382" stroke="#d7e1df" stroke-width="1"/>
+<text x="680.0000000000001" y="404" text-anchor="middle" font-size="14" font-weight="500" fill="#486365">1.1</text>
+<path d="M775.0 128 L775.0 382" stroke="#d7e1df" stroke-width="1"/>
+<text x="775.0" y="404" text-anchor="middle" font-size="14" font-weight="500" fill="#486365">1.2</text>
+<text x="38" y="111" text-anchor="start" font-size="16" font-weight="600" fill="#076e64">NHANES 2005–2010 • adults aged 40–79</text>
+<text x="38" y="162" text-anchor="start" font-size="16" font-weight="500" fill="#18363b">Oil + background factors</text>
+<path d="M544.7352000000001 157 L708.3612999999999 157" stroke="#076e64" stroke-width="3"/>
+<circle cx="623.1672" cy="157" r="6" fill="#076e64"/>
+<text x="965" y="162" text-anchor="end" font-size="16" font-weight="620" fill="#076e64">1.04 (0.96–1.13)</text>
+<text x="38" y="210" text-anchor="start" font-size="16" font-weight="500" fill="#18363b">Add processing categories</text>
+<path d="M544.758 205 L706.9287 205" stroke="#076e64" stroke-width="3"/>
+<circle cx="622.52025" cy="205" r="6" fill="#076e64"/>
+<text x="965" y="210" text-anchor="end" font-size="16" font-weight="620" fill="#076e64">1.04 (0.96–1.13)</text>
+<text x="38" y="258" text-anchor="start" font-size="16" font-weight="500" fill="#18363b">Add nutrients and food groups</text>
+<path d="M533.5689 253 L717.2789499999999 253" stroke="#076e64" stroke-width="3"/>
+<circle cx="621.1551" cy="253" r="6" fill="#076e64"/>
+<text x="965" y="258" text-anchor="end" font-size="16" font-weight="620" fill="#076e64">1.04 (0.95–1.14)</text>
+<text x="38" y="321" text-anchor="start" font-size="16" font-weight="500" fill="#18363b">Same two-day sample, day 1 only</text>
+<path d="M522.4463000000001 316 L708.7583999999999 316" stroke="#b35129" stroke-width="3"/>
+<circle cx="611.16775" cy="316" r="6" fill="#b35129"/>
+<text x="965" y="321" text-anchor="end" font-size="16" font-weight="620" fill="#b35129">1.03 (0.93–1.13)</text>
+<text x="38" y="369" text-anchor="start" font-size="16" font-weight="500" fill="#18363b">Same sample, both days</text>
+<path d="M491.5143 364 L687.9553 364" stroke="#b35129" stroke-width="3"/>
+<circle cx="584.6694" cy="364" r="6" fill="#b35129"/>
+<text x="965" y="369" text-anchor="end" font-size="16" font-weight="620" fill="#b35129">1.00 (0.90–1.11)</text>
+<path d="M38 278 L965 278" stroke="#ccd9d6" stroke-width="1"/>
+<text x="38" y="444" text-anchor="start" font-size="16" font-weight="400" fill="#486365">Survey-weighted estimates with approximate 95% intervals. All cross 1, the value for no association.</text>
+</g></svg>
