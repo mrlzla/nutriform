@@ -1,0 +1,4 @@
+study,marker_comparison,people,pairs,weighted_pearson
+Gancheva2019,DAG_vs_PKCtheta_membrane_over_cytosol,7,20,-0.025150
+Gancheva2019,ceramide_vs_pJNK_over_tJNK,6,19,0.022928
+MISTY2024,ceramide_vs_pAKT_over_total_AKT,14,14,-0.066376

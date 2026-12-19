@@ -1,0 +1,11 @@
+sample,study,endpoint,group,week,people,held_out_participant_model,mean_log_DAG_change,mean_log_ceramide_change,mean_log_NEFA_change,mean_observed_log_resistance,mean_predicted_log_resistance
+all,Gancheva2019,inverse_clamp_M,surgery,2,7,NEFA_DAG_ceramide,0.489251,0.323619,0.482764,-0.811926,-1.810437
+all,Gancheva2019,inverse_clamp_M,surgery,12,5,NEFA_DAG_ceramide,1.465958,0.481437,0.269546,-1.776027,-1.169191
+all,Gancheva2019,inverse_clamp_M,surgery,24,7,NEFA_DAG_ceramide,1.186961,0.134798,-0.100378,-1.513407,-1.352230
+all,Gancheva2019,inverse_clamp_M,surgery,52,6,NEFA_DAG_ceramide,0.187334,-0.358485,-0.406022,-1.818255,-0.709463
+all,MISTY2024,HOMA2_IR,detraining_athletes,4,10,NEFA_DAG_ceramide,-0.028891,0.019787,-0.028142,-0.016496,-0.060685
+all,MISTY2024,HOMA2_IR,training_t2d,8,10,NEFA_DAG_ceramide,0.003382,0.065481,0.023124,-0.100584,-0.050274
+clamp_M_above_0.01,Gancheva2019,inverse_clamp_M,surgery,2,6,NEFA_DAG_ceramide,0.456373,0.297375,0.357023,0.121663,-0.085132
+clamp_M_above_0.01,Gancheva2019,inverse_clamp_M,surgery,12,4,NEFA_DAG_ceramide,1.454769,0.571694,0.030460,-0.119869,-0.140357
+clamp_M_above_0.01,Gancheva2019,inverse_clamp_M,surgery,24,6,NEFA_DAG_ceramide,1.057383,0.179052,-0.094390,-0.460306,-0.249362
+clamp_M_above_0.01,Gancheva2019,inverse_clamp_M,surgery,52,5,NEFA_DAG_ceramide,0.123694,-0.436452,-0.560600,-0.486632,-0.518172
