@@ -70,3 +70,24 @@ class KineticTests(unittest.TestCase):
         self.assertAlmostEqual(float(fields(lines[2])["predicted"]),1-0.5**(12/22),places=6)
         for line,vol,days,frac in zip(lines[3:],[9.6,12.94,11.45],[3.9,6,7],[1.5/9.2,0.3/3.7,0.3/3.7]):
             self.assertAlmostEqual(float(fields(line)["matched"]),vol*frac**(days*12/365),places=6)
+
+    def test_tissue_exclusion_and_loss(self):
+        lines = output("tissue").splitlines()
+        for i,line in enumerate(lines):
+            if "steps=24 " not in line:
+                continue
+            param = fields(line)
+            grid = [tuple(map(float,s.split(":"))) for s in lines[i+1].split()[2:]]
+            self.assertEqual(len(grid),9)
+            self.assertEqual(min(grid,key=lambda x:x[1])[0],float(param["speed"]))
+            groups = {}
+            for row in lines[i+2:]:
+                if not row.startswith("  "):
+                    break
+                site = row.split()[0]
+                self.assertNotIn(site,["EASY-FIT","Harbin","YELLOW-II"])
+                r = fields(row)
+                groups.setdefault(site,[]).append(abs(float(r["observed"])-float(r["fit"])))
+            errors = [sum(v)/len(v) for v in groups.values()]
+            self.assertAlmostEqual(sum(errors)/len(errors),float(param["fitMAE"]),places=5)
+        self.assertEqual(sum("grid=17" in s for s in lines),4)

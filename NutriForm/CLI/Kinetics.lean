@@ -2,6 +2,7 @@ module
 public import NutriForm.CLI.Artery
 public import NutriForm.Validation.CalciumKinetics
 public import NutriForm.Validation.TracerKinetics
+public import NutriForm.Validation.TissueKinetics
 
 @[expose] public section
 namespace CLI.Kinetics
@@ -31,11 +32,12 @@ def calcium : IO (List String) := do
         (takeRows gong) toN) label)
   return out
 
-def help := "nutriform diet validate kinetics [calcium|turnover]"
+def help := "nutriform diet validate kinetics [calcium|turnover|tissue]"
 
 def report (args : List String) : IO UInt32 := do
   try
     let rows ← match args with
+      | ["tissue"] => checked TissueKinetics.report "tissue"
       | ["turnover"] => checked TracerKinetics.report "turnover"
       | ["calcium"] => calcium
       | _ => do IO.eprintln help; return 2
