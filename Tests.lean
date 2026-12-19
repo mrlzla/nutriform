@@ -1161,3 +1161,35 @@ def meal (who session : Nat) : PersonalTransfer.Record :=
   (fun xs => xs.size == 2 && xs.all (·.history == 0) && xs.all (·.estimate == 25))
 
 end HierarchyTests
+
+namespace PhysiologyTests
+open Validation Insulin.OralRecovery
+
+def testCurve : Curve := ⟨95,150,125⟩
+#guard testCurve.mean == 133.75
+#guard (identify testCurve).any fun r =>
+  (r.recovery - 0.0195).abs < 0.000001 && !r.boundary && r.sse < 1
+#guard (identify ⟨95,100,0⟩).isNone
+#guard (identify ⟨95,80,74⟩).any (·.boundary)
+#guard (CLI.Physiology.input ["95","150","125","9"]).any fun x =>
+  x.homa.any fun h => (h - 2.111111).abs < 0.000001
+#guard (CLI.Physiology.input ["95","150","125","0"]).isNone
+#guard (CLI.Physiology.input ["95","150"]).isNone
+#guard (Suppression.metwally #[⟨1,"metwally_initial",0,95,120,none⟩]).isNone
+def ex : SuppressionTransfer.Case := ⟨.hall,⟨testCurve,none,0.02⟩,122⟩
+#guard (SuppressionTransfer.regress (Array.replicate 10 ex) .hall .area).isNone
+#guard (SuppressionTransfer.regress (Array.replicate 10 ex) .metwally .homa).isNone
+#guard (SuppressionTransfer.regress (Array.replicate 10 ex) .metwally .constant).any
+  (fun b => b.size == 1 && (b[0]! - 122).abs < 0.0001)
+#guard (TracerIR.fit #[⟨"Lee",1,40,90⟩] "Lee" .hyperbolic).isNone
+#guard TracerIR.Rule.linear.predict 15 15 == 50
+#guard TracerIR.Rule.hyperbolic.predict 15 15 == 50
+#guard (TracerIR.parse "Cold\t1\t40\t30").isNone
+#guard (TracerIR.parse "Aging\t1\t40\t112").isSome
+
+def imposed : VascularRisk.Vec := #[40,210,600]
+def known : TracerIR.Parameters := ⟨350,18,65,0⟩
+#guard (TracerIR.profile ⟨imposed,imposed.map known.expected⟩).k == 350
+#guard (TracerIR.profile ⟨imposed,#[20,15,12]⟩).reserve == 0
+
+end PhysiologyTests
