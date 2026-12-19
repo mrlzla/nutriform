@@ -15,7 +15,7 @@ All 44 people have measured venous glucose at minutes 0 and 120. Four initial cu
 
 ## Reproduce the input
 
-Run `python3 scripts/prepare_stanford_ir.py` from `nutriform/`. It caches three source files and checks their SHA-256 digests before writing `data/build/stanford-ir/ogtt.tsv`. `subject` is a cohort-local integer. The output repeats person-level measures on each time row. Participant-level files are ignored by Git. [Preparer](../scripts/prepare_stanford_ir.py)
+Run `python3 scripts/prepare_stanford_ir.py` from `nutriform/`. It fetches missing source files with `curl` and checks their SHA-256 digests before writing `data/build/stanford-ir/ogtt.tsv`. `subject` is a cohort-local integer. The output repeats person-level measures on each time row. Participant-level files are ignored by Git. [Preparer](../scripts/prepare_stanford_ir.py)
 
 | TSV field | Definition |
 | --- | --- |

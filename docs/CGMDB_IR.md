@@ -1,6 +1,6 @@
 # Stanford CGMDB insulin-resistance sensitivity cohort
 
-Run `python3 scripts/prepare_cgmdb_ir.py` from `nutriform/` to download or verify the pinned Stanford CGMDB metadata and write `data/build/stanford-ir/cgmdb.tsv`. The script selects the 38 of 74 unique participants with all four measurements, including 17 with SSPG ≥120 mg/dL. It assigns new local integer IDs and performs no interpolation. The original source SHA-256 is `6a0be2e4778ec3229abaec42a8a7f4560e89c0978c9936d9d6dd5423a94449fd`. The cached CSV and output TSV are ignored by Git. [Stanford CGMDB metadata](https://web.stanford.edu/group/genetics/cgmdb/data/data_meta.csv) · [Preparer](../scripts/prepare_cgmdb_ir.py)
+Run `python3 scripts/prepare_cgmdb_ir.py` from `nutriform/`. The script downloads the Stanford CGMDB metadata with `curl` on a cache miss, checks its SHA-256, and writes `data/build/stanford-ir/cgmdb.tsv`. It selects the 38 of 74 unique participants with all four measurements, including 17 with SSPG ≥120 mg/dL, and assigns new local integer IDs. The original source SHA-256 is `6a0be2e4778ec3229abaec42a8a7f4560e89c0978c9936d9d6dd5423a94449fd`. The cached CSV and output TSV are ignored by Git. [Stanford CGMDB metadata](https://web.stanford.edu/group/genetics/cgmdb/data/data_meta.csv) · [Preparer](../scripts/prepare_cgmdb_ir.py)
 
 | TSV field | Portal field | Unit | Range in the retained sample |
 | --- | --- | --- | --- |

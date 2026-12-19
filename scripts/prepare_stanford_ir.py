@@ -6,8 +6,8 @@ import io
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
+from subprocess import check_output
 from tempfile import NamedTemporaryFile
-from urllib.request import urlopen
 from zipfile import ZipFile
 
 
@@ -49,8 +49,7 @@ def source_bytes(name):
     if path.exists():
         data = path.read_bytes()
     else:
-        with urlopen(url, timeout=30) as response:
-            data = response.read()
+        data = check_output(["curl", "-fsSL", "--retry", "2", "--max-time", "30", url])
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(f"SHA-256 mismatch for {path.name}")
     if not path.exists():
