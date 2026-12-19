@@ -1,0 +1,8 @@
+alternative,alternative_mae,model_mae,groups
+"Fixed capacity","45.988255","42.131112","2"
+"Linear capacity","34.738255","42.131112","2"
+"Fixed coupling","11.500000","11.545222","2"
+"Fixed ATP","47.327312","77.263760","1"
+"Linear ATP","89.040983","77.263760","1"
+"Reset retained gain","47.654787","32.523700","1"
+"Pooled flexibility","15.500000","12.500000","1"
