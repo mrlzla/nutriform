@@ -840,3 +840,36 @@ end PredictionChecks
 #guard (Validation.EventUncertainty.jackknife
     #[⟨0,0,1,1⟩,⟨0,0,2,0⟩] #[4,1]).isNone
 #guard (Validation.CalciumKinetics.fitPower #[⟨10,14⟩,⟨10,11⟩] 0).any (·.rate == 1)
+
+namespace ClaimLayerTests
+open ClaimEvaluation Validation.ClaimTransfer
+#guard covered && splitValid && library.length == 53
+#guard Evidence.topics.all fun t =>
+  (query library {scope := t.openComparison, direction := .lower}).isEmpty
+
+def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Status := do
+  let a ← ClaimEvaluation.find? key
+  return (evaluate a ⟨a.record.scope,.lower,p,margin,error⟩).status
+
+#guard statusFor "cv-events" .clinical == some .supports
+#guard statusFor "cv-events" .clinical (2/100) == some .uncertain
+#guard statusFor "cv-events" .clinical 0 (2/100) == some .uncertain
+#guard statusFor "cv-death" .clinical == some .uncertain
+#guard statusFor "meat-total" .report == some .supports
+#guard statusFor "meat-total" .randomized == some .designGap
+#guard statusFor "twins-ldl" .clinical == some .outcomeGap
+#guard statusFor "twins-ldl" .randomized (-1) == some .invalid
+#guard statusFor "keto-tg" .report == some .pointOnly
+#guard ((ClaimEvaluation.find? "cv-events").bind (absolute · 100)) == some ⟨2,30⟩
+#guard ((ClaimEvaluation.find? "meat-total").bind (absolute · 100)).isNone
+#guard (fit 0 [⟨"first","same",1⟩,⟨"second","same",2⟩]).isNone
+#guard (held ⟨0,2,1,["duplicate"]⟩ [⟨"test","duplicate",3⟩]).isNone
+#guard (families.map (fun f => f.excluded.length)).sum == 14
+#guard (families.map (fun f => f.training.length + f.excluded.length)).sum == 27
+#guard (families.find? (·.id == "keto") |>.bind (fun f => agreement f)).any
+  (fun a => a.studies == 2 && a.separated == 2)
+#guard (families.find? (·.id == "sugar") |>.bind (fun f => agreement f)).any
+  (fun a => a.same == 1 && a.studies == 2)
+#guard beverageRange.any (fun b => b.lower < 0 && b.upper > 0)
+
+end ClaimLayerTests
