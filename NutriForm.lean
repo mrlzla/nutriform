@@ -3,6 +3,7 @@ module
 public import NutriForm.Numbers
 public import NutriForm.CLI.Food
 public import NutriForm.CLI.Claims
+public import NutriForm.ClaimProofs
 public import NutriForm.CLI.Diet
 public import NutriForm.Validation.ArterialProofs
 public import NutriForm.Validation.KineticProofs
