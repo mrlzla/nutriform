@@ -930,7 +930,12 @@ end ProcessingTests
 namespace ProcessingHealthTests
 open Validation
 
-#guard ProcessingHealth.suites.any fun ss => ss.length == 19 && ss.all Benchmark.Suite.valid
+#guard ProcessingHealth.updateInflammation.any fun ss =>
+  ss.all (fun s => Benchmark.studies s.test == ["UPDATE 2025"]) &&
+    (ss[2]?.bind Benchmark.assess).any (fun (_,r) => r.model < r.baseline)
+
+
+#guard ProcessingHealth.suites.any fun ss => ss.length == 22 && ss.all Benchmark.Suite.valid
 #guard (ProcessingHealth.project ⟨.unchanged,1.5,1.5⟩ 700 14).any fun r =>
   r.netDelta == 0 && r.mass.weightKg == 0 && r.apo == 0 && r.homa == 0 && r.crp == 0
 #guard (ProcessingHealth.project ⟨.harder,1.5,1.5⟩ 700 14).any fun r =>

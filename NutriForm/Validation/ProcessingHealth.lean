@@ -10,9 +10,35 @@ public import NutriForm.Validation.ProcessingMito
 namespace NutriForm.Validation.ProcessingHealth
 open Benchmark ProcessingMarkers
 
+/-- UPDATE Table 2, orientation reversed. The estimated 0.42 mg/L
+difference has a 95% CI of -0.88 to 1.72. No UPDATE outcomes enter either fit. -/
+def updateInflammation : Option (List Suite) := do
+  let trained := changes tay Panel.crp
+  let b ← slope trained
+  let study := "UPDATE 2025"
+  let arm := "UPF minus minimally processed"
+  let observed : Rat := 0.42
+  let measured ← transfer "UPDATE CRP by weight" "mg/L" trained
+    [⟨study,arm,0.96,observed⟩] "Uses achieved weight difference. CRP contrast CI spans zero."
+  let stack := fun (useDiary : Bool) =>
+    let forecast := fun daily => b*(ProcessingBody.project 56 daily).weightKg
+    let daily := if useDiary then 327.3 else ProcessingTrials.hall
+    let gap : Rat := if useDiary then 1.96*110.2 else 0
+    let label := if useDiary then "reported intake" else "Hall intake"
+    let note := if useDiary then "Excluded diary contrast supplied. Bounds vary intake only."
+      else "Only diet category and duration supplied. Both stages externally fitted."
+    let r : Row := ⟨study,arm,observed,0,forecast daily,forecast (daily-gap),forecast (daily+gap)⟩
+    -- Hall trains the intake-to-weight stage only. Its marker is a diagnostic.
+    let p := b*(ProcessingBody.project 14 ProcessingTrials.hall).weightKg
+    let h : Row := ⟨"Hall 2019","intake and weight anchor",1,0,p,p,p⟩
+    Suite.mk ("UPDATE CRP from " ++ label) "Difference in CRP change after eight weeks"
+      "mg/L" "No difference" "Intake to weight to CRP" (measured.train ++ [h]) [r]
+      (note ++ " Observed 95% CI -0.88 to 1.72 mg/L.")
+  return [measured, stack true, stack false]
+
 def suites : Option (List Suite) := do
   let all := (← ProcessingBody.suites) ++ (← ProcessingMarkers.suites) ++
-    ProcessingEvents.suites ++ (← ProcessingSatiety.suites) ++ (← ProcessingMito.suites)
+    (← updateInflammation) ++ ProcessingEvents.suites ++ (← ProcessingSatiety.suites) ++ (← ProcessingMito.suites)
   guard (all.all Suite.valid && (all.map Suite.name).eraseDups.length == all.length)
   return all
 

@@ -29,7 +29,7 @@ class ProcessingHealthTests(unittest.TestCase):
     def test_external(self):
         with release("scores").open() as f, release("rows").open() as g:
             results, ledger = list(csv.DictReader(f)), list(csv.DictReader(g))
-        self.assertEqual(len(results), 19)
+        self.assertEqual(len(results), 22)
         for s in results:
             rows = [r for r in ledger if r["module"] == s["module"]]
             fit = {r["study"] for r in rows if r["split"] == "train"}
@@ -50,6 +50,9 @@ class ProcessingHealthTests(unittest.TestCase):
                                -3*(11.9*2 + 10.1*5)/(11.9**2 + 10.1**2), places=6)
         self.assertAlmostEqual(estimate("UPF Matsuda check", "UPF minus unprocessed"),
                                -(9.8*4+9.3*.9)/(9.8**2+9.3**2)*180/78.2, places=6)
+
+        self.assertAlmostEqual(estimate("UPDATE CRP from Hall intake", "UPF minus minimally processed"),
+                               7.2*(11.9*1.11 + 10.1*1.27)/(11.9**2 + 10.1**2), places=6)
 
     @unittest.skipUnless(BIN.exists(), "Build nutriform for CLI tests")
     def test_scenarios(self):
