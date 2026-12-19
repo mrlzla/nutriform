@@ -67,13 +67,13 @@ study. The controls and outcomes use means from the corresponding age group. -/
 def holdout : List Contrast :=
   let study := "Macronutrient substitution by age (ACTRN12614000846628)"
   let young : Visit := ⟨"control",2,⟨⟨4,1950,1.2,20⟩,45⟩,⟨⟨1,2081,1.1,19⟩,79⟩,1218⟩
-  let old : Visit := ⟨"control",2,⟨⟨2,1800,2.0,15⟩,38⟩,⟨⟨0,2069,1.8,16⟩,56⟩,972⟩
+  let old : Visit := ⟨"control",2,⟨⟨2,1850,1.8,15⟩,38⟩,⟨⟨0,2069,1.8,16⟩,56⟩,972⟩
   [⟨study,"young men",young,⟨"P280",280,⟨⟨43,1450,3.0,29⟩,34⟩,⟨⟨7,1295,2.5,32⟩,60⟩,1118⟩⟩,
    ⟨study,"young men",young,⟨"M280",280,⟨⟨23,1350,2.4,19⟩,40⟩,⟨⟨1,2029,1.6,25⟩,66⟩,1193⟩⟩,
    ⟨study,"young men",young,⟨"M504",504,⟨⟨53,1300,2.8,27⟩,42⟩,⟨⟨11,1245,2.5,31⟩,65⟩,1143⟩⟩,
    ⟨study,"older men",old,⟨"P280",280,⟨⟨39,1400,3.1,28⟩,37⟩,⟨⟨11,1302,3.0,35⟩,53⟩,1020⟩⟩,
    ⟨study,"older men",old,⟨"M280",280,⟨⟨14,1450,2.7,18⟩,38⟩,⟨⟨0,2091,1.9,21⟩,55⟩,1026⟩⟩,
-   ⟨study,"older men",old,⟨"M504",504,⟨⟨44,1350,3.2,26⟩,34⟩,⟨⟨15,1254,3.0,33⟩,58⟩,957⟩⟩]
+   ⟨study,"older men",old,⟨"M504",504,⟨⟨44,1350,3.2,27⟩,34⟩,⟨⟨15,1254,3.0,33⟩,58⟩,957⟩⟩]
 
 def Contrast.label (c : Contrast) : String := c.group ++ ", " ++ c.treatment.label
 

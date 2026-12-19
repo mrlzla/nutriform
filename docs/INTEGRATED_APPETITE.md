@@ -11,7 +11,7 @@
 
 Digitized values were read from the plotted mean markers against the axes. Their nominal rounding is 1 mm for hunger, 50 pg/mL for ghrelin, 0.1 pmol/L for CCK, 1 pmol/L for GLP-1, and 5 kcal for buffet energy. Marker overlap and plot resolution can affect the reading beyond rounding. Retention is 100 minus the reported percentage emptied. The holdout publication removed scans for two younger and four older men because of image quality. The early and late means in each contrast belong to the same trial condition and subgroup. They cannot recover the participant-level covariance. The two 2018 age-specific reports repeat the groups in the 2020 report and count as one study.
 
-I found public outcome summaries and supplements for these two trials. The 2020 appendix is a CONSORT diagram and the 2018 older-group supplement reports summary results. The participant files for the sourdough [SPAR](https://zenodo.org/records/12567690) and [SUPPRESS](https://zenodo.org/records/13732215) studies are restricted. SPAR measured C-peptide and its paper reports that ghrelin, GLP-1, and PYY were omitted. The public Hall diet records provide a complementary appetite panel, with no gastric emptying series to link into this fit. [Chatonidi et al. (2024)](https://doi.org/10.1016/j.crfs.2024.100956), [Hall diet study data](https://osf.io/fjykq/)
+The 2020 supplement contains a CONSORT diagram, and the 2018 older-group supplement contains summary results. The participant files for the sourdough [SPAR](https://zenodo.org/records/12567690) and [SUPPRESS](https://zenodo.org/records/13732215) studies are restricted. SPAR measured C-peptide and its paper reports that ghrelin, GLP-1, and PYY were omitted. The public Hall diet records provide a complementary appetite panel, with no gastric emptying series to link into this fit. [Chatonidi et al. (2024)](https://doi.org/10.1016/j.crfs.2024.100956), [Hall diet study data](https://osf.io/fjykq/)
 
 ## Calibration and transfer
 
@@ -23,11 +23,11 @@ Each prediction uses a treatment–control comparison at the same time within th
 | --- | ---: | ---: |
 | Zero contrast | 6.33 | 52.83 |
 | Gastric retention | 6.13 | 52.34 |
-| Three-hormone index | 5.67 | 111.14 |
-| Gastric retention and hormone index | 5.60 | 163.32 |
+| Three-hormone index | 5.96 | 111.13 |
+| Gastric retention and hormone index | 6.04 | 163.33 |
 | Measured 180-minute hunger | — | 107.16 |
 | Preload calories | — | 180.27 |
 
-The joint hunger fit gave coefficients of roughly −16.0 mm per unit of retention fraction and +25.1 mm per unit of the hormone index, with a calibration intake gain of 14.0 kcal/mm. The negative conditional retention coefficient is an association in this small, correlated design. In the holdout, all six joint predictions suppressed intake. Two older-group arms increased mean buffet intake by 48 and 54 kcal. The leave-one-calibration-contrast sensitivity gives joint MAE bounds of 4.57–6.68 mm for hunger and 108.16–219.65 kcal for buffet energy. These are row-wise scenario error bounds with shared fitted coefficients, so the endpoints can combine different omitted arms. They have no sampling-probability interpretation and do not account for figure extraction error.
+The joint hunger fit gave coefficients of roughly −16.0 mm per unit of retention fraction and +25.1 mm per unit of the hormone index, with a calibration intake gain of 14.0 kcal/mm. The negative conditional retention coefficient is an association in this small, correlated design. In the holdout, all six joint predictions suppressed intake. Two older-group arms increased mean buffet intake by 48 and 54 kcal. The leave-one-calibration-contrast sensitivity gives joint MAE bounds of 4.96–7.12 mm for hunger and 108.16–219.65 kcal for buffet energy. These are row-wise scenario error bounds with shared fitted coefficients, so the endpoints can combine different omitted arms. They have no sampling-probability interpretation and do not account for figure extraction error.
 
-This evaluates a conditional response to measured gastric and hormonal signals over a three-hour liquid-preload challenge. It leaves individual response variation, causal mediation, prospective prediction from ingredients, and sustained free-living energy intake untested. The intake transfer supports retaining a separate intake validation endpoint even when the model explains some hunger contrasts.
+This evaluates a conditional response to measured gastric and hormonal signals over a three-hour liquid-preload challenge. It leaves individual response variation, causal mediation, prospective prediction from ingredients, and sustained free-living energy intake untested. The small differences among held-out hunger models are sensitive to figure readings. The deterioration of the joint model on buffet intake is much larger and persists across its calibration scenarios.
