@@ -35,6 +35,8 @@ lake exe nutriform claims
 lake exe nutriform claims 1
 ```
 
+**[Arterial parameter identification](docs/KINETICS.md)** · Compare original and fitted kinetics on excluded studies with `lake exe nutriform diet validate kinetics tissue` or `turnover`. With the public participant files prepared, `calcium` and `lesions` run the CT and matched lesion analyses.
+
 **[Six arterial mechanisms and participant-level tests](docs/ARTERY.md)** · Run `lake exe nutriform diet validate artery` for the published trial tests. After `python3 scripts/prepare_artery.py`, use `lake exe nutriform diet validate artery participants` for the independent CT studies, paired lesion imaging and external event ranking.
 
 **[Repeated ApoB and serial coronary imaging](docs/SERIAL_PLAQUE.md)** · Run `lake exe nutriform diet validate serial-plaque` to compare plaque burden, cap thickness and lipid content on excluded studies. Use `python3 scripts/serial_plaque_report.py` to explore individual predictions in `data/build/serial-plaque.html`.

@@ -4,6 +4,8 @@
 
 [Mechanisms](../NutriForm/Insulin/Artery.lean) · [Participant models](../NutriForm/Validation/Artery.lean) · [Study transfer](../NutriForm/Validation/ArteryTransfer.lean) · [Participant results](artery-participants.txt) · [Trial results](artery-studies.txt)
 
+The [parameter identification study](KINETICS.md) tests response speeds, alternative calcium growth curves, structural healing and clot clearance in additional cohorts.
+
 ## What is identified?
 
 | Process | Implemented dynamics | What the data support |
