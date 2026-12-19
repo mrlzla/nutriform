@@ -48,6 +48,21 @@ def restricted : Option Suite := do
     name := "Meal without Teo", test,
     assumptions := "Sensitivity omitting the contrast that changes both processing class and texture."}
 
+/-- Hold texture fixed while removing the contribution of density, or
+    reuse the original hard-meal percentage without estimating an elasticity. -/
+def mealControls : Option (List Suite) := do
+  let some all := (← energySuites).find? (·.name == "Meal") | none
+  let speed ← predicted ⟨.harder,1,1⟩
+  let arm := fun (control : Rat) (r : Row) => {r with baseline := control}
+  let against := fun (name : String) (control : Rat) =>
+    {all with
+     name := "Meal vs " ++ name
+     baselineName := name
+     train := all.train.map (arm control)
+     test := all.test.map (arm control)
+     assumptions := "Same eight held-out contrasts. Only the reference rule changes. Training rows include separate factorial manipulations."}
+  return [against "texture alone" speed,against "Bolhuis contrast" (-13)]
+
 def noDisplacement : Suite :=
   let reset := fun (r : Row) => {r with baseline := 0}
   {preloadSuite with
@@ -65,7 +80,7 @@ def mixedOnly : Option Suite := do
 /-- A suite's individual rows and alternative comparators do not count as
     independent replications. No cross-endpoint combined score. -/
 def suites : Option (List Suite) := do
-  let all := [ProcessingTrials.intake,rateSuite] ++ (← energySuites) ++
+  let all := [ProcessingTrials.intake,rateSuite] ++ (← energySuites) ++ (← mealControls) ++
     [← densityControl,← restricted,preloadSuite,noDisplacement,← FryingTransfer.suite,← mixedOnly] ++
     (← ProcessingGut.suites)
   guard (all.all Suite.valid && (all.map (·.name)).eraseDups.length == all.length)
