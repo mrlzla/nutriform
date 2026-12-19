@@ -1129,3 +1129,35 @@ def another (m : Nat) := {visit with minute := m}
 #guard (PriorDay.dimLightMelatoninPhase 2500 1010).isNone
 
 end ChallengeTests
+
+namespace HierarchyTests
+open Validation AdaptiveRepeat
+
+def prior : Prior := ⟨20,-0.5,100,100⟩
+#guard prior.share 0 == 0
+#guard prior.share 1 == 0.5
+#guard prior.share 2 > prior.share 1
+#guard prior.radius 2 < prior.radius 1
+#guard prior.estimate 1 0 30 10 == 20
+#guard ({prior with raw := -1} : Prior).share 1 == 0
+#guard (identify #[0,0,1,1,1,0,1,1] false).isNone
+#guard (identify #[0,0,1,1,1,1,1,1] false).isNone
+#guard (strata #[⟨("Duke",1),5,0,1,2⟩,⟨("Duke",2),1,0,1,1⟩] "Duke").isNone
+#guard intervalScore 8 10 == 20
+#guard intervalScore 12 10 == 60
+#guard (CLI.RepeatForecast.parseVisit .peak "120=-5").isNone
+#guard (CLI.RepeatForecast.parseVisit .mean "120=-5").isSome
+#guard (CLI.RepeatForecast.parseVisit .positive "120=60000").isNone
+#guard (AdaptiveGlucose.fit #[] "Duke" .average).isNone
+
+def meal (who session : Nat) : PersonalTransfer.Record :=
+  ⟨"CGMacros",who,session,⟨0,90,0,50,720,none,none,none⟩,⟨11,25⟩⟩
+#guard (AdaptiveBands.split #[meal 2 0,meal 1 0,meal 1 1] ["CGMacros"]).any
+  (fun (train,cal) => train.size == 1 && cal.size == 2 &&
+    train.all (·.person == 2) && cal.all (·.person == 1))
+#guard (AdaptiveBands.train .average "BUT-CGM" #[meal 2 0] #[meal 2 1]).isNone
+#guard (AdaptiveGlucose.replay .average #[meal 1 0,meal 1 0] ⟨#[25,0,0,0],⟨1,3,15⟩,10⟩).isNone
+#guard (AdaptiveGlucose.replay .average #[meal 1 0,meal 1 1] ⟨#[25,0,0,0],⟨1,3,15⟩,10⟩).any
+  (fun xs => xs.size == 2 && xs.all (·.history == 0) && xs.all (·.estimate == 25))
+
+end HierarchyTests
