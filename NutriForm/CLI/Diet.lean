@@ -8,6 +8,7 @@ public import NutriForm.CLI.VascularRisk
 public import NutriForm.CLI.SerialPlaque
 public import NutriForm.CLI.Artery
 public import NutriForm.CLI.Kinetics
+public import NutriForm.CLI.Forecast
 
 @[expose] public section
 namespace CLI.Diet
@@ -16,6 +17,7 @@ open IR (fmt)
 open IR.Pathways (precise)
 
 def help := "nutriform diet validate [details|csv|rows|folds]\n" ++
+  CLI.Forecast.help ++ "\n" ++
   CLI.Kinetics.help ++ "\n" ++
   CLI.Artery.help ++ "\n" ++
   SerialPlaque.help ++ "\n" ++
@@ -228,6 +230,7 @@ def menu (args : List String) (file : Option String) : IO UInt32 := do
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["--help"] => IO.println help; return 0
+  | "validate" :: "uncertainty" :: opts => CLI.Forecast.report opts
   | "validate" :: "kinetics" :: opts => CLI.Kinetics.report opts
   | "validate" :: "artery" :: opts => CLI.Artery.report opts
   | "artery" :: opts => CLI.Artery.scenario opts
