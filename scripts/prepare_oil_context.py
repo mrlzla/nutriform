@@ -80,7 +80,7 @@ def lookups(folder):
     return amounts,labels.set_index("Food_code")
 
 
-def cycle(folder,year,letter,amounts,labels):
+def cycle(folder,year,letter,amounts,labels,two):
     def read(name,columns,lines=False):
         frame = pd.read_sas(folder/f"{name}_{letter}.xpt")[["SEQN"]+columns.split()]
         # SAS transport zeros may be decoded as very small positive numbers.
@@ -97,6 +97,13 @@ def cycle(folder,year,letter,amounts,labels):
     for name,cols in [("MCQ"," ".join(prev)),("BMX","BMXBMI"),("SMQ","SMQ020 SMQ040"),
                       ("DIQ","DIQ010"),("DR1TOT","WTDRD1 DR1DRSTZ DR1TKCAL DR1TSFAT DR1TFIBE DR1TSODI DR1TSUGR DR1TP182")]:
         d = d.join(read(name,cols))
+    if two:
+        daily = ["TKCAL","TSFAT","TFIBE","TSODI","TSUGR","TP182"]
+        d = d.join(read("DR2TOT","WTDR2D DR2DRSTZ "+" ".join("DR2"+c for c in daily)))
+        valid2 = d.DR2DRSTZ.eq(1) & d.DR2TKCAL.gt(0) & d.DR1TKCAL.gt(0)
+        d["WTDRD1"] = d.WTDR2D.where(valid2)
+        for c in daily:
+            d["DR1"+c] = (d["DR1"+c]+d["DR2"+c])/2
     mort = pd.read_fwf(folder/MORT.format(year,year+1).split("/")[-1],
         colspecs=[(0,6),(14,15),(15,16),(16,19),(45,48)],
         names=["SEQN","eligible","dead","cause","months"],na_values=["."])
@@ -109,6 +116,9 @@ def cycle(folder,year,letter,amounts,labels):
         (d.dead.eq(0) & d.months.ge(96)) | (d.dead.eq(1) & d.cause.between(1,10)))
     d = d.loc[linked]
     line = read("DR1IFF","DR1IFDCD DR1MC DR1IGRMS DR1IKCAL DR1ITFAT",True)
+    if two:
+        second = read("DR2IFF","DR2IFDCD DR2MC DR2IGRMS DR2IKCAL DR2ITFAT",True)
+        line = pd.concat([line,second.rename(columns=lambda s:s.replace("DR2","DR1"))],ignore_index=True)
     line = line.loc[line.SEQN.isin(d.index)].copy()
     line["Food_Code"] = line.DR1IFDCD.astype(int)
     line["Mod_Code"] = line.DR1MC.fillna(0).astype(int)
@@ -127,7 +137,7 @@ def cycle(folder,year,letter,amounts,labels):
         capped=np.minimum(oil,line.DR1ITFAT),labeled_oil=oil*labeled4,unknown_oil=oil*unknown,
         upf=energy*labeled4,unclassified=energy*unknown,unmapped=energy*line.novaclass.isna(),
         soft=energy*expanded,drinks=energy*drink,meat=energy*meat,check=energy))
-    d = d.join(indices.groupby(line.SEQN).sum())
+    d = d.join(indices.groupby(line.SEQN).sum()/(2 if two else 1))
     if not (d.check-d.DR1TKCAL).abs().le(1).all():
         raise ValueError("Food line and day energy do not reconcile")
     ever = d.SMQ020.eq(1)
@@ -148,17 +158,23 @@ def cycle(folder,year,letter,amounts,labels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",type=Path,default=ROOT/"sources")
-    parser.add_argument("--out",type=Path,default=ROOT/"cohort.tsv")
+    parser.add_argument("--out",type=Path)
+    parser.add_argument("--two-days",action="store_true",help="Require both recalls, average intakes and use WTDR2D.")
     args = parser.parse_args()
+    if args.out is None:
+        args.out = ROOT/("two.tsv" if args.two_days else "cohort.tsv")
     args.source.mkdir(parents=True,exist_ok=True)
     jobs = [(args.source/k,u,h) for k,(u,h) in OTHER.items()]
+    names = ["DEMO","SMQ","BMX","MCQ","DIQ","DR1TOT","DR1IFF"]
+    if args.two_days:
+        names += ["DR2TOT","DR2IFF"]
     for y,l in CYCLES:
-        for u in [CDC.format(y,n,l) for n in ["DEMO","SMQ","BMX","MCQ","DIQ","DR1TOT","DR1IFF"]] + [MORT.format(y,y+1)]:
+        for u in [CDC.format(y,n,l) for n in names] + [MORT.format(y,y+1)]:
             jobs.append((args.source/u.split("/")[-1],u,None))
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(fetch,jobs))
     tables = lookups(args.source)
-    data = pd.concat([cycle(args.source,y,l,*tables) for y,l in CYCLES])
+    data = pd.concat([cycle(args.source,y,l,*tables,args.two_days) for y,l in CYCLES])
     args.out.parent.mkdir(parents=True,exist_ok=True)
     data.sort_values(list(data.columns)).to_csv(args.out,sep="\t",index=False,float_format="%.8f")
 

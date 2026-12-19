@@ -8,7 +8,7 @@ namespace CLI.OilContext
 open NutriForm.Validation OilContext
 open CLI.VascularRisk (whole numeric)
 
-def help := "nutriform diet validate oil-context [history|sample|predictions|odds]"
+def help := "nutriform diet validate oil-context [history|sample|predictions|odds] [two]"
 
 def header := "year\tstratum\tpsu\tunits\tweight\tage\tmale\teducation\tincome\tincome_missing\tcurrent\tformer\tbmi\tdiabetes\tprior\tkcal\tsat\tfiber\tsodium\tsugar\tp182\tmonths\tcause\toil\tsoy\tsun\tcapped\tlabeled_oil\tunknown_oil\tupf\tunclassified\tunmapped\tsoft\tdrinks\tmeat"
 
@@ -64,11 +64,12 @@ def run (args : List String) : IO UInt32 := do
   if args == [] || args == ["history"] then
     for s in history do IO.println s
     return 0
-  let [mode] := args | do IO.eprintln help; return 2
+  let two := args.length == 2 && args[1]? == some "two"
+  let [mode] := (if two then args.take 1 else args) | do IO.eprintln help; return 2
   unless ["sample","odds","predictions"].contains mode do IO.eprintln help; return 2
-  let file := "data/build/oil-context/cohort.tsv"
+  let file := "data/build/oil-context/" ++ if two then "two.tsv" else "cohort.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Prepare the public data with python3 scripts/prepare_oil_context.py"
+    IO.eprintln ("Prepare the public data with python3 scripts/prepare_oil_context.py" ++ if two then " --two-days" else "")
     return 2
   let head :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
   unless head == header do IO.eprintln "Incorrect cohort columns"; return 2
