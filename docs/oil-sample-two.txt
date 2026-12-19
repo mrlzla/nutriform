@@ -1,0 +1,12 @@
+All n=8086 deaths=857 heart=173
+  Recipe oil g per 2000 kcal 27.464702, soy share 84.819577%, sunflower 0.530469%
+  Recipe oil in labeled UPF 59.780844%, uncertain 39.736865%, other labeled 0.482291%
+  Energy labeled UPF 44.343615%, uncertain 36.980746%, unmapped 0.965466%, expanded estimate 67.559185%
+Train 2005-08 n=5085 deaths=561 heart=121
+  Recipe oil g per 2000 kcal 27.679551, soy share 84.733626%, sunflower 0.546839%
+  Recipe oil in labeled UPF 59.493358%, uncertain 40.047621%, other labeled 0.459022%
+  Energy labeled UPF 44.432404%, uncertain 37.139899%, unmapped 1.471019%, expanded estimate 67.446365%
+Test 2009-10 n=3001 deaths=296 heart=52
+  Recipe oil g per 2000 kcal 27.054401, soy share 84.985623%, sunflower 0.498845%
+  Recipe oil in labeled UPF 60.336231%, uncertain 39.136525%, other labeled 0.527244%
+  Energy labeled UPF 44.174053%, uncertain 36.676808%, unmapped 0.000000%, expanded estimate 67.774641%
