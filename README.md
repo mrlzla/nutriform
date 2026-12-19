@@ -2,6 +2,19 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## Physiological estimates of insulin resistance
+
+[Results, sources and limitations](docs/PHYSIOLOGY.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/physiology.html) · [Tracer measurements](docs/TRACER_IR.md)
+
+On 55 paired tests from two Stanford studies, adding a fasting insulin index and glucose recovery reduced average error for steady-state plasma glucose from 55.64 to 46.02 mg/dL. Estimates remain imprecise. The separate [clamp](docs/CLAMP_TRANSFER.md) and [C-peptide](docs/CHALLENGE_DYNAMICS.md) tests showed substantial differences across studies.
+
+Try the packaged research estimate with synthetic venous 75 g oral glucose test values at 0, 30 and 120 minutes in mg/dL and fasting insulin in µU/mL.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform ir physiology estimate 95 150 125 9
+```
+
 ## How much should a personal forecast trust earlier observations?
 
 [Study results and methods](docs/HIERARCHY.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/hierarchy.html) · [Synthetic meal history](examples/synthetic-meals.tsv)

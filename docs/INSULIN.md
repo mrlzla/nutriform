@@ -1,5 +1,7 @@
 # Insulin resistance under controlled energy and insulin inputs
 
+See [physiological parameter identification](PHYSIOLOGY.md) for the separate oral test, insulin suppression, tracer and C-peptide fits. The energy-storage illustration below retains its original assumptions.
+
 See also the [combined sugar and food-processing tests](TRANSFER.md) for fructose, HFCS, orange juice, repeated exercise, sleep debt and recovery. The earlier commands below retain their original scope.
 
 For time-varying metabolism, see [Feeding and recovery over time](DYNAMICS.md). That model accepts daily diet and expenditure inputs, updates stores every six hours and retains state across diet changes.

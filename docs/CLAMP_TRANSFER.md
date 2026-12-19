@@ -37,12 +37,8 @@ Run from the `nutriform` directory after loading the repository's Lean environme
 
 ```sh
 uv run scripts/prepare_clamp_ir.py
-lake build NutriForm.Validation.ClampTransfer
-cat >/tmp/nutriform-clamp-transfer.lean <<'LEAN'
-import NutriForm.Validation.ClampTransfer
-def main : IO UInt32 := NutriForm.Validation.ClampTransfer.run
-LEAN
-lake env lean --run /tmp/nutriform-clamp-transfer.lean
+lake build nutriform
+.lake/build/bin/nutriform ir physiology export-clamp
 ```
 
 The extractor checks all three source files against pinned SHA-256 digests, verifies the source layout and writes paired measurements to the ignored `data/build/clamp-ir/participants.tsv`. The Lean runner reads that table and writes aggregate CSVs in `docs/`.

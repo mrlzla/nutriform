@@ -53,13 +53,8 @@ Run from the NutriForm repository root with the usual Lean environment active. T
 
 ```sh
 python3 -B scripts/prepare_challenge_dynamics.py
-lake build NutriForm.Validation.ChallengeDynamics
-cat >/tmp/RunChallengeDynamics.lean <<'LEAN'
-import NutriForm.Validation.ChallengeDynamics
-
-def main : IO UInt32 := NutriForm.Validation.ChallengeDynamics.run
-LEAN
-lake env lean --run /tmp/RunChallengeDynamics.lean
+lake build nutriform
+.lake/build/bin/nutriform ir physiology export-peptide
 ```
 
 [External scores](challenge-dynamics-scores.csv), [pooled gains and deletion sensitivity](challenge-dynamics-fits.csv), [mixed-meal time holdout](challenge-dynamics-time-holdout.csv)
