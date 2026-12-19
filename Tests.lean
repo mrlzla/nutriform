@@ -832,3 +832,11 @@ open Validation.CalciumUncertainty
   v.length == 5 && v.all (fun r => (r-0.25).abs < 0.000001)
 #guard (Validation.TurnoverUncertainty.remaining 1 1 0.5).isNone
 end PredictionChecks
+
+-- Each subject deletion must remove their pairs as either case or comparator.
+#guard (Validation.EventUncertainty.jackknife
+    #[⟨0,0,1,1⟩,⟨0,0,2,1⟩,⟨0,0,3,0⟩] #[4,1,2]).any fun (c,loo) =>
+  (c - 2/3).abs < 0.000001 && loo == #[0,1,1]
+#guard (Validation.EventUncertainty.jackknife
+    #[⟨0,0,1,1⟩,⟨0,0,2,0⟩] #[4,1]).isNone
+#guard (Validation.CalciumKinetics.fitPower #[⟨10,14⟩,⟨10,11⟩] 0).any (·.rate == 1)

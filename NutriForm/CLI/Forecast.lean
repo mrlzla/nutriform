@@ -4,6 +4,7 @@ public import NutriForm.Validation.CalciumUncertainty
 public import NutriForm.Validation.LesionUncertainty
 public import NutriForm.Validation.TissueUncertainty
 public import NutriForm.Validation.TurnoverUncertainty
+public import NutriForm.Validation.EventUncertainty
 
 @[expose] public section
 namespace CLI.Forecast
@@ -11,7 +12,7 @@ open NutriForm.Validation
 open CalciumUncertainty
 open CLI.Artery (loadTable readCT checked)
 
-def help := "nutriform diet validate uncertainty [points|intervals|adapt|tissue|tissue-csv|lesions|turnover]"
+def help := "nutriform diet validate uncertainty [points|intervals|adapt|tissue|tissue-csv|lesions|turnover|events]"
 
 abbrev Pairs := Array (Artery.CT × Artery.CT)
 
@@ -70,9 +71,19 @@ def intervals (adapt : Bool) : IO (List String) := do
           out := out ++ (← checked (splitRows .gong .noctx assay panel g n seed) assay)
   return out
 
+def events : IO (List String) := do
+  let random ← loadTable "events" (CLI.Artery.readMarker true)
+  let extra ← loadTable "extra" (CLI.Artery.readMarker true)
+  let mut out := ["Beijing progression transferred to external event ranking. Participant jackknife conditional on the fitted models."]
+  for name in ["CAC_pro","PLA_pro"] do
+    let train ← loadTable name (CLI.Artery.readMarker false)
+    out := out ++ (← checked (EventUncertainty.report name train random extra) name)
+  return out
+
 def report (args : List String) : IO UInt32 := do
   try
     let rows ← match args with
+      | ["events"] => events
       | ["points"] => points
       | ["intervals"] => intervals false
       | ["adapt"] => intervals true

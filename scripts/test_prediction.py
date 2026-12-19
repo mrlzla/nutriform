@@ -78,8 +78,8 @@ class PredictionTests(unittest.TestCase):
     def test_release(self):
         for mode,suffix in [("points","points.csv"),("intervals","intervals.csv"),("adapt","adapt.csv"),
                             ("tissue","tissue.txt"),("tissue-csv","tissue.csv"),("lesions","lesions.txt"),
-                            ("turnover","turnover.txt")]:
-            if mode in ("points","intervals","adapt","lesions") and not (DATA/"balanced1.tsv").exists():
+                            ("turnover","turnover.txt"),("events","events.txt")]:
+            if mode in ("points","intervals","adapt","lesions","events") and not (DATA/"balanced1.tsv").exists():
                 continue
             with self.subTest(mode=mode):
                 result = subprocess.check_output([BIN,"diet","validate","uncertainty",mode],cwd=ROOT,text=True)

@@ -1,0 +1,13 @@
+Beijing progression transferred to external event ranking. Participant jackknife conditional on the fitted models.
+CAC_pro train=815 external=1391 cases=65 additionalCases=444
+  sdLDL cvAUC=0.551941 cvBrier=0.221821 externalC=0.458079 jackSE=0.038746 vsTwoMarkers=0.005529 pairedSE=0.014048 sampledRiskSets=0.556839
+  twoMarkers cvAUC=0.562205 cvBrier=0.220572 externalC=0.452549 jackSE=0.039630 vsTwoMarkers=0.000000 pairedSE=0.000000 sampledRiskSets=0.563453
+  interaction cvAUC=0.558224 cvBrier=0.220941 externalC=0.452136 jackSE=0.039429 vsTwoMarkers=-0.000413 pairedSE=0.001997 sampledRiskSets=0.559956
+  coupled cvAUC=0.557622 cvBrier=0.220890 externalC=0.455081 jackSE=0.039302 vsTwoMarkers=0.002531 pairedSE=0.005644 sampledRiskSets=0.565218
+  equalAverage cvAUC=0.561000 cvBrier=0.220647 externalC=0.454974 jackSE=0.039414 vsTwoMarkers=0.002425 pairedSE=0.004136 sampledRiskSets=0.563967
+PLA_pro train=781 external=1391 cases=65 additionalCases=444
+  sdLDL cvAUC=0.555753 cvBrier=0.170904 externalC=0.458079 jackSE=0.038746 vsTwoMarkers=-0.002465 pairedSE=0.007481 sampledRiskSets=0.556839
+  twoMarkers cvAUC=0.559447 cvBrier=0.170844 externalC=0.460543 jackSE=0.038570 vsTwoMarkers=0.000000 pairedSE=0.000000 sampledRiskSets=0.550248
+  interaction cvAUC=0.555371 cvBrier=0.171519 externalC=0.462382 jackSE=0.038550 vsTwoMarkers=0.001839 pairedSE=0.001863 sampledRiskSets=0.554519
+  coupled cvAUC=0.549089 cvBrier=0.171737 externalC=0.463981 jackSE=0.038641 vsTwoMarkers=0.003437 pairedSE=0.003329 sampledRiskSets=0.551120
+  equalAverage cvAUC=0.555419 cvBrier=0.171137 externalC=0.460703 jackSE=0.038708 vsTwoMarkers=0.000160 pairedSE=0.001640 sampledRiskSets=0.553733
