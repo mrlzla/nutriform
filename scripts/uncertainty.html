@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How well do calcium forecasts travel? · NutriForm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f3;color:#193438;font:16px/1.5 system-ui}
+main{max-width:1080px;margin:auto;padding:40px 4% 55px}
+header{display:flex;justify-content:space-between;color:#146a66;font-weight:650;font-size:12px;letter-spacing:1.6px}
+h1{font:500 clamp(32px,5vw,47px)/1.12 Georgia;margin:13px 0}
+h2{font-size:21px;margin:0}p{color:#496165;max-width:78ch;margin:10px 0 17px}
+nav{display:flex;gap:12px;flex-wrap:wrap;margin:19px 0}
+label{font-weight:600;font-size:13px;flex:1;min-width:180px}
+select{appearance:auto;width:100%;margin-top:5px;background:white;border:1px solid #b6c8c8;padding:10px 6px;font:15px system-ui;color:inherit;border-radius:4px}
+section{padding:21px 0;border-top:1px solid #b6c8c8}
+#bars{margin:15px 0}
+.row{width:100%;display:grid;grid-template-columns: minmax(160px,24%) 1fr 72px;gap:10px;align-items:center;font-size:15px;padding:5px 9px}
+.row[data-main=true]{background:#e2eee8;font-weight:650}
+.bar{background:#9bb2b8;height:14px}.row[data-main=true] .bar{background:#09695e}
+b,td{font-variant-numeric:tabular-nums;text-align:right}
+.hint{background:#efeadd;border-left:3px solid #b48043;color:#664719;padding:12px 15px;font-size:15px;max-width:none}
+.plot{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #d5dfdd}th{font-size:13px;text-align:right}
+td:first-child,th:first-child{text-align:left}td:first-child{width:26%}.gauge{display:inline-block;width:128px;border-radius:1px;background:#d9e3e1;height:12px;position:relative;margin-right:15px}
+.gauge:after{content:"";position:absolute;left:90%;top:-4px;border-left:2px solid #974518;height:20px}
+.gauge i{display:block;background:#117b72;height:100%}footer{font-size:14px;color:#496165}
+@media(max-width:620px){main{padding:25px 4%}.row{font-size:13px;grid-template-columns:122px 1fr 48px;gap:5px;padding:6px 4px}header{font-size:10px}label{min-width:145px}nav{gap:7px}.gauge{width:58px}.plot{font-size:14px}}
+</style>
+<main><header><span>NUTRIFORM &nbsp; / &nbsp; CT</span><span>EXTERNAL VALIDATION</span></header>
+<h1>How well do calcium forecasts travel?</h1>
+<p>Fit on one cohort and evaluate the other. Compare the size of the errors, then check whether the reported uncertainty captures them.</p>
+<nav><label>Excluded cohort<select id="test"><option>Gong</option><option>NOCTx</option></select></label>
+<label>CT measurement<select id="metric"><option value="volume">Calcium volume</option><option>Agatston</option></select></label>
+<label>Follow-up<select id="time"></select></label>
+<label>Test population<select id="panel"></select></label></nav>
+<section><h2>Point forecast error</h2><p id="subtitle"></p>
+<div id="bars"></div><p id="compare"></p><p id="spread" class="hint"></p></section>
+<section><h2>One-year prediction intervals</h2>
+<p>Independent of the follow-up and population filters above. The orange tick marks the 90% target. Lower interval scores favor narrower bands with fewer and smaller misses.</p>
+<nav><label>Forecast<select id="rule"></select></label>
+<label>Interval width<select id="style"><option value="scaled">Baseline-scaled</option><option value="constant">Constant</option></select></label>
+<label>Calibration split<select id="seed"></select></label></nav>
+<div class="plot"><table><thead><tr><th>Calibration</th><th>Coverage</th><th>Mean width</th><th>Interval score</th><th>Test n</th></tr></thead><tbody></tbody></table></div>
+<p id="which"></p><p id="sensitivity" class="hint"></p></section>
+<footer>Gong includes people with advanced lung cancer and detectable baseline calcium. NOCTx includes dialysis and transplant patients. Comparisons are retrospective. These results cannot establish an individual’s risk of a heart attack.</footer></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const names={noChange:'No change',root:'Square root',proportional:'Proportional',refitRoot:'Refitted root',refitProp:'Refitted proportional',tuned:'Tuned power',near:'Near-best average',allPowers:'All powers',blend:'Three-model blend'};
+const metric=()=>el('metric').value, test=()=>el('test').value;
+const number=(v,d=2)=>Number(v).toFixed(d),pc=v=>number(v*100,1)+'%';
+const unique=a=>Array.from(new Set(a));
+function menu(id,values){const e=el(id),old=e.value;e.replaceChildren();for(const [v,t] of values)e.add(new Option(t,v));if(values.some(x=>x[0]===old))e.value=old}
+const panels={all:'Available pairs',positive:'Positive baseline',complete:'Three visits complete',zero:'Zero baseline'};
+function raw(){return data.points.filter(x=>x.test===test() && x.assay===metric())}
+function panelMenu(){menu('panel',unique(raw().filter(x=>x.years===el('time').value).map(x=>x.panel)).map(x=>[x,panels[x]]));points()}
+function reset(){
+ const options=unique(raw().map(x=>x.years)).map(t=>[t,Math.round(12*t)+' months']);
+ const old=el('time').value;menu('time',options);if(!options.some(x=>x[0]===old))el('time').value='1.000000';
+ panelMenu();coverage()
+}
+function points(){
+ const rows=raw().filter(x=>x.years===el('time').value&&x.panel===el('panel').value);
+ const main=rows.find(x=>x.rule==='blend'), select=el('rule').value;
+ el('subtitle').textContent='Training cohort '+main.train+' · '+main.n+' test participants. Lower mean absolute error is better. Averages combine predictions in the original measurement units.';
+ const max=Math.max(...rows.map(x=>+x.mae));const box=el('bars');box.replaceChildren();
+ for(const x of rows){const row=document.createElement('div');row.className='row';row.dataset.main=x.rule===select;
+ const bar=document.createElement('div');bar.className='bar';bar.style.width=100*x.mae/max+'%';
+ const value=document.createElement('b');value.textContent=number(x.mae);
+ row.append(names[x.rule],bar,value);box.append(row)}
+ const sel=rows.find(x=>x.rule===select);
+ el('compare').textContent=names[select]+' · Error reduction versus tuned power '+number(sel.gainVsTuned)+' (paired bootstrap 95% interval '+number(sel.gainLo)+' to '+number(sel.gainHi)+'). Negative values indicate higher error.';
+ el('spread').textContent='The range across '+sel.plausiblePowers+' near-best curves contained '+pc(sel.rangeHit)+' of test scans. It describes uncertainty about the growth curve alone.';
+}
+function coverage(){
+ const rule=el('rule').value, style=el('style').value,seed=el('seed').value;
+ const same=x=>x.rule===rule&&x.style===style&&x.assay===metric();
+ const src=data.intervals.find(x=>same(x)&&x.panel==='all'&&x.seed===seed&&x.test===test());
+ const rows=data.adapt.filter(x=>same(x)&&x.target===test()),a=rows.find(x=>x.seed===seed);
+ const body=document.querySelector('tbody');body.replaceChildren();
+ for(const [text,c,w,s,n] of [['Source / full test',src.coverage,src.width,src.intervalScore,src.nTest],['Source / subset',a.sourceCoverage,a.sourceWidth,a.sourceScore,a.nTest],['Local / same subset',a.localCoverage,a.localWidth,a.localScore,a.nTest]]){
+ const row=body.insertRow();row.insertCell().textContent=text; const cell=row.insertCell();
+ const gauge=document.createElement('span');gauge.className='gauge';const i=document.createElement('i');i.style.width=100*c+'%';gauge.append(i);cell.append(gauge,pc(c));
+ for(const value of [number(w,1),number(s,1),n])row.insertCell().textContent=value}
+ el('which').textContent='The first row uses '+a.nFit+' participants to fit the model and '+a.nSourceCalibration+' others from '+a.train+' to set interval width. Compare the last two rows directly. Both exclude '+a.nLocalCalibration+' participants from '+a.target+' reserved for local calibration.';
+ el('sensitivity').textContent='Across ten overlapping splits, local coverage ranged from '+pc(Math.min(...rows.map(x=>x.localCoverage)))+' to '+pc(Math.max(...rows.map(x=>x.localCoverage)))+'. Local calibration lowered the interval score in '+rows.filter(x=>+x.gain>0).length+' of ten splits.';
+}
+menu('rule',Object.entries(names));el('rule').value='blend';menu('seed',unique(data.adapt.map(x=>x.seed)).map((s,i)=>[s,i?'Split '+(i+1):'First split']));
+el('test').onchange=el('metric').onchange=reset;el('time').onchange=panelMenu;el('panel').onchange=points;
+el('rule').onchange=()=>{points();coverage()};el('seed').onchange=el('style').onchange=coverage;reset();
+</script></html>
