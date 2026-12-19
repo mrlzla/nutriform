@@ -1,5 +1,5 @@
 module
-public import NutriForm.Validation.RepeatEvidence
+public import NutriForm.CLI.MealExperiment
 public import NutriForm.Validation.MealSequence
 public import NutriForm.Validation.GastricFood
 public import NutriForm.Validation.PriorDay
@@ -20,6 +20,7 @@ def help := "nutriform personal glucose | mass | intake | markers | trajectory |
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
   "nutriform personal repeats [noise|peers] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
   "nutriform personal prior-day [scenario FEATURE HISTORY.tsv]\n" ++
+  MealExperiment.help ++ "\nnutriform personal repeats calibrate\n" ++
   "nutriform personal daily-fit | daily RESTING_KCAL FAT_KG DAILY.tsv"
 
 def modelHeader := "target\tprior\tpenalty\tcontext\tdecay\tradius\tmae\tconstant\tpre\ttrend\tcarbs"
@@ -142,6 +143,9 @@ def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
 
 def run (args : List String) : IO UInt32 := do
   match args with
+  | "experiment" :: args => MealExperiment.run args
+  | ["repeats","calibrate"] => MealExperiment.models
+  | "repeats" :: "predict" :: args => MealExperiment.scenario args
   | ["repeats"] => RepeatMeals.run
   | ["repeats","noise"] => RepeatEvidence.run false
   | ["repeats","peers"] => RepeatEvidence.run true
