@@ -47,6 +47,7 @@ public import NutriForm.Findings
 public import NutriForm.Causality
 public import NutriForm.MacroProofs
 public import NutriForm.UV
+public import NutriForm.Insulin.IdentificationProofs
 public import NutriForm.Insulin.ExperimentsProofs
 public import NutriForm.Insulin.FeedingProofs
 public import NutriForm.Insulin.DynamicsProofs
