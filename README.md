@@ -1,6 +1,6 @@
 # NutriForm
 
-NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/EVIDENCE.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
+NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
 ```sh
 lake exe cache get
@@ -33,7 +33,11 @@ lake exe nutriform ir transfer 600
 lake exe nutriform necessity
 lake exe nutriform claims
 lake exe nutriform claims 1
+lake exe nutriform claims evaluate 1
+lake exe nutriform claims validate
 ```
+
+**[Claim evaluation](docs/CLAIMS.md)** · Use `lake exe nutriform claims evaluate` to see the seven answers and `python3 scripts/claims_report.py` to generate an offline explorer at `data/build/claims.html`. Compare evidence requirements, effect margins and held-out predictions. The [original evidence index](docs/EVIDENCE.md) remains available.
 
 **[Uncertainty and external model comparison](docs/FORECAST.md)** · Run `python3 scripts/uncertainty_report.py` to explore forecast error and prediction interval coverage in `data/build/uncertainty.html`. Use `lake exe nutriform diet validate uncertainty tissue` for clinical trial comparisons. The guide covers the public participant data, other endpoints, and local recalibration.
 

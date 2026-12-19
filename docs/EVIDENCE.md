@@ -1,5 +1,7 @@
 # Seven health questions and what the evidence can establish
 
+The [claim evaluation layer](CLAIMS.md) adds evidence requirements, cross-study comparisons and an offline explorer of the seven questions.
+
 The [food-based optimizer and validation report](DIET.md) add measured ingredient substitutions, uncertainty ranges and prospective cohort checks. The results are separate from the original 26-record index.
 
 The [composition guide](COMPOSITION.md) covers measured ingredient amounts, vitamin forms, retention factors, fiber and polyphenol sensitivity tests, and matched-sugar comparisons.

@@ -1,5 +1,7 @@
 # NutriForm architecture
 
+The [claim evaluation layer](CLAIMS.md) adds evidence requirements, cross-study comparisons and an offline explorer of the seven questions.
+
 **NutriForm checks health claims against explicit study comparisons, mathematical models and assumptions.** Lean owns the definitions, executable decisions and correctness proofs. Python is optional and confined to source preprocessing and auxiliary scripts.
 
 The first complete argument asks whether a person must cut dietary carbohydrate to lose body fat. The checked version concerns reported mean fat loss under a controlled energy cut. [Hall 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4603544/) supplies a counterexample at that scope. Translating a reported arm mean into an underlying biological quantity requires additional assumptions. [Hall analysis and proof guide](HALL.md)
