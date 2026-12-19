@@ -1,5 +1,7 @@
 # Seven health questions, scoped decisions and excluded-study tests
 
+See the [seven food processing mechanisms](UPF.md) for excluded-study tests of meal intake, frying products and intestinal markers.
+
 See [seed oils, food processing and heart disease](OIL_CONTEXT.md) for historical US trends, linked mortality analyses and food processing trials.
 
 **The layer distinguishes a finding about a particular comparison from a prediction for another study.** It contains 53 records with source links, grouped into seven questions. The original 26-record [evidence index](EVIDENCE.md) and its commands remain available. The [expanded library](../NutriForm/ClaimLibrary.lean) adds 27 records. Different outcomes and publications using the same people share cohort identifiers.

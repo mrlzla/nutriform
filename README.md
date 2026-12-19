@@ -2,6 +2,8 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+See the [seven food processing mechanisms](docs/UPF.md) for excluded-study tests of meal intake, frying products and intestinal markers.
+
 ```sh
 lake exe cache get
 lake build
@@ -9,6 +11,8 @@ lake test
 lake exe nutriform diet validate
 lake exe nutriform diet validate folds
 lake exe nutriform diet validate vascular
+lake exe nutriform diet validate upf
+python3 -B scripts/upf_report.py
 lake exe nutriform diet apob 20=100 25=80 40=60
 lake exe nutriform diet cholesterol
 lake exe nutriform diet oils 25
