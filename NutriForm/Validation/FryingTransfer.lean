@@ -78,4 +78,17 @@ def apparentSlope : Rat :=
 def chipScenario := apparentSlope*97
 def chipReport : Rat := 29
 
+/-- Paired pan-fryer readings from the same paper. This diagnostic is
+    explicitly outside the study-disjoint suites. -/
+def pan : List (Rat × Rat) :=
+  [(71,5),(80,6),(77,7),(52,6),(42,5),(36,3),(28,3),(29,3)]
+
+def panError (predict : Rat → Rat) : Rat :=
+  (pan.map fun (x,y) => (predict x - y).abs).sum / pan.length
+
+def meanFood : Rat := (aldehydes.map Prod.snd).sum / aldehydes.length
+
+def panMeanError := panError (fun _ => meanFood)
+def panTransferError := panError (fun bath => bath*apparentSlope)
+
 end NutriForm.Validation.FryingTransfer
