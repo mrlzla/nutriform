@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven health questions · NutriForm</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1260px;background:#f8f8f4;color:#19363a;font:16px/1.53 system-ui;padding:30px 4% 52px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c8d8d1;padding-bottom:19px}
+small,.meta{font-size:13px;font-weight:600;letter-spacing:.02em;color:#44655e}
+small{letter-spacing:.14em;color:#0b675c}
+main{display:grid;grid-template-columns:235px minmax(0,1fr);gap:4%;padding-top:30px}
+nav{position:sticky;top:15px;align-self:start}nav small{display:block;margin-bottom:12px}
+h1{font:500 clamp(31px,4.2vw,47px)/1.07 Georgia;letter-spacing:-.02em;margin:4px 0 16px}
+h2{font-size:21px;margin:0 0 10px}p{margin:7px 0 15px;color:#425b5f}a{color:#00695d;text-underline-offset:3px}
+#answer{font-size:19px;color:#173c38}button,select{font:inherit;color:inherit;cursor:pointer}
+nav button{display:flex;gap:12px;text-align:left;width:100%;padding:12px 10px;border:0;border-bottom:1px solid #dce5df;background:transparent}
+nav button span{font-size:13px;letter-spacing:.08em;padding-top:3px;color:#598680}
+nav button:hover{background:#e5efea}nav button[aria-pressed=true]{background:#085d52;border-radius:4px;color:#fff}
+nav button[aria-pressed=true] span{color:#cae3d7}
+section{margin-top:24px;padding-top:20px;border-top:1px solid #becfc8}
+.note{padding:14px 18px;background:#f5eddf;color:#69421e;border-left:3px solid #ad6831}
+.note p{color:#704f30;font-size:14px;margin:7px 0 0}
+#notes{display:grid;grid-template-columns:1fr 1fr;gap:9px 24px;margin-top:18px}
+#notes p{font-size:15px}#links{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:14px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
+label{flex:1;min-width:170px;font-size:13px;font-weight:600}
+select{display:block;margin-top:5px;width:100%;padding:10px;border:1px solid #aebfb9;border-radius:4px;background:white;font-size:15px;font-weight:400}
+.card{background:#fff;border:1px solid #d5e0dc;padding:18px;border-radius:6px;overflow-wrap:anywhere}
+.card p{margin:6px 0 12px}.card strong{display:block;font:500 24px Georgia;margin:9px 0}
+.verdict{display:block;background:#ecf0ee;padding:10px 12px;margin:12px 0;font-weight:600}
+.verdict[data-pass=yes]{background:#d9efe4;color:#0e5c4c}
+details{border-bottom:1px solid #dce5df;padding:11px 1px}summary{cursor:pointer;font-weight:600}
+details p{font-size:15px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{border-bottom:1px solid #cfdbd6;padding:8px;text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}
+.bar{display:grid;grid-template-columns:138px 1fr 85px;align-items:center;gap:10px;padding:4px 0;font-size:15px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}.bar i{display:block;height:14px;background:#91acb3}.bar:last-child i{background:#0b7567}
+footer{padding-top:19px;margin-top:25px;border-top:1px solid #bbcfc7;font-size:14px;color:#506461}
+@media(max-width:780px){main{grid-template-columns:1fr;gap:18px;padding-top:17px}nav{position:static;display:flex;overflow:auto}nav small{display:none}nav button{display:block;flex:0 0 auto;width:auto;font-size:14px}nav button span{margin-right:5px}#notes{grid-template-columns:1fr;gap:0}header{flex-wrap:wrap;gap:6px 18px}header .meta{font-size:11px}body{padding:20px 4%}select{font-size:14px}label{min-width:200px}article{min-width:0}.bar{grid-template-columns:99px 1fr 68px;font-size:13px}}
+</style>
+<header><small>NUTRIFORM</small><span class="meta">7 questions &nbsp; / &nbsp; 53 comparisons &nbsp; / &nbsp; 14 excluded studies</span></header>
+<main><nav id="topics" aria-label="Questions"><small>QUESTIONS</small></nav>
+<article>
+<h1 id="title"></h1><p id="answer"></p>
+<div class="note"><b id="limit"></b><p id="gap"></p></div>
+<div id="notes"></div><div id="links"></div>
+<section><h2>Check a specific claim</h2>
+<p>Choose a study and the evidence you require. The test asks whether the first group’s result is strictly higher or lower than the comparator, with no minimum effect size.</p>
+<div class="controls"><label>Comparison<select id="entry"></select></label><label>Evidence requirement<select id="policy">
+<option value="report">As reported</option><option value="randomized">Randomized evidence</option><option value="clinical">Randomized disease events</option></select></label></div>
+<div class="card" id="evidence" aria-live="polite"></div>
+<p class="meta">The interval check uses the reported 95% confidence interval. A missing interval gives a point estimate only. A cohort comparison remains observational.</p></section>
+<section><h2>How well did the finding transfer?</h2>
+<div class="controls"><label>Prediction target<select id="family"></select></label><label>Study split<select id="split"><option value="fixed">Fixed excluded studies</option><option value="rotate">Exclude each study in turn</option></select></label></div>
+<div id="agreement" class="note"></div><p id="units"></p><div id="bars"></div>
+<p id="performance"></p><div class="scroll"><table><thead><tr><th>Excluded</th><th>Observed</th><th>No difference</th><th>Mean</th><th>Cautious</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="assumption"></p><details><summary>Training studies and method</summary><p>Each study contributes one observation. The cautious estimate adds one study’s weight at no difference to the mean. This reduces the magnitudes and cannot reverse the training direction. Lower error alone cannot prove causality.</p><div id="fits"></div></details>
+</section>
+<section id="extra"><h2>Additional model checks</h2><div id="diagnostics"></div><div id="models"></div></section>
+<footer>These are retrospective comparisons of selected research results. A change in a biomarker alone cannot establish clinical benefit or safety. No individual forecasts or personal prescriptions are provided.</footer>
+</article></main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+function tag(name,text){const node=document.createElement(name);node.textContent=text;return node}
+function link(text,url){const a=tag("a",text);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
+const f=x=>Number(x).toFixed(4);
+const titles=["Insulin resistance","Saturated fat","Sunlight & SPF","Meat","Plant-based diets","Macronutrients","Keto"];
+let index=0;
+function evidence(){
+ const r=data.topics[index].records[el("entry").selectedIndex],v=r[el("policy").value];
+ const state=tag("div","Testing "+r.direction+" · "+v);state.className="verdict";state.dataset.pass=v.startsWith("interval supports")?"yes":"no";
+ const head=tag("div",r.cohort+" · "+r.design+" · "+r.outcome);head.className="meta";
+ el("evidence").replaceChildren(head,tag("p",r.scope),tag("strong",r.value),state,tag("p",r.note),link(r.locator+" ↗",r.source))
+}
+function transfer(){
+ const family=el("family").value,split=el("split").value;
+ const match=r=>r.family===family&&r.split===split;
+ const s=data.scores.find(match),rows=data.holdouts.filter(match);
+ el("agreement").textContent="Direction from the original training studies · "+s.agreement;
+ el("units").textContent="Mean absolute error in "+s.unit+". Shorter bars are better.";
+ const values=[s.null_mae,s.average_mae,s.cautious_mae],max=Math.max(...values);
+ el("bars").replaceChildren();
+ values.forEach((v,i)=>{const row=tag("div",["No difference","Training mean","Cautious"][i]);row.className="bar";const track=tag("span","");const bar=tag("i","");bar.style.width=100*v/max+"%";track.append(bar);row.append(track,tag("b",f(v)));el("bars").append(row)});
+ el("performance").textContent="Cautious closer than mean in "+s.cautious_wins+"/"+s.n_test+". Predicted direction matched in "+s.sign_matches+"/"+s.n_test+".";
+ el("results").replaceChildren();el("fits").replaceChildren();
+ for(const x of rows){const row=el("results").insertRow();for(const t of [x.excluded_cohort,f(x.observed),f(x.null),f(x.average),f(x.cautious)])row.insertCell().textContent=t;
+ el("fits").append(tag("p",x.training_cohorts+" → "+x.excluded_cohort+" ["+x.evidence_id+"]"))}
+ el("assumption").textContent=s.limits;
+}
+function render(i){
+ index=i;const t=data.topics[i];
+ Array.from(el("topics").querySelectorAll('button')).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ el("title").textContent=t.title.slice(3);for(const field of ["answer","limit","gap"])el(field).textContent=t[field];
+ el("notes").replaceChildren();el("links").replaceChildren();
+ for(const [name,desc] of t.context){const div=tag("div","");div.append(tag("b",name),tag("p",desc));el("notes").append(div)}
+ for(const [name,url] of t.links)el("links").append(link(name+" ↗",url));
+ el("entry").replaceChildren();for(const r of t.records)el("entry").add(new Option(r.id+" · "+r.scope.split(" · ").at(-1),r.id));
+ el("family").replaceChildren();for(const a of t.tests)el("family").add(new Option(a[1],a[0]));
+ el("diagnostics").replaceChildren();el("models").replaceChildren();
+ el("extra").hidden=!t.diagnostics.length&&!t.models.length;
+ for(const d of t.diagnostics)el("diagnostics").append(tag("p",d));
+ for(const m of t.models){const d=tag("details","");d.append(tag("summary",m[0]+" · "+m[1]),tag("p","Held out "+m[10]+". Errors in "+m[2]+"."),tag("p",m[3]+" "+m[7]+" → "+m[4]+" "+m[8]+". Adjusted "+m[9]+"."),tag("p",m[11]));el("models").append(d)}
+ evidence();transfer()
+}
+titles.forEach((title,i)=>{const b=tag("button",title);b.prepend(tag("span","0"+(i+1)));b.onclick=()=>render(i);el("topics").append(b)});
+el("entry").onchange=el("policy").onchange=evidence;
+el("family").onchange=el("split").onchange=transfer;render(0);
+</script></html>
