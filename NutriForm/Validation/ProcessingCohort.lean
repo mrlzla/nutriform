@@ -107,13 +107,24 @@ def report (all : Array Panel) : Option (List String) := do
   let c := fun p => core p ++ clinical p
   let labs := fun p => c p ++ blood p
   let full := fun p => labs p ++ diet p
+  let composition := fun p => core p ++ (diet p).extract 2 7
+  let coded := fun p => core p ++ (diet p).extract 0 2
   for (name,target) in markers do
-    out := out ++ [← compareModels train test name "core" "core+food" core food target false 10]
+    out := out ++ [← compareModels train test name "core" "core+food" core food target false 10,
+      ← compareModels train test name "composition" "core+food" composition food target false 10,
+      ← compareModels train test name "coded" "core+food" coded food target false 10]
   for ridge in [10,100,1] do
     for (ref,model,a,b) in [("core","core+food",core,food),
         ("clinical","clinical+blood",c,labs),("clinical+blood","all",labs,full),
         ("clinical+food","all",fun p => c p ++ diet p,full)] do
       out := out ++ [← compareModels train test "heart_96m" ref model a b heart true ridge]
+  -- Exploratory removal of individual panels, keeping every participant fixed.
+  for (name,smaller) in [("all-except-coding",fun p => labs p ++ (diet p).extract 2 7),
+      ("all-except-composition",fun p => labs p ++ (diet p).extract 0 2),
+      ("all-except-ApoB",fun p => c p ++ (blood p).extract 1 3 ++ diet p),
+      ("all-except-HOMA",fun p => c p ++ (blood p).eraseIdx! 1 ++ diet p),
+      ("all-except-CRP",fun p => c p ++ (blood p).extract 0 2 ++ diet p)] do
+    out := out ++ [← compareModels train test "heart_96m" name "all" smaller full heart true 10]
   return out
 
 end NutriForm.Validation.ProcessingCohort
