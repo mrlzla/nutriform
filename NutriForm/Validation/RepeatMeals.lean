@@ -170,7 +170,7 @@ def standardError (xs : Array Example) (loss : Example → Float) : Option Float
   let mu := gains.sum/count
   return ((gains.map fun x => (x-mu)*(x-mu)).sum/(count*(count-1))).sqrt
 
-def csvHeader := "test,task,visit,target,n_train,n_test,pairs,source_mean_mae,copy_mae,fit_mae,gain,gain_se,intercept,prior_coef,pre_change_coef,source_gap_p90,gap_coverage,copy_order,fit_order"
+def csvHeader := "test,task,visit,target,n_train,n_test,pairs,source_mean_mae,copy_mae,fit_mae,gain,gain_se,intercept,prior_coef,pre_change_coef,source_gap_p90,gap_coverage,copy_order,fit_order,prior_only_mae,baseline_only_mae"
 
 def score (data : Array Example) (holdout : String) (t : Target) (difference last : Bool) :
     Option String := do
@@ -178,6 +178,10 @@ def score (data : Array Example) (holdout : String) (t : Target) (difference las
   let test := data.filter (·.id.1 == holdout)
   guard (!test.isEmpty && src.all (·.id.1 != holdout))
   let b ← fit src holdout difference
+  -- Fit each input alone on the same source people. A prior-only
+  -- regression can improve on direct copying through shrinkage.
+  let priorOnly ← fit (src.map fun r => {r with preChange := 0}) holdout difference
+  let baseOnly ← fit (src.map fun r => {r with prior := 0}) holdout difference
   let w := weights test
   let mean := fun f => avg w (test.map f)
   let pred := fun r => predict b r.prior r.preChange
@@ -192,7 +196,9 @@ def score (data : Array Example) (holdout : String) (t : Target) (difference las
   let metaInfo := s!"{holdout},{task},{visit},{t.label},{uniquePeople src},{uniquePeople test},{test.size}"
   let loss := s!"{mean (fun r => (b.center-r.later).abs)},{mean gap},{mean err},{mean gain},{← standardError test gain}"
   let params := s!"{b.intercept},{b.previous},{b.baseline},{b.noise90},{mean (fun r => if gap r ≤ b.noise90 then 1 else 0)}"
-  return s!"{metaInfo},{loss},{params},{ranks}"
+  let priorErr := mean (fun r => (r.later - predict priorOnly r.prior 0).abs)
+  let baseErr := mean (fun r => (r.later - predict baseOnly 0 r.preChange).abs)
+  return s!"{metaInfo},{loss},{params},{ranks},{priorErr},{baseErr}"
 
 def report (data : Array Visit) : Option (List String) := do
   guard (studies.all fun s => data.any (·.study == s))
