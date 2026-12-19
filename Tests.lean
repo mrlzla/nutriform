@@ -1027,3 +1027,39 @@ def laterMeal := {firstMeal with minute := 120, delta := 100}
 #guard EatingBehavior.relativeLift 100 150 == 0.5
 
 end ProspectiveTests
+
+namespace PersonalTests
+open Validation PersonalGlucose
+
+def rule : Rule := ⟨3,15,true,false⟩
+def meal : Input := ⟨0,110,5,45,540,none,some 7,none⟩
+def first : PersonalTransfer.Record := ⟨"CGMacros",1,1,meal,⟨12,33⟩⟩
+def second := {first with x := {meal with minute := 120}}
+
+#guard !(Outcome.mk 40 20).valid
+#guard (!{meal with carbs := -1}.valid) && (!{meal with clock := 1440}.valid)
+#guard ({meal with active := some 1}).valid
+#guard (PersonalTransfer.fit #[first] "CGMacros" .average).isNone
+#guard (PersonalTransfer.replay .average #[first,{second with x := meal}]
+  #[0,0,0,0] (some 1) rule).isNone
+#guard (do
+  let f := PersonalTransfer.replay .average
+  let original ← f #[first,second] #[0,0,0,0] (some 1) rule
+  let changed ← f #[first,{second with y := ⟨100,120⟩}] #[0,0,0,0] (some 1) rule
+  let a ← original[1]?
+  let b ← changed[1]?
+  return a.personal == b.personal && a.pastError == b.pastError && a.history == 1) == some true
+#guard (do
+  let rows ← PersonalTransfer.replay .peak #[first,{second with person := 2},
+    {second with session := 2}] #[0,0,0,0] (some 1) rule
+  return rows.all fun p => p.history == 0 && p.personal == p.frozen) == some true
+#guard (do
+  let prior ← initial rule
+  let p ← forecast #[0,0,0,0] rule prior meal
+  let learned ← observe p 20
+  return learned.adjustment[0]! > 0 && learned.adjustment[1]! < 0 &&
+    learned.adjustment[2]! > 0 && learned.covariance[0]! < prior.covariance[0]!) == some true
+#guard (CLI.Personal.parseHistory "0\t110\t5\t40\t540\tNA\tNA\tNA\t32\tNA").isNone
+#guard (CLI.Personal.parseHistory "0\t110\t5\t40\t540\tNA\tNA\tNA\tNA\tNA").isSome
+
+end PersonalTests
