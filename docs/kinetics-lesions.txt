@@ -1,0 +1,9 @@
+macrophage presence onset=2/6 disappearance=2/33 onPerYear=0.830470 offPerYear=0.083047
+  deletePersonFits=23/23 on=0.455491..1.050059 off=0.043213..0.092110
+  heldOutPeople=23 Brier mean=0.142647 unchanged=0.094203 transition=0.091487
+new visible rupture onset=3/38 disappearance=0/1 onPerYear=0.104113 offPerYear=0.000000
+  deletePersonFits=22/23 on=0.045979..0.108976 off=0.000000..0.000000
+  heldOutPeople=23 Brier mean=0.050720 unchanged=0.050725 transition=0.050720
+new visible thrombus onset=2/32 disappearance=4/7 onPerYear=0.136188 offPerYear=1.774334
+  deletePersonFits=23/23 on=0.055967..0.162097 off=1.443304..2.334191
+  heldOutPeople=19 Brier mean=0.043887 unchanged=0.043860 transition=0.043887

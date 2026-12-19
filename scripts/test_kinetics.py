@@ -91,3 +91,27 @@ class KineticTests(unittest.TestCase):
             errors = [sum(v)/len(v) for v in groups.values()]
             self.assertAlmostEqual(sum(errors)/len(errors),float(param["fitMAE"]),places=5)
         self.assertEqual(sum("grid=17" in s for s in lines),4)
+
+    @unittest.skipUnless(np is not None and (DATA/"lesions.tsv").exists(), "Prepare the lesion data")
+    def test_transitions(self):
+        rows = np.loadtxt(DATA/"lesions.tsv")
+        def person_mean(sel, items):
+            return np.mean([items[(sel)&(rows[:,0]==i)].mean() for i in np.unique(rows[sel,0])])
+        lines = output("lesions").splitlines()
+        for j,col in enumerate((5,6,7)):
+            a,b = rows[:,col], rows[:,col+7]
+            p,q = person_mean(a==0,b),person_mean(a==1,1-b)
+            rate = -np.log(1-p-q)*2
+            rates = fields(lines[3*j])
+            self.assertAlmostEqual(float(rates["onPerYear"]),rate*p/(p+q),places=6)
+            self.assertAlmostEqual(float(rates["offPerYear"]),rate*q/(p+q),places=6)
+            losses = []
+            for person in np.unique(rows[:,0]):
+                test = (rows[:,0]==person) & ((a==0) | (j==0))
+                if test.any():
+                    errors = []
+                    for old,new in zip(a[test],b[test]):
+                        pred = person_mean((a==old)&(rows[:,0]!=person),b)
+                        errors.append((pred-new)**2)
+                    losses.append(np.mean(errors))
+            self.assertAlmostEqual(float(fields(lines[3*j+2])["transition"]),np.mean(losses),places=6)
