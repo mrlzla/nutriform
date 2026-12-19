@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Longitudinal tests</title>
+<style>
+*{box-sizing:border-box}body{max-width:1090px;margin:auto;padding:36px 5%;font:16px/1.53 system-ui;background:#fafaf7;color:#17363b}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p{color:#486164;max-width:88ch;margin:9px 0 16px}
+h2{font-size:22px;margin:12px 0}section{border-top:1px solid #bfd0ca;margin:24px 0;padding-top:18px}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:21px 0}
+label{flex:1;min-width:185px;max-width:100%;font-size:13px;font-weight:600}
+nav:first-of-type label:last-child{flex-basis:100%}select{appearance:auto;width:100%;margin-top:5px;padding:10px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+#context{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;color:#693f19;max-width:none}
+.bar{display:grid;grid-template-columns:minmax(125px,25%) 1fr 85px;gap:12px;align-items:center;margin-top:8px;font-size:15px}
+.bar b{font-variant-numeric:tabular-nums;text-align:right}.bar i{display:block;background:#9aafb5;height:16px}.bar.new i{background:#09776a}
+#bands{margin-top:21px}.note{font-size:14px}a{color:#006e64}
+@media(max-width:600px){body{padding:24px 4%}.bar{font-size:13px;grid-template-columns:112px 1fr 64px;gap:6px}table{font-size:13px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; LONGITUDINAL VALIDATION</small>
+<h1>Do individual measurements help?</h1>
+<p>Each dietary model learned from one NIH trial and predicted a separate trial. Compare forecasts for the same people, then check how wide the prediction intervals were.</p>
+<nav><label>Excluded trial<select id="test"><option value="LCLF">Low fat vs ketogenic</option><option value="UPF">Ultra-processed vs unprocessed</option></select></label>
+<label>Outcome<select id="outcome"></select></label>
+<label>Comparison<select id="model"></select></label></nav>
+<section aria-live="polite">
+<small id="metric"></small><h2 id="title"></h2>
+<p id="source"></p><div id="bars"></div>
+<p id="context"></p>
+<h2>How much uncertainty remains?</h2>
+<div id="bands" class="scroller"></div>
+<p class="note">The coverage target is 80%. A person counts as covered only if every available period falls inside its interval. The interval score penalizes both wide intervals and missed outcomes. Lower is better. Study differences can invalidate nominal coverage.</p>
+</section>
+<section><small>CHECK THE ASSUMPTIONS</small><h2>Other model comparisons</h2>
+<div class="scroller" id="results"></div>
+<p>Positive gain means lower mean absolute error. The paired standard error measures variation across test participants, conditional on the fitted models. The first-period test avoids carryover from the previous diet.</p>
+</section>
+<section><small>ADDITIONAL EVIDENCE</small>
+<nav><label>Experiment<select id="additional"><option>Individual compartment forecasts</option><option>Controlled feeding and appetite trials</option><option>Gastric and hormonal inputs</option><option>Genetic interaction across trials</option><option>Exercise response across studies</option></select></label></nav>
+<div class="scroller" id="extra"></div><p id="notes"></p>
+</section>
+<p class="note">The dietary panels use 20 and 16 participants. Both crossover studies were run at the same center, with no washout. These exploratory forecasts are unsuitable for individual clinical decisions. <a href="upf.html">Earlier food processing comparisons</a></p>
+</main>
+<script>
+const data=/*DATA*/, el=id=>document.getElementById(id);
+const panel=data['feeding-panel'];
+const outcomes={weight_d14_minus_d7_kg:['Weight change, days 7–14','kg'],period_fat_kg:['Fat change over the diet period','kg'],week2_kcal_day:['Week two intake','kcal/day'],Matsuda:['Insulin sensitivity','Matsuda index'],days12_14_kcal_day:['Intake, days 12–14','kcal/day']};
+const names={simple:'Simple reference',history:'Early history',person:'Personal measurements',composition:'Diet composition',activity_RQ:'Activity and respiration',appetite:'Hunger and fullness',intake_to_weight:'Two-stage weight'};
+const label=r=>names[r.reference]+' → '+names[r.model]+(r.first_only==='true'?' · first period':+r.ridge===10?'':' · penalty '+Number(r.ridge));
+const options=(id,names)=>{el(id).replaceChildren();for(const [v,t] of names)el(id).add(new Option(t,v))};
+const num=x=>x===''?'—':Number(x).toFixed(3);
+function table(id,head,rows){
+ const t=document.createElement('table');
+ const h=t.createTHead().insertRow();
+ for(const a of head){const b=document.createElement('th');b.textContent=a;h.append(b)}
+ const body=t.createTBody();
+ for(const row of rows){const r=body.insertRow();for(const v of row)r.insertCell().textContent=v}
+ el(id).replaceChildren(t)
+}
+function matches(){return panel.filter(r=>r.test===el('test').value&&r.outcome===el('outcome').value)}
+function refresh(){
+ const all=matches();
+ options('model',all.map((r,i)=>[i,label(r)]));el('model').selectedIndex=1;render()
+}
+function render(){
+ const all=matches(),r=all[el('model').selectedIndex],unit=outcomes[r.outcome][1];
+ el('metric').textContent='MEAN ABSOLUTE ERROR  /  '+unit;
+ el('title').textContent=outcomes[r.outcome][0];
+ el('source').textContent='Trained on '+r.n_train+' people in the '+(r.train==='UPF'?'food processing':'low-fat vs ketogenic')+' study. Tested on '+r.n_test+' people across '+r.periods_test+' periods.';
+ const max=Math.max(+r.base_mae,+r.model_mae);
+ el('bars').replaceChildren();
+ for(const [name,v,css] of [[r.reference,r.base_mae,'bar'],[r.model,r.model_mae,'bar new']]){
+   const b=document.createElement('div'),i=document.createElement('i'),value=document.createElement('b');
+   b.className=css;i.style.width=v/max*100+'%';value.textContent=num(v);b.append(names[name],i,value);el('bars').append(b)
+ }
+ const detail={history:'History uses diet period, early intake and day-seven weight change. The simple reference uses unchanged intake, zero change in mass or the training mean for insulin sensitivity.',
+ person:'Personal measurements add age, recorded sex, weight, fat mass and resting expenditure at entry.',
+ composition:'Composition adds early sodium intake and the protein and carbohydrate shares of calories.',
+ activity_RQ:'This subset adds accelerometry and a first-week respiratory quotient measured in a chamber.',
+ appetite:'Hunger and fullness through day 11 predict intake on days 12–14. The simple reference uses mean intake through day 11.',
+ intake_to_weight:'A day-seven model forecasts intake on days 8–13. Each uncertainty calculation refits both stages without the held-out person.'};
+ el('context').textContent=r.people_better+' of '+r.n_test+' people had smaller errors. '+detail[r.model];
+ table('bands',['Model','People covered','Mean width','Interval score'],[[names[r.reference],r.base_covered+' / '+r.n_test,num(r.base_width),num(r.base_interval_score)],[names[r.model],r.covered+' / '+r.n_test,num(r.width),num(r.interval_score)]]);
+ table('results',['Comparison','Reference','Model','Gain','Paired SE'],all.map(x=>[label(x),...[x.base_mae,x.model_mae,x.gain,x.gain_se].map(num)]));
+}
+function additional(){
+ const panels=[
+ ['feeding-fluid',['Study','Outcome','Maintenance ×','Adaptive','Fluid model'],r=>[r.study,outcomes[r.outcome][0],Number(r.maintenance_multiplier),num(r.adaptive_mae),num(r.fluid_mae)],'Individual errors in kg, both periods. Maintenance varies as a multiple of resting expenditure. The three settings reuse the same participants.',r=>r.first_only==='false'],
+ ['panel-scores',['Endpoint','Units','Reference','Model','Study wins'],r=>[r.module,r.unit,num(r.baseline_mae),num(r.model_mae),r.wins+' / '+r.n_groups],'Study-level mean absolute errors. Fluid estimates use the adaptive model as reference. Appetite estimates use zero change and come from group averages.'],
+ ['panel-appetite',['Input','Hunger error (mm)','Buffet error (kcal)'],r=>[r.input.replaceAll('_',' '),num(r.hunger_mae_mm),num(r.buffet_mae_kcal)],'A three-hour meal experiment. Predicting no difference gave errors of 6.33 mm and 52.83 kcal.'],
+ ['feeding-genotype',['Excluded study','Observed','Predicted','Zero error','Model error'],r=>[r.excluded,...[r.observed_kg_per_allele,r.predicted,r.zero_error,r.model_error].map(num)],'FTO interaction estimates for treatment differences in weight change, kg per allele. Each forecast uses seven other trials. No genotypes were imputed.'],
+ ['training-response',['Train → test','Model','Test n','MAE','Covered'],r=>[r.train+' → '+r.test,r.model.replaceAll('_',' '),r.n,r.mae,r.residual_hits+' / '+r.n],'Change in peak oxygen uptake in mL/kg/min. These studies use a separate training-residual band.',r=>r.kind==='transport']
+ ];
+ const [key,head,vals,note,keep]=panels[el('additional').selectedIndex];
+ table('extra',head,data[key].filter(keep||(()=>true)).map(vals));el('notes').textContent=note
+}
+options('outcome',Object.entries(outcomes).map(([v,d])=>[v,d[0]]));
+el('model').onchange=render;el('test').onchange=refresh;el('outcome').onchange=refresh;el('additional').onchange=additional;refresh();additional()
+</script></html>
