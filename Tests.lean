@@ -808,3 +808,27 @@ open Validation
 #guard (TissueKinetics.signal .cap 1 ⟨100,1,[(1,⟨1,1,0,1⟩)]⟩).any (·.abs < 0.000001)
 
 end KineticsTests
+
+namespace PredictionChecks
+open Validation.Prediction
+open Validation.CalciumUncertainty
+
+#guard rank90 8 == 9 && rank90 9 == 9 && rank90 37 == 35 && rank90 82 == 75
+#guard (cutoff90 (Array.replicate 8 1.0)).isNone
+#guard cutoff90 #[1,9,2,4,3,7,5,8,6] == some 9
+#guard (cutoff90 (Array.replicate 10 (-1.0))).isNone
+#guard (Band.mk 2 6).score90 1 == 24
+#guard (Band.mk 2 6).score90 7 == 24
+#guard (Band.mk 2 6).score90 3 == 4
+#guard ((Band.mk 2 6).expand 3).lower == 0
+#guard (evaluate90 #[⟨1,2⟩,⟨1,2⟩,⟨1,2⟩,⟨1,2⟩] #[1,2,0,3]).any fun s =>
+  s.coverage == 0.5 && s.below == 1 && s.above == 1 && s.intervalScore == 11
+#guard (evaluate90 #[⟨2,1⟩] #[1]).isNone
+#guard (partition 113 624).any fun (train,cal) =>
+  train.size == 76 && cal.size == 37 && (train ++ cal).toList.eraseDups.length == 113 &&
+    (train ++ cal).all (· < 113)
+#guard (splitRows .gong .gong "volume" "all" #[] #[] 624).isNone
+#guard (Validation.TurnoverUncertainty.scenarios 0.25 1).any fun v =>
+  v.length == 5 && v.all (fun r => (r-0.25).abs < 0.000001)
+#guard (Validation.TurnoverUncertainty.remaining 1 1 0.5).isNone
+end PredictionChecks
