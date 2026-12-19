@@ -1,0 +1,4 @@
+target	center	baseline_slope	stable_variance_raw	noise_variance
+mean_rise_mg_dl	20.727739	-0.383057	318.127032	88.798719
+peak_rise_mg_dl	48.389538	-0.252062	601.434682	192.377139
+positive_iauc_mg_min_dl	2754.204828	-25.830420	3605602.966722	1023042.349254
