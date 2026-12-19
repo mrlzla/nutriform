@@ -1,5 +1,7 @@
 # Food processing and muscle mitochondrial function
 
+See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
+
 The human ultra-processed food (UPF) trials reviewed here measured energy intake, body weight or other metabolic outcomes. The effect of assigning these menus on muscle mitochondrial function remains unmeasured in those trials. The quantitative test below uses muscle samples from exercise studies to check whether a directly measured change transfers between cohorts. [Hall 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC7946062/), [Hamano 2024](https://pubmed.ncbi.nlm.nih.gov/39267249/), [Dicken 2025](https://www.nature.com/articles/s41591-025-03842-0)
 
 ## Direct measurement and study transfer

@@ -1,5 +1,7 @@
 # Which features of processed food improve predictions?
 
+See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
+
 See [food processing and health outcomes](PROCESSING_HEALTH.md) for the linked mortality analysis, trial transfers, satiety and mitochondrial measurements.
 
 **Texture improved estimates of how much people ate in a meal.** Adding a texture-based estimate of eating speed to energy density cut mean absolute error from 14.36 to 9.65 percentage points across four excluded studies. The largest miss came when both texture and processing level changed. The rule also underestimated the drop in daily intake in all three longer comparisons.

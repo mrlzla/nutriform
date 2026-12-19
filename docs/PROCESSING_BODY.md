@@ -1,5 +1,7 @@
 # Food processing, energy intake, and body composition
 
+See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
+
 When a diet changes eating rate or the energy density of the food people eat, it can change daily intake. This benchmark tests the next step, from a sustained intake contrast to changes in scale weight and whole-body fat mass. The fitted rule greatly overpredicts the 56-day weight contrast in UPDATE. Fat-mass error is lower than a zero-effect comparator when the held-out studies supply their reported intake, and the ordering changes across the intake sensitivity ranges.
 
 ## Calibration and held-out trials

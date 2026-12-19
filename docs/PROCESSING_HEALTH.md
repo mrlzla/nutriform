@@ -1,5 +1,7 @@
 # From food processing to measured health outcomes
 
+See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.
+
 **Food composition and processing codes added modest information about baseline waist, insulin resistance and inflammation. They did not improve prediction of later heart-disease death once clinical and blood measurements were known.** Separately, cohort studies found higher rates of cardiovascular events in groups consuming more ultra-processed food (UPF). The two tests ask different questions. A group association can coexist with little incremental prediction for individuals.
 
 [Trial and cohort comparisons](upf-health-scores.csv) · [Study inputs and outputs](upf-health-rows.csv) · [Participant-model comparisons](upf-health-cohort.csv) · [Lean pathway](../NutriForm/Validation/ProcessingHealth.lean) · [Lean cohort analysis](../NutriForm/Validation/ProcessingCohort.lean)
@@ -103,4 +105,4 @@ python3 -B -m unittest discover -s scripts -p 'test_processing_health.py'
 python3 -B scripts/upf_report.py
 ```
 
-Open `data/build/upf.html`. The pathway command takes days, reference meal kcal, reference and new kcal/g, relative texture, then optional first-course form, kcal and minutes before the meal. Only aggregate outputs are versioned. The explorer includes the earlier 23 comparisons and 22 new ones. A study can appear in several comparisons. Within each, study groups have equal total weight and rows within a group have equal weight. The suites are retrospective, with published data used to design the tests. They do not form a preregistered or blinded validation.
+Open `data/build/upf.html`. The pathway command takes days, reference meal kcal, reference and new kcal/g, relative texture, then optional first-course form, kcal and minutes before the meal. Only aggregate outputs are versioned. The explorer includes 23 initial comparisons, 22 from this report and 34 from the adaptation analysis. A study can appear in several comparisons. Within each, study groups have equal total weight and rows within a group have equal weight. The suites are retrospective, with published data used to design the tests. They do not form a preregistered or blinded validation.
