@@ -973,7 +973,7 @@ namespace PanelTests
 open Validation
 
 #guard CLI.LongitudinalPanel.pooled.any (fun ss => ss.length == 5 && ss.all Benchmark.Suite.valid)
-#guard FeedingPanel.comparisons.length == 31
+#guard FeedingPanel.comparisons.length == 41
 #guard !CLI.FeedingPanel.complete #[]
 #guard (CLI.FeedingPanel.parse "0\t1").isNone
 #guard (FeedingPanel.bounds [] default).isNone
@@ -986,3 +986,13 @@ open Validation
 #guard (FeedingPanel.measures #[default] #[default] ⟨.weight,.diet,.staged,10,false⟩ .staged).isNone
 
 end PanelTests
+
+namespace PanelAssays
+open Validation.FeedingPanel
+#guard !eligible ⟨.resistance,.person,.fasting,10,false⟩ default
+#guard !eligible ⟨.inflammation,.person,.fasting,10,false⟩ default
+#guard (features .resistance .crossMarker {(default : Period) with
+  early := 2000, baseHoma := some 2, baseCRP := some 1, homa := some 3}) ==
+  (features .resistance .crossMarker {(default : Period) with
+  early := 2000, baseHoma := some 2, baseCRP := some 1, homa := some 5})
+end PanelAssays
