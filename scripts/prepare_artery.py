@@ -82,6 +82,15 @@ def main():
         raise ValueError("Unexpected one-year CT coverage")
     write(args.out, "noctx.tsv", x)
     write(args.out, "gong.tsv", y)
+    # Freeze the same participants across all horizons before dropping source rows.
+    # This sensitivity panel is test-only and does not change one-year training.
+    cols = [f"{metric}.{i}" for metric in ("volume","agatston") for i in range(4)]
+    balanced = n.dropna(subset=cols)
+    if len(balanced) != 70:
+        raise ValueError("Unexpected complete NOCTx trajectories")
+    for yr in (1,2,3):
+        write(args.out, f"balanced{yr}.tsv",
+              balanced[["volume.0",f"volume.{yr}","agatston.0",f"agatston.{yr}"]])
     for yr in [2,3]:
         write(args.out, f"year{yr}.tsv",
               n[["volume.0",f"volume.{yr}","agatston.0",f"agatston.{yr}"]].dropna())
