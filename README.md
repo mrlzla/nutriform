@@ -2,6 +2,18 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## Repeated breakfasts and personal experiments
+
+[Methods and held-out results](docs/REPEATED_MEALS.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/repeated.html) · [Synthetic A/B example](examples/paired-meals.tsv)
+
+Across 1,527 repeated challenges from 842 people, the fitted model improved second-visit glucose forecasts in all three excluded cohorts compared with copying the earlier response. Food ranking got worse in both cohorts with comparable pairs. The [meal sequence](docs/MEAL_SEQUENCE.md), [gastric emptying](docs/GASTRIC_FOOD.md) and [prior-day sleep and activity](docs/PRIOR_DAY.md) comparisons have separate validation results.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform personal repeats predict mean 25 100 105
+.lake/build/bin/nutriform personal experiment analyze examples/paired-meals.tsv
+```
+
 ## Personal meal comparisons
 
 [Methods and results](docs/MEAL_OPTIONS.md) · [Download the interactive meal explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/meal-options.html) · [Input example](examples/meal-options.tsv)

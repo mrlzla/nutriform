@@ -1,5 +1,7 @@
 # Can NutriForm rank different meals for one person?
 
+See [repeated breakfasts and A/B experiments](REPEATED_MEALS.md) for identical meals, day-to-day glucose variation and held-out tests of food ranking.
+
 **The expanded model could not reliably rank similar-carbohydrate meals.** Across 1,012 pairs from 103 people, it predicted which meal had the higher two-hour mean glucose response about 51% of the time. The earlier personal model did better. Use this extension to explore hypotheses and design measurements. A small difference between two forecasts is weak evidence for choosing either food.
 
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/meal-options.html) · [Local example](../examples/meal-options.tsv) · [Calibration and test scores](context-scores.csv) · [Paired rankings](context-pairs.csv) · [Data audit](MEAL_CONTEXT_DATA.md)

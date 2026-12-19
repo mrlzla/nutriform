@@ -72,7 +72,7 @@ HUPA-UCM	1	1	1920	480	115	4	44	NA	6.5	0.86	230	85	NA	36	NA
 ```
 
 ```sh
-lake exe nutriform personal prior-day scenario fitbit-sleep-efficiency data/build/my-meals.tsv
+lake exe nutriform personal prior-day scenario fitbit-sleep-efficiency examples/synthetic-prior-day.tsv
 ```
 
 Use one common local timeline, with `elapsed` counted in minutes from a local midnight, and `clock` as minutes after the meal date's midnight. `pre` is the latest 30-minute mean CGM level in mg/dL, and `trend` is its difference from the preceding 30-minute mean. `carbs` is in grams. For previous meals, `observed` is the two-hour mean change from `pre`. For the single candidate, enter `NA`. If several earlier rows qualify, the command uses the most recent comparable row. Use `NA` for unavailable measurements. For the public-calibrated commands, `study` selects a reference cohort and determines which public calibration was used. `person` and `session` only link the candidate to its earlier rows. These IDs can be arbitrary positive integers shared by the supplied rows.
