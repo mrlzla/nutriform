@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img">
+<title>Coronary calcium volume prediction error on excluded participants</title>
+<rect width="1000" height="510" fill="#fafaf7"/>
+<g font-family="system-ui, sans-serif" fill="#19383a">
+<text x="35" y="44" font-weight="650" font-size="27" fill="#19383a">How well did the model predict coronary calcium volume?</text>
+<text x="35" y="74" font-weight="400" font-size="16" fill="#19383a">Mean absolute error in CT volume units. Shorter bars indicate smaller errors. Each panel has its own scale.</text>
+<rect x="35" y="98" width="22.00" height="12" rx="3" fill="#667a90"/>
+<text x="65" y="110" font-weight="400" font-size="16" fill="#19383a">Unchanged</text>
+<rect x="290" y="98" width="22.00" height="12" rx="3" fill="#ab6328"/>
+<text x="320" y="110" font-weight="400" font-size="16" fill="#19383a">Proportional growth</text>
+<rect x="573" y="98" width="22.00" height="12" rx="3" fill="#047461"/>
+<text x="603" y="110" font-weight="400" font-size="16" fill="#19383a">Mineral accumulation</text>
+<text x="35" y="160" font-weight="650" font-size="21" fill="#19383a">Test on Gong et al.</text>
+<text x="35" y="186" font-weight="400" font-size="16" fill="#19383a">Fit on NOCTx • 113 participants</text>
+<text x="35" y="233" font-weight="600" font-size="16" fill="#19383a">3 mo</text>
+<text x="35" y="255" font-weight="400" font-size="14" fill="#19383a">n = 246</text>
+<rect x="115" y="212" width="150.03" height="12" rx="3" fill="#667a90"/>
+<text x="273.0304995" y="223" font-weight="400" font-size="14" fill="#19383a">20.7</text>
+<rect x="115" y="231" width="149.47" height="12" rx="3" fill="#ab6328"/>
+<text x="272.4704225" y="242" font-weight="400" font-size="14" fill="#19383a">20.6</text>
+<rect x="115" y="250" width="145.41" height="12" rx="3" fill="#047461"/>
+<text x="268.411916" y="261" font-weight="400" font-size="14" fill="#19383a">20.1</text>
+<text x="35" y="315" font-weight="600" font-size="16" fill="#19383a">6 mo</text>
+<text x="35" y="337" font-weight="400" font-size="14" fill="#19383a">n = 246</text>
+<rect x="115" y="294" width="186.92" height="12" rx="3" fill="#667a90"/>
+<text x="309.92298" y="305" font-weight="400" font-size="14" fill="#19383a">25.8</text>
+<rect x="115" y="313" width="160.62" height="12" rx="3" fill="#ab6328"/>
+<text x="283.61972625" y="324" font-weight="400" font-size="14" fill="#19383a">22.2</text>
+<rect x="115" y="332" width="162.68" height="12" rx="3" fill="#047461"/>
+<text x="285.68343875" y="343" font-weight="400" font-size="14" fill="#19383a">22.4</text>
+<text x="35" y="397" font-weight="600" font-size="16" fill="#19383a">12 mo</text>
+<text x="35" y="419" font-weight="400" font-size="14" fill="#19383a">n = 246</text>
+<rect x="115" y="376" width="272.68" height="12" rx="3" fill="#667a90"/>
+<text x="395.68222225000005" y="387" font-weight="400" font-size="14" fill="#19383a">37.6</text>
+<rect x="115" y="395" width="184.93" height="12" rx="3" fill="#ab6328"/>
+<text x="307.92528599999997" y="406" font-weight="400" font-size="14" fill="#19383a">25.5</text>
+<rect x="115" y="414" width="190.20" height="12" rx="3" fill="#047461"/>
+<text x="313.20451125" y="425" font-weight="400" font-size="14" fill="#19383a">26.2</text>
+<text x="521" y="160" font-weight="650" font-size="21" fill="#19383a">Test on NOCTx</text>
+<text x="521" y="186" font-weight="400" font-size="16" fill="#19383a">Fit on Gong et al. • 246 participants</text>
+<text x="521" y="233" font-weight="600" font-size="16" fill="#19383a">1 yr</text>
+<text x="521" y="255" font-weight="400" font-size="14" fill="#19383a">n = 113</text>
+<rect x="601" y="212" width="182.35" height="12" rx="3" fill="#667a90"/>
+<text x="791.3458404" y="223" font-weight="400" font-size="14" fill="#19383a">94.3</text>
+<rect x="601" y="231" width="143.57" height="12" rx="3" fill="#ab6328"/>
+<text x="752.5678717333333" y="242" font-weight="400" font-size="14" fill="#19383a">74.3</text>
+<rect x="601" y="250" width="161.48" height="12" rx="3" fill="#047461"/>
+<text x="770.4790334666667" y="261" font-weight="400" font-size="14" fill="#19383a">83.5</text>
+<text x="521" y="315" font-weight="600" font-size="16" fill="#19383a">2 yr</text>
+<text x="521" y="337" font-weight="400" font-size="14" fill="#19383a">n = 88</text>
+<rect x="601" y="294" width="186.66" height="12" rx="3" fill="#667a90"/>
+<text x="795.6595981333334" y="305" font-weight="400" font-size="14" fill="#19383a">96.5</text>
+<rect x="601" y="313" width="185.59" height="12" rx="3" fill="#ab6328"/>
+<text x="794.5947684" y="324" font-weight="400" font-size="14" fill="#19383a">96.0</text>
+<rect x="601" y="332" width="138.17" height="12" rx="3" fill="#047461"/>
+<text x="747.1653728" y="343" font-weight="400" font-size="14" fill="#19383a">71.5</text>
+<text x="521" y="397" font-weight="600" font-size="16" fill="#19383a">3 yr</text>
+<text x="521" y="419" font-weight="400" font-size="14" fill="#19383a">n = 72</text>
+<rect x="601" y="376" width="272.80" height="12" rx="3" fill="#667a90"/>
+<text x="881.8019250666666" y="387" font-weight="400" font-size="14" fill="#19383a">141.1</text>
+<rect x="601" y="395" width="251.92" height="12" rx="3" fill="#ab6328"/>
+<text x="860.9216176666666" y="406" font-weight="400" font-size="14" fill="#19383a">130.3</text>
+<rect x="601" y="414" width="173.17" height="12" rx="3" fill="#047461"/>
+<text x="782.1683515333334" y="425" font-weight="400" font-size="14" fill="#19383a">89.6</text>
+<text x="35" y="485" font-weight="400" font-size="15" fill="#19383a">The same participants can contribute at multiple times. Only 72 of 114 in NOCTx had three-year measurements.</text>
+</g></svg>

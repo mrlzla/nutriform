@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucose peaks and exposure · NutriForm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f34;background:#f6f5f0;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1120px,93%);margin:0 auto;padding:32px 0}
+header,nav,.top,.legend,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c6cfcc;padding-bottom:14px;font-size:13px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase}
+h1{font:normal clamp(32px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-1.6px;margin:26px 0 10px}
+p{margin:0 0 16px;max-width:850px}nav{justify-content:flex-start;gap:8px;margin:22px 0 18px}
+select,button{background:white;border:1px solid #c4cfcc;border-radius:8px;font:inherit;font-weight:550;padding:9px 13px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#193e41;border-color:#193e41}button:hover,select:hover{border-color:#266c72}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{background:white;border:1px solid #d2dbd7;border-radius:15px;padding:20px;min-width:0}
+article:first-child{--accent:#00766f}article:last-child{--accent:#99511a}
+.top span{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px}
+select{max-width:100%;font-size:15px}svg{display:block;width:100%;height:auto;margin:15px 0 4px}svg text{font:13px system-ui;fill:#53676a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;padding:14px 0;border-top:1px solid #dde4e2}
+small,.legend,footer,.note{font-size:14px;color:#516467}strong{display:block;font:normal 32px/1.15 Georgia,serif;color:var(--accent)}
+dl{margin:0;font-size:14px}dl div{display:flex;justify-content:space-between;border-top:1px solid #e4e9e7;padding:7px 0;gap:6px}dd{font-variant-numeric:tabular-nums;margin:0;text-align:right;font-weight:600}
+.legend{justify-content:flex-start;margin:14px 0 18px;gap:20px}.legend i{display:inline-block;width:20px;vertical-align:middle;border-top:2px dashed #688087;margin-right:6px}
+aside{background:#e7eeea;border-radius:10px;padding:15px 18px;margin:10px 0 16px}
+a{color:#165e62}footer{margin-top:22px;border-top:1px solid #c6cfcc;padding-top:14px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}article{padding:14px}main{padding-top:16px}nav button{font-size:14px}header{font-size:11px}}
+</style></head>
+<body><main>
+<header><span>NutriForm &nbsp; / &nbsp; Glucose response</span><span>71 curves · 24 participants</span></header>
+<h1>How high, and for how long?</h1>
+<p>Compare two hours of glucose measurements after a glucose challenge. The shaded area counts only the rise above each person’s starting level.</p>
+<nav aria-label="Examples"><button>Same peak</button><button>Same rise</button><button>Below baseline</button></nav>
+<section class="grid" aria-label="Curve comparison">
+<article><div class="top"><span>CURVE A</span><select aria-label="Choose curve A"></select></div><div class="plot"></div></article>
+<article><div class="top"><span>CURVE B</span><select aria-label="Choose curve B"></select></div><div class="plot"></div></article>
+</section>
+<div class="legend"><span>● &nbsp; Sampled glucose</span><span><i></i>Starting level</span><span>Shading shows positive incremental area</span></div>
+<aside aria-live="polite"></aside>
+<p class="note">Each line connects seven blood samples. A peak between samples may be missed. Signed area subtracts time below baseline, weighted by the depth of the dip. Total area includes baseline. Neither metric on its own tells us whether a response caused harm.</p>
+<footer><span>Intragastric glucose, 10–75 g · Lean calculations</span>
+<span><a href="https://doi.org/10.1371/journal.pone.0150803">Meyer-Gerspach et al.</a> · <a href="https://doi.org/10.6084/m9.figshare.2743669.v2">Source data</a> · <a href="glucose-curves.csv">CSV</a></span></footer>
+</main>
+<script>
+const data=__DATA__, menus=[...document.querySelectorAll('select')], buttons=[...document.querySelectorAll('button')];
+const minutes=[0,15,30,45,60,90,120], id=r=>r.person+'-'+r.dose_g;
+const examples=[['9-75','24-75'],['5-75','14-75'],['2-10','1-10']];
+const comments=[
+ 'Both curves peak at 8.2 mmol/L. Curve B peaks later and spends longer near its peak. Its area above baseline is over three times as large.',
+ 'Both rises are 3.8 mmol/L above baseline. Different starting levels and recovery times give different absolute peaks and areas.',
+ 'Both peak at 7.1 mmol/L. Curve A drops below baseline long enough for the signed area to become negative, even though its positive area is greater than zero.'
+];
+function draw(r,i,low,high){
+ const x=t=>42+t*3.48, y=v=>218-(v-low)*189/(high-low), base=y(+r.g0);
+ const pts=minutes.map(t=>[x(t),y(+r['g'+t])]);
+ const path='M'+pts.map(p=>p.join(',')).join(' L');
+ let svg='<svg viewBox="0 0 490 256" role="img" aria-label="Two-hour glucose curve in mmol per liter"><text x="5" y="13">mmol/L</text>';
+ for(let v=low;v<=high;v+=high-low>7?2:1)svg+='<path d="M42 '+y(v)+' H460" stroke="#e5ebe8"/><text x="30" text-anchor="end" y="'+(y(v)+4)+'">'+v+'</text>';
+ for(let t of [0,30,60,90,120])svg+='<text x="'+x(t)+'" y="241" text-anchor="middle">'+t+(t===120?' min':'')+'</text>';
+ svg+='<clipPath id="upper'+i+'"><rect width="490" height="'+base+'"/></clipPath>';
+ svg+='<path d="'+path+' L'+x(120)+','+base+' Z" fill="var(--accent)" opacity=".15" clip-path="url(#upper'+i+')"/>';
+ svg+='<path d="M42 '+base+' H460" stroke="#657a7a" stroke-dasharray="6 5"/><path d="'+path+'" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+ pts.forEach(([a,b],j)=>svg+='<circle cx="'+a+'" cy="'+b+'" r="4.3" fill="var(--accent)" stroke="white" stroke-width="1.5"><title>'+minutes[j]+' min · '+(+r['g'+minutes[j]])+' mmol/L</title></circle>');
+ const f=k=>(+r[k]).toFixed(1), unit='mmol·min/L';
+ let markup=svg+'</svg><div class="stats"><div><small>Sampled peak</small><strong>'+f('peak')+'</strong><small>mmol/L at '+(+r.tpeak)+' min</small></div><div><small>Area above baseline</small><strong>'+f('positive')+'</strong><small>'+unit+'</small></div></div><dl>';
+ for(const [label,k,u] of [['Starting level','g0','mmol/L'],['Rise to peak','rise','mmol/L'],['Signed incremental area','net',unit],['Total area','total',unit],['Time above baseline','above_baseline_min','min']]){
+ markup+='<div><dt>'+label+'</dt><dd>'+f(k)+' '+u+'</dd></div>'}
+ document.querySelectorAll('.plot')[i].innerHTML=markup+'</dl>';
+}
+function update(){
+ const selected=menus.map(s=>data.find(r=>id(r)===s.value)), all=selected.flatMap(r=>minutes.map(t=>+r['g'+t]));
+ const low=Math.floor(Math.min(...all)-0.25),high=Math.ceil(Math.max(...all)+0.25);
+ selected.forEach((r,i)=>draw(r,i,low,high));
+ const active=examples.findIndex(e=>e.every((v,i)=>menus[i].value===v));
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===active));
+ document.querySelector('aside').textContent=comments[active]||'Both plots share a scale. Compare the starting levels and recovery, especially if the doses differ.';
+}
+menus.forEach(s=>{data.forEach(r=>s.add(new Option('Participant '+r.person+' · '+r.dose_g+' g',id(r))));s.onchange=update});
+buttons.forEach((b,i)=>b.onclick=()=>{menus.forEach((s,j)=>s.value=examples[i][j]);update()});
+buttons[0].click();
+</script></body></html>

@@ -1,0 +1,10 @@
+Study-weighted MAE. Serial lipids and baseline scan vs same inputs plus a simulated feature.
+PAV-pp excluded base 0.640101, dynamic 0.641693, retention sensitivity 0.638005 / 0.647521
+PAV-pp rotation base 1.552706, dynamic 1.548551, retention sensitivity 1.548045 / 1.549493
+minFCT-um excluded base 37.115973, dynamic 37.194133, retention sensitivity 37.196282 / 37.190895
+minFCT-um rotation base 54.306581, dynamic 54.561179, retention sensitivity 54.563754 / 54.557281
+maxArc-deg excluded base 15.390647, dynamic 15.191353, retention sensitivity 15.216224 / 15.157858
+maxArc-deg rotation base 17.049945, dynamic 16.808644, retention sensitivity 16.837748 / 16.769567
+OCT macrophage degrees, PACMAN -> COLOCT, mean MAE 9.515000, proportional 3.374102, immune MAE 2.424416, scale 1.180011
+OCT macrophage degrees, COLOCT -> PACMAN, mean MAE 9.515000, proportional 4.879720, immune MAE 3.258775, scale 0.984332
+IVUS healing, Rioufol -> Hong statin arm, observed 0.285714, constant 0.5, time-adjusted 0.314825, rate 0.381074/year. Treated EROSION median-volume loss rate 79.227903/year is descriptive only.

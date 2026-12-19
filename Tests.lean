@@ -1,0 +1,783 @@
+import NutriForm
+
+open NutriForm
+
+-- The CLI and the kernel use the very same checker.
+example : check Glucose.baseline 50 = .undetermined := by decide +kernel
+example : check Glucose.measured 50 = .entailed := by decide +kernel
+example : check Glucose.measured 60 = .undetermined := by decide +kernel
+example : check Glucose.measured 61 = .refuted := by decide +kernel
+example : check ⟨75, 76, 10⟩ 0 = .inconsistent := by decide +kernel
+example : check ⟨75, 15, -1⟩ 0 = .inconsistent := by decide +kernel
+example : check ⟨75, -1, 0⟩ 0 = .inconsistent := by decide +kernel
+example : check ⟨-1, 0, 0⟩ 0 = .inconsistent := by decide +kernel
+example : check ⟨0, 0, 0⟩ 0 = .entailed := by decide +kernel
+example : check ⟨3, 1/2, 2⟩ (1/2) = .entailed := by decide +kernel
+example : ¬ Feasible Glucose.measured 49 := by
+  rw [feasible_iff]
+  unfold Observation.valid
+  decide +kernel
+
+example : Transit.run 75 [⟨35, 20⟩, ⟨25, 30⟩] = some ⟨15, 10, 50⟩ := by decide +kernel
+example : Transit.run 75 [⟨35, 20⟩, ⟨25, 41⟩] = none := by decide +kernel
+example : Transit.run 75 [⟨76, 0⟩] = none := by decide +kernel
+example : Transit.run 75 [⟨0, -1⟩] = none := by decide +kernel
+example : Transit.run (-1) [] = none := by decide +kernel
+example : Transit.run 0 [] = some ⟨0, 0, 0⟩ := by decide +kernel
+
+example : Hall2015.checkDirection 35 = .refuted := by decide +kernel
+example : Hall2015.checkDirection 36 = .undetermined := by decide +kernel
+example : Hall2015.checkDirection (-1) = .inconsistent := by decide +kernel
+
+#guard CLI.parseRat "-0.25" == some (-1/4)
+#guard CLI.parseRat "01.005" == some (201/200)
+#guard CLI.parseRat "150/2" == some 75
+#guard CLI.parseRat "1/0" == none
+#guard CLI.parseRat "1/-2" == none
+#guard CLI.parseRat "1.5.0" == none
+#guard CLI.parseRat "75g" == none
+#guard CLI.parseRat "" == none
+
+example : Feasible Glucose.measured 50 := by
+  rw [← show Glucose.measured.lower = 50 by decide +kernel]
+  exact (endpoints Glucose.measured (by decide +kernel)).1
+
+example : Feasible Glucose.measured 60 := by
+  rw [← show Glucose.measured.upper = 60 by decide +kernel]
+  exact (endpoints Glucose.measured (by decide +kernel)).2
+
+-- Formal counterexample and exact boundaries for loss and carbohydrate discrepancy.
+example : Hall.refutes Hall.experiments = true := by decide +kernel
+example : Hall.refutes (Hall.experiments.drop 1) = false := by decide +kernel
+example : Hall.robust 77 2 = true := by decide +kernel
+example : Hall.robust (463/6) 2 = false := by decide +kernel
+example : Hall.robust 77 (201/100) = false := by decide +kernel
+example : Hall.robust 0 (-1) = false := by decide +kernel
+
+open Evidence
+#guard records.all Record.valid
+#guard (records.map Record.id).eraseDups.length == records.length
+#guard topics.map (fun t => (forTopic t).length) == [5, 3, 3, 7, 2, 4, 2]
+#guard topics.all (fun t => t.matches.isEmpty)
+#guard records.all fun r => matching records ⟨r.scope, .displayed, 0⟩ == [r]
+
+private def result (id : String) (target : Target) (t : Rat) : Option (Sum Gap Verdict) := do
+  let r ← records.find? (fun row => row.id == id)
+  return match assess r ⟨r.scope, target, t⟩ with
+    | .error g => .inl g
+    | .ok v => .inr v
+
+#guard result "kanwu" .randomizedReport 0 == some (.inr .refuted)
+#guard result "pufa-sfa" .confidenceRange 0 == some (.inr .refuted)
+#guard result "cv-events" .confidenceRange 1 == some (.inr .refuted)
+#guard result "cv-death" .confidenceRange 1 == some (.inr .undetermined)
+#guard result "scc-count" .confidenceRange 1 == some (.inr .refuted)
+#guard result "scc-first" .confidenceRange 1 == some (.inr .undetermined)
+#guard result "meat-total" .randomizedReport 1 == some (.inl .observational)
+#guard result "red-low" .randomizedReport 0 == some (.inr .entailed)
+#guard result "twins-ldl" (.sensitivity (139/10)) 0 == some (.inr .undetermined)
+#guard result "twins-ldl" (.sensitivity 13) 0 == some (.inr .refuted)
+#guard result "pounds-fat" .displayed 0 == some (.inr .entailed)
+#guard result "keto-tg" .confidenceRange 0 == some (.inl .noInterval)
+#guard result "keto-ldl" (.sensitivity (-1)) 0 == some (.inl .negativeError)
+#guard result "keto-ldl" .displayed 0 == some (.inr .entailed)
+#guard result "keto-tg" .displayed 0 == some (.inr .refuted)
+#guard result "cv-events" (.sensitivity 2) 0 == some (.inr .entailed)
+#guard result "absent" .displayed 0 == none
+#guard !(Record.valid { ketoLDL with ci95 := some ⟨20,30⟩ })
+#guard !(Record.valid { ketoLDL with scope := {ketoLDL.scope with scale := .riskRatio} })
+#guard (match assess ketoLDL ⟨ketoTG.scope, .displayed, 0⟩ with
+        | .error .scopeMismatch => true | _ => false)
+#guard (match assess ketoLDL ⟨{ketoLDL.scope with duration := "10 years"}, .displayed, 0⟩ with
+        | .error .scopeMismatch => true | _ => false)
+#guard CLI.number (-52/10) == "-5.2"
+#guard CLI.number (3/100) == "0.03"
+#guard CLI.number (463/6) == "463/6"
+
+example : UV.constantDose 2 3 = 9 := by decide +kernel
+private def weights : OutcomeTradeoff.Weights := ⟨1, 2, by decide, by decide⟩
+example : weights.displayedScoreContrast = -7 := by decide +kernel
+example : weights.range 1 3 = ⟨-14,0⟩ := by decide +kernel
+
+example : Hall.commonRange 60 65 = ⟨523, 523⟩ := by decide +kernel
+example : (Hall.commonRange 60 64).upper < (Hall.commonRange 60 64).lower := by decide +kernel
+
+namespace InsulinTests
+open NutriForm.Insulin
+
+def day : Day := ⟨2500, 2000⟩
+def cut : Day := ⟨1500, 2000⟩
+def stores : Storage := ⟨2000, 400⟩
+
+example : period stores empty day 6 = some ⟨2000,1000⟩ := by decide +kernel
+example : period stores empty day 0 = some empty := by decide +kernel
+example : run stores empty [(day,6), (cut,3)] = some ⟨1500,0⟩ := by decide +kernel
+example : run stores empty [(day,6), (cut,7)] = none := by decide +kernel
+example : run stores empty [(day,6), (cut,6)] = some empty := by decide +kernel
+example : period stores empty ⟨-1,0⟩ 0 = none := by decide +kernel
+example : run stores ⟨2100,0⟩ [] = none := by decide +kernel
+example : step ⟨1,1/3⟩ empty ⟨1/2,0⟩ = some ⟨1/3,1/6⟩ := by decide +kernel
+example : period ⟨0,400⟩ empty day 4 = some ⟨0,2000⟩ := by decide +kernel
+example : period ⟨4000,500⟩ empty day 6 = some ⟨3000,0⟩ := by decide +kernel
+example : period stores empty day 6 = run stores empty (List.replicate 6 (day,1)) := by
+  decide +kernel
+example : (simulate illustration .overflow empty [(day,6)] 40).map Probe.k =
+    some ⟨58,165/2⟩ := by decide +kernel
+example : (simulate illustration .total empty [(day,6)] 40).map Probe.k =
+    some ⟨116,275/2⟩ := by decide +kernel
+example : (simulate illustration .none empty [(day,6)] 40).map Probe.k =
+    some referenceK := by decide +kernel
+example : (simulate illustration .overflow empty [(day,6),(cut,2)] 40).map Probe.k =
+    some referenceK := by decide +kernel
+example : shift referenceK ⟨1,0⟩ 1000 = ⟨58,55⟩ := by decide +kernel
+example : shift referenceK ⟨0,1⟩ 1000 = ⟨29,110⟩ := by decide +kernel
+example : (Buffer.mk 800 30 30).limit = 400 := by decide +kernel
+example : (Buffer.mk 800 90 30).limit = 200 := by decide +kernel
+example : withBuffer illustration ⟨800,0,30⟩ = none := by decide +kernel
+example : probe illustration .none empty (-1) = none := by decide +kernel
+example : probe {illustration with referenceK := ⟨0,55⟩} .none empty 1 = none := by decide +kernel
+example : probe {illustration with gain := ⟨-1,0⟩} .total empty 1 = none := by decide +kernel
+example : response illustration.fluxScale referenceK 0 = ⟨2,1⟩ := by decide +kernel
+example : (response illustration.fluxScale referenceK 58).production = 0 := by decide +kernel
+example : (response illustration.fluxScale referenceK 55).disposal = 23/4 := by decide +kernel
+example : Brons.robust 25 6 = true := by decide +kernel
+example : Brons.robust 26 6 = false := by decide +kernel
+example : Brons.robust 25 (601/100) = false := by decide +kernel
+example : Brons.robust 0 (-1) = false := by decide +kernel
+example : Brons.requiredShift = 217/157 := by decide +kernel
+#guard CLI.IR.fmt (1/3) == "0.33"
+#guard CLI.IR.fmt (-1/200) == "-0.01"
+#guard CLI.IR.fmt 0 == "0.00"
+end InsulinTests
+
+namespace FeedingTests
+open NutriForm.Insulin.Feeding
+
+def packet : Packet := ⟨50,10,20,0⟩
+def test (p : Packet) (e : Rat) (n : Nat) :=
+  feed pancreas equalLiver baseline p e n 40
+
+example : packet.energy = 470 := by decide +kernel
+example : (test packet 100 7).map (fun x => x.pools.total - baseline.total) = some 700 := by
+  decide +kernel
+example : (test packet 0 7).map (fun x => x.pools.total) = some baseline.total := by decide +kernel
+example : (test packet 100 0).map Result.pools = some baseline := by decide +kernel
+example : (test packet 100 7).map (fun x => x.pools.liver) = some 607 := by decide +kernel
+example : test packet 471 7 = none := by decide +kernel
+example : test packet (-1) 7 = none := by decide +kernel
+example : test ⟨0,0,0,0⟩ 0 1 = none := by decide +kernel
+example : test ⟨-1,2,3,0⟩ 0 1 = none := by decide +kernel
+example : feed {pancreas with clearance := 0} equalLiver baseline packet 100 7 40 = none := by
+  decide +kernel
+example : feed pancreas {equalLiver with tilt := 2} baseline packet 100 7 40 = none := by
+  decide +kernel
+example : feed pancreas equalLiver baseline packet 100 7 (-1) = none := by decide +kernel
+example : feed pancreas equalLiver ⟨0,0,0⟩ packet 0 7 40 = none := by decide +kernel
+example : lipolysis 200 106 = 100 := by decide +kernel
+example : pancreas.insulin (Arm.glucose.packet 500) = 212 := by decide +kernel
+example : Luukkonen.fitted 2 = none := by decide +kernel
+example : Luukkonen.commonCompatible 20 = true := by decide +kernel
+example : Luukkonen.commonCompatible (1999/100) = false := by decide +kernel
+example : Luukkonen.replay equalLiver = some ⟨35,35,35⟩ := by decide +kernel
+example : Johnston.positive 1 1000 = some true := by decide +kernel
+example : Johnston.positive (1/2) 1000 = some true := by decide +kernel
+example : glucoseCutoff {equalLiver with spared := 0, dnl := 0} = none := by decide +kernel
+#guard [1, (1/2 : Rat)].all fun share => Id.run do
+  let some r := Luukkonen.fitted share | return false
+  let some cutoff := glucoseCutoff r | return false
+  return Johnston.projection share cutoff == some 0 &&
+    Johnston.positive share (cutoff + 1/100) == some true &&
+    Johnston.positive share (cutoff - 1/100) == some false
+#guard arms.all fun a => Id.run do
+  let some x := test (a.packet 600) 300 14 | return false
+  return x.pools.total == baseline.total + 4200 && x.pools.liver == baseline.liver + 42
+end FeedingTests
+
+namespace FeedingTransferTests
+open NutriForm.Insulin.Feeding
+open Luukkonen
+
+example : sat.energy = 1000 ∧ unsat.energy = 1000 ∧ sugars.energy = 1000 := by decide +kernel
+example : (partition pancreas equalLiver (Arm.glucose.packet 600) 600).dnl = 30 := by decide +kernel
+example : (partition pancreas equalLiver (Arm.sugars.packet 600) 600).dnl = 60 := by decide +kernel
+example : (partition pancreas equalLiver (Arm.glucose.packet 600) 0).dnl = 0 := by decide +kernel
+example : glucoseCutoff equalLiver = some (-250) := by decide +kernel
+
+#guard [1, (1/2 : Rat)].all fun share => Id.run do
+  let some r := fitted share | return false
+  let some results := matched r 600 0 14 | return false
+  return results.length == 4 && results.all fun (_,x) => x.pools.total == baseline.total
+
+#guard (fitted 1).any fun r =>
+  (partition pancreas r sat energy).released > 100 &&
+  (partition pancreas r unsat energy).released < 100
+end FeedingTransferTests
+
+namespace DynamicsTests
+open NutriForm.Insulin.Dynamics
+
+def high : Input := fromDaily 400 (500/9) (500/9) 2000
+def carbOnly : Input := fromDaily 600 0 0 2000
+
+example : high.net = 150 := by decide +kernel
+example : (carbohydrate standard reference high).insulin = 106 := by decide +kernel
+example : insulinNext standard {reference with glucose := 50} > 106 := by decide +kernel
+example : insulinNext standard {reference with glucose := 30} < 106 := by decide +kernel
+example : insulinNext {standard with feedback := 0} {reference with glucose := 50} = 106 := by
+  decide +kernel
+example : hepaticExport standard 0 = 0 := by decide +kernel
+example : hepaticExport standard 600 = 25 := by decide +kernel
+example : hepaticExport standard 2000 = 40 := by decide +kernel
+example : hepaticExport {standard with exportLimit := 0} 600 = 0 := by decide +kernel
+example : step standard reference ⟨-1,0,0,0⟩ = none := by decide +kernel
+example : step standard reference ⟨0,0,0,100000⟩ = none := by decide +kernel
+example : run {standard with adaptation := 2} reference [] = none := by decide +kernel
+example : run {standard with glycogenCap := 1000} reference [] = none := by decide +kernel
+example : step standard {reference with vldl := -1} maintenance = none := by decide +kernel
+example : run standard reference [] = some {state := reference} := by decide +kernel
+example : (carbohydrate standard reference high).dnl = 0 := by decide +kernel
+example : 0 < (carbohydrate {standard with glycogenCap := 1200} reference high).dnl :=
+  by decide +kernel
+
+#guard (run standard reference (days 14 maintenance)).any fun t =>
+  t.state == reference && t.exported == 1400 && t.cleared == 1400 &&
+  t.mobilized == 5600 && t.carbOx == 14000 && t.fatOx == 14000
+#guard (run standard reference (days 2 carbOnly)).any fun t =>
+  t.state.glycogen == standard.glycogenCap && t.dnl > 0 && t.state.total == reference.total + 800
+#guard (run standard reference (days 1 ⟨0,0,0,500⟩)).any fun t =>
+  t.state.glycogen < reference.glycogen && t.state.total == reference.total - 2000
+#guard (run standard reference (days 1 high)).any fun t =>
+  t.state.glycogen > reference.glycogen && t.state.insulin > reference.insulin &&
+  t.carbOx > 1000 && t.fatOx < 1000 && t.state.total == reference.total + 600
+#guard (run {standard with exportLimit := 0} reference (days 1 maintenance)).any fun t =>
+  t.exported == 0 && t.state.vldl < reference.vldl && t.state.lipid.liver > reference.lipid.liver
+#guard (run standard reference (days 3 high ++ days 3 maintenance)).any fun t =>
+  (run standard reference (days 3 high)).any fun first =>
+    (run standard first.state (days 3 maintenance)).any fun last =>
+      t.state == last.state && t.state.total == reference.total + 1800 &&
+      t.carbOx == first.carbOx + last.carbOx && t.carbOx + t.fatOx == 12000 &&
+      t.state.vldl == reference.vldl + t.exported - t.cleared
+#guard (run standard reference (days 14 high)).any fun t =>
+  (run {standard with adaptation := 0} reference (days 14 high)).any fun fixed =>
+    t.carbOx > fixed.carbOx && t.fatOx < fixed.fatOx && t.dnl < fixed.dnl &&
+    t.state.total == fixed.state.total
+end DynamicsTests
+
+namespace ValidationTests
+open NutriForm.Validation
+open NutriForm.Insulin
+
+-- Recorded before scoring the primary test arms. No test outcome enters fitGrid.
+def expectedPredictions : List Rat :=
+  [99161/625000, 2897/160000, 1129091/5000000, 450763/10000000]
+
+#guard candidates.length == 98
+#guard (winner []).isNone
+#guard (trainOn [] 0).isNone
+#guard heldOut.any fun rs => rs.map (fun x => x.changePP) == [56/100,4/100,154/100,-9/100]
+#guard (validate 0).any fun r =>
+  let p := r.chosen.params
+  let fitted := losses Prediction.fitted r.test
+  let previous := losses Prediction.original r.test
+  r.fits.length == 98 && r.train.length == 3 && r.test.map Prediction.fitted == expectedPredictions &&
+  p.satDelivery == 1/10 && p.unsatDelivery == 0 && p.clearance == 1/2 &&
+  (ties r).length == 2 && (ties r).all (fun t => equivalent r t 0) &&
+  fitted.count == 4 && fitted.absolute < previous.absolute && fitted.squared > previous.squared
+
+#guard (Beverage.fitLine []).isNone
+#guard (Beverage.fitLine [⟨1,2⟩,⟨1,3⟩]).isNone
+#guard Beverage.hypotheses.all fun h =>
+  Beverage.predict Beverage.solution h .hfcs55 25 == -448/1095
+
+def walk : Context.Session := ⟨.walk,30,70,17/2,1/2⟩
+example : walk.cost = 63 := by decide +kernel
+#guard (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance walk 2).any
+  fun s => s.total == Dynamics.reference.total - 126
+#guard (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance
+  {walk with minutes := 0} 2) == some Dynamics.reference
+#guard (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance
+  {walk with minutes := 361} 1).isNone
+#guard (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance
+  {walk with sleepHours := 3} 1).isNone
+#guard (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance
+  {walk with minutes := 0, sleepHours := 4} 1).any fun s =>
+    s.total == Dynamics.reference.total && s.insulin != Dynamics.reference.insulin
+#guard Drinks.all.all fun d =>
+  Drinks.simulate Dynamics.standard .replace d 50 0 14 == some Dynamics.reference &&
+  (Drinks.simulate Dynamics.standard .add d 50 (1/20) 14).any fun s =>
+    s.total == Dynamics.reference.total + 2800
+#guard (Drinks.simulate Dynamics.standard .replace .orange 251 0 14).isNone
+#guard (Drinks.simulate Dynamics.standard .add .fructose 50 (101/100) 14).isNone
+#guard (Drinks.simulate Dynamics.standard .add .fructose 50 0 1) !=
+  (Drinks.simulate Dynamics.standard .add .fructose 50 (1/20) 1)
+end ValidationTests
+
+namespace AdditionalValidationTests
+open NutriForm.Validation
+open NutriForm.Insulin
+
+#guard (validate (-1)).isNone && (validate 2).isNone
+#guard heldOut.any fun rs => [Trial.luukkonen, .lipogain, .lipogain2].all fun trial =>
+  let allRows := training ++ rs
+  let excluded := onlyStudy trial allRows
+  let train := excluding trial allRows
+  excluded.length + train.length == 7 && !excluded.isEmpty &&
+    train.all (fun x => x.protocol.trial != trial)
+#guard (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance
+  ⟨.walk, 30, 70, 17/2, 0⟩ 1).any fun first =>
+  (Context.simulate Dynamics.standard Dynamics.reference Dynamics.maintenance
+    ⟨.walk, 30, 70, 17/2, 1⟩ 1).any fun second =>
+    first.total == second.total && first.glycogen != second.glycogen
+#guard (Drinks.simulate Dynamics.standard .replace .orange 50 (1/20) 14).any fun t =>
+  t.total == Dynamics.reference.total && t.lipid.liver > Dynamics.reference.lipid.liver
+end AdditionalValidationTests
+
+namespace IntegratedTests
+open NutriForm.Insulin NutriForm.Insulin.Integration NutriForm.Validation.Sugar
+
+#guard products.length == 14 && (products.map Product.id).eraseDups.length == 14
+#guard products.all fun p => Id.run do
+  let a := Matrix.absorb p.processing 25
+  return a.bins.sum + a.residual == 25 && (p.food {}).fastFraction == a.bins.sum / 25
+
+#guard (Integration.run full (protocol orange 50 3 2 3)).any fun s =>
+  s.body.total == initial.body.total + 400 && s.memory.surplus > 0
+#guard (Integration.run original (protocol hfcs 50 4 14 0)).any fun s =>
+  (Drinks.simulate Dynamics.standard .add .hfcs55 50 0 14).any fun old =>
+    old == s.body.tissue && s.body.total == old.total
+#guard (Integration.run full (protocol glucose 251 3 0 1)).isNone
+#guard (Integration.run full (protocol orange 20 2 1 0)).isNone
+#guard (Integration.run {full with retention := 2} (protocol orange 20 3 1 0)).isNone
+#guard (Integration.run full (protocol fructose 50 4 1 0)).any fun s =>
+  s.body.total == initial.body.total + 200 && s.body.lactate > 0 &&
+    s.body.gutFructose > 0 && s.body.delayedCarbon > 0
+#guard (Integration.run full (protocol orange 50 3 1 0 ++ protocol orange 0 3 1 0)).any fun s =>
+  s.body.total == initial.body.total + 200 && s.body.lactate == 0 &&
+    s.body.gutFructose == 0 && s.body.delayedCarbon == 0
+#guard (Integration.run full (List.replicate 3
+  ({food := orange.food {}, grams := 50, session := ⟨.walk,30,70,6,1/2⟩} : Integration.Day))).any
+  fun s => s.body.total == initial.body.total + 3*(200-63) && s.memory.sleepDebt > 0 &&
+    s.memory.fitness > 0
+#guard profile.any fun xs => best.any fun fit =>
+  fit.model.retention == 7/100 && xs.length == 21 && xs.all (fun x => decide (fit.error ≤ x.error))
+#guard forecasts.any fun fs => Id.run do
+  let some [legacy,matched,tracer,matrix,adaptation,fitted] := fs.mapM score | return false
+  return fitted.fructoseAE < legacy.fructoseAE && fitted.hfcsMAE < legacy.hfcsMAE &&
+    fitted.glucoseAE > legacy.glucoseAE && fitted.liverMAE < matched.liverMAE &&
+    adaptation.liverMAE > matrix.liverMAE && tracer.liverMAE < legacy.liverMAE &&
+    fitted.matsudaMAE > (27/100 : Rat) && fitted.matsudaMAE < (30/100 : Rat)
+#guard NutriForm.Validation.Flavanone.byConcentration 10 0 == none
+#guard (NutriForm.Validation.Flavanone.byConcentration 0 300) == some 0
+end IntegratedTests
+
+namespace MechanismChecks
+open NutriForm.Insulin
+open NutriForm.Insulin.Integration
+
+example : Fructose.route 0 = some ⟨0,0,0,0,0,0,0⟩ := by decide +kernel
+example : Fructose.route (-1) = none := by decide +kernel
+example : (Fructose.route 30).map Fructose.Fate.total = some 30 := by decide +kernel
+example : (Fructose.route 30).map Fructose.Fate.firstPass = some (2565/100) := by decide +kernel
+example : (Fructose.route 30).map Fructose.Fate.systemicFructose = some (435/100) := by decide +kernel
+
+#guard products.all fun p => [Drinks.Mode.add,.replace].all fun mode =>
+  let x : Integration.Day := {food := p.food {}, grams := 50, mode := mode, session := ⟨.cycle,30,70,6,1/2⟩}
+  (Integration.run full (List.replicate 3 x)).any fun s =>
+    s.body.total == initial.body.total + 3*x.net && decide s.memory.valid
+#guard [fructose,glucose,orange,hfcs,sucrose].all fun p =>
+  [Drinks.Mode.add,.replace].all fun mode =>
+    let x : Integration.Day := {food := p.food {}, grams := 50, mode, servings := 4}
+    (Integration.run original (List.replicate 5 x)).any fun s =>
+      Drinks.simulate Dynamics.standard mode p.drink 50 0 5 == some s.body.tissue
+#guard Adaptation.Evidence.heldOut.length == 8
+#guard Adaptation.Evidence.meanError Adaptation.Evidence.heldOut Adaptation.Evidence.Result.error <
+  Adaptation.Evidence.meanError Adaptation.Evidence.heldOut Adaptation.Evidence.Result.oldError
+#guard (Adaptation.runSchedule Dynamics.standard ⟨Dynamics.reference, {}⟩
+    Adaptation.demoSchedule).any fun xs =>
+      xs.length == 5 && (xs[4]?.any fun x => x.memory.sleepDebt == 444/100)
+#guard (NutriForm.Validation.Flavanone.mae (fun _ => some 0)) == some (505/100)
+#guard (NutriForm.Validation.Flavanone.mae (fun x =>
+    NutriForm.Validation.Flavanone.byConcentration x.mg x.ml)).any fun e =>
+    e > 425/100 && e < 427/100
+
+end MechanismChecks
+
+namespace CompositionTests
+open NutriForm.Food
+def sample : Profile := {
+  id := "us-test"
+  title := "Exact test record"
+  category := "9"
+  basis := 100
+  facts := [⟨"c","vitamin",.mg,"C",.value 50,""⟩,
+            ⟨"fiber","fiber",.g,"Fiber",.value 2,""⟩,
+            ⟨"water","base",.g,"Water",.value 80,""⟩,
+            ⟨"sugars","base",.g,"Sugars",.value 10,""⟩,
+            ⟨"glucose","base",.g,"Glucose",.value 2,""⟩,
+            ⟨"sucrose","base",.g,"Sucrose",.value 5,""⟩,
+            ⟨"fructose","base",.g,"Fructose",.value 3,""⟩] }
+def rule : Process := ⟨"270","9","Citrus", [("c",95/100)]⟩
+#guard sample.read "c" .g == .missing
+#guard (sample.portion 250).any fun p => p.read "c" .mg == .value 125
+#guard (sample.portion 0).isNone
+#guard (sample.atSugars 25).any fun p => p.basis == 250 && p.read "sugars" .g == .value 25
+#guard (sample.process rule 85).any fun p => p.read "c" .mg == .value (95/2) &&
+  p.read "fiber" .g == .missing
+#guard (sample.process {rule with group := "11"} 80).isNone
+#guard (sample.water (-81)).isNone
+#guard (sample.water 100).any fun p => p.basis == 200 && p.read "c" .mg == .value 50
+#guard (sample.removeFiber 3).isNone
+#guard (sample.removeFiber 1).any fun p => p.basis == 99 && p.read "fiber" .g == .estimate 1
+#guard quantity "0!Z" == some (.estimate 0,"Z")
+#guard quantity "T" == some (.trace,"")
+#guard quantity "ND" == some (.undetected,"")
+#guard quantity "<40" == some (.below 40,"")
+#guard quantity "" == some (.missing,"")
+#guard quantity "-1" == none
+#guard (Quantity.below 40).scale (1/2) == .below 20
+#guard sugarDose sample == some (10,11/20)
+#guard uptake sample 1 [⟨"fiber",.g,1/10,none⟩,⟨"c",.mg,1/100,none⟩] == some (3/10)
+#guard uptake sample 1 [⟨"b7",.mcg,1,none⟩] == none
+#guard uptake sample 1 [⟨"c",.mg,1,none⟩] == some 0
+#guard (curve sample .juice 25 []).any (fun a => a == NutriForm.Insulin.Matrix.absorb NutriForm.Insulin.Matrix.glucoseDrink 25)
+#guard (curve sample .juice 25 [⟨"c",.mg,1/100,none⟩]).any fun a =>
+  a.bins.sum + a.residual == 25 && a.remaining.intestine > 0
+example : vitaminCFraction 500 = 73/100 := by decide +kernel
+example : (colonic 15) = ⟨137,11,20⟩ := by decide +kernel
+example : hesperetinPeak 222 = 46/100 := by decide +kernel
+example : retinolActivity 10 12 24 24 = 13 := by decide +kernel
+example : folateEquivalent 50 60 = 150 := by decide +kernel
+example : available 5 (11/10) = none := by decide +kernel
+example : Challenge.prediction 100 100 = Challenge.prediction 200 200 := by decide +kernel
+#guard uptake sample 1 [⟨"c",.mg,1/1000,some ("fiber",.g)⟩] == some (9/10)
+#guard uptake sample 1 [⟨"c",.mg,1/1000,some ("missing",.g)⟩] == none
+#guard (CLI.Food.termsFor sample ["fiber*c=0.1","c*fiber=0.1"]).isNone
+end CompositionTests
+
+namespace InteractionTests
+open Validation.Interactions Validation.RecipeAudit
+#guard (leastSquares [] []).isNone
+#guard (leastSquares [[1],[1,2]] [3,4]).isNone
+#guard (leastSquares [[1],[1]] [3]).isNone
+#guard (leastSquares [[1,1],[2,2]] [5,10]).isNone
+#guard leastSquares [[1,0],[1,1],[1,2]] [1,3,5] == some [1,2]
+#guard train.length == 7
+#guard (fit .product train).any fun b =>
+  CLI.IR.Pathways.precise b.mae == "0.3122" && CLI.IR.Pathways.precise (b.contrast true) == "0.0076"
+#guard (sensitivity .product (·.contrast)).map CLI.IR.Pathways.precise == some "0.0487"
+#guard roundingWins == some (128,128)
+#guard Validation.OrangeInteraction.readingChecks.any fun xs =>
+  xs.length == 9 && (xs.filter fun (a,b) => b < a).length == 3
+#guard CLI.IR.InteractionReport.exportRows.any fun rs =>
+  rs.length == 62 && (rs.map fun r => (r.suite,r.study,r.endpoint,r.arm,r.model)).eraseDups.length == 62
+#guard !(pairs [CompositionTests.sample]).any (·.jointFit)
+#guard (pairs [CompositionTests.sample]).any fun p => p.matches "fiber" "c" && p.complete == 1
+end InteractionTests
+
+namespace MechanismTests
+open Validation Validation.Calibration Validation.Uncertainty Insulin.Integration
+
+#guard (Interactions.weightedLS [[1],[1]] [1,5] [3,1]) == some [2]
+#guard (Interactions.weightedLS [[1],[1]] [1,5] [0,1]).isNone
+#guard (Interactions.weightedLS [[1],[1]] [1,5] [1]).isNone
+#guard (tune .separate (1/2)).any fun s => s.shape == .separate (2/5)
+#guard (tune .shared (1/2)).any fun s => s.shape == .shared (1/10)
+#guard (fitDavis ⟨.separate 0,true,1/2⟩).isNone
+#guard (fitDavis ⟨.product,true,2⟩).isNone
+#guard (contrast ⟨.product,true,1/2⟩ germanJuice germanJuice) == some ⟨0,0⟩
+#guard (evaluate ⟨.separate (2/5),false,1/2⟩ german >>= Uncertainty.mae).map
+  CLI.IR.Pathways.precise == some "0.4733"
+#guard (FirstHour.rows (1/2)).any fun xs => xs.length == 10 && xs.all (0 ≤ ·.2.fitted.variance)
+#guard (FirstHour.rows 2).isNone
+#guard (Jackknife.refit HFCSInteraction.le GlucoseSamples.leanCohort) ==
+  some (DoseResponse.predict HFCSInteraction.le.glucoseGrams HFCSInteraction.le.fructoseGrams)
+#guard (Jackknife.run HFCSInteraction.le).any fun r =>
+  72 < r.lower && r.lower < r.upper && r.upper < 83 && 0 < r.variance
+#guard (KineticTransfer.prepare {} hfcs 50 0).isNone
+#guard (KineticTransfer.prepare {} hfcs (-1)).isNone
+#guard (KineticTransfer.prepare {} hfcs 125).any fun x =>
+  x.unabsorbed > 0 && x.net == 500-4*x.unabsorbed &&
+  let y := {x with mode := .replace}
+  y.background.carb == 125 && (day full initial y).any fun s =>
+    s.body.total + 4*y.unabsorbed == initial.body.total
+#guard (day full initial {food := hfcs.food {},grams := 10,unabsorbed := 11}).isNone
+#guard (KineticTransfer.prepare ⟨false,none⟩ orange 50).any fun d =>
+  d == ({food := orange.food {},grams := 50} : Insulin.Integration.Day)
+#guard (Factorial.scores Factorial.training.glucoseAUC Factorial.holdout.glucoseAUC).map
+  CLI.IR.fmt == ["3.69","2.88","3.00"]
+end MechanismTests
+
+namespace MealTests
+open Insulin Insulin.Integration Insulin.MealSchedule Validation.Meals
+
+#guard (slope []).isNone
+#guard (mae []).isNone
+#guard (prepare (ofProduct orange 100 12 0)).isNone
+#guard (prepare (ofProduct orange 125 0 3)).isNone
+#guard (prepare (ofProduct orange 100 4 (1/2))).any fun d =>
+  d.background.carb == 200 && d.displaced == 50 && d.net == 200
+#guard (prepare (ofProduct orange 100 0 (-1/10))).any fun d => d.net == 440
+#guard (MealSchedule.protocol (ofProduct hfcs 50 0 (1/2)) 1 1).any fun ds =>
+  ds.length == 2 && ds[1]?.any fun d => d.mode == .replace && d.compensation == 0
+#guard (day full initial {food := orange.food {},grams := 50,mode := .replace,compensation := 1/5}).isNone
+#guard (window Matrix.pilotOrangeJuice 12).bins.sum > (window Matrix.pilotOrangeJuice 8).bins.sum
+#guard (window Matrix.pomaceOrangeJuice 4).bins == (FiberKinetics.absorb {} Matrix.pomaceOrangeJuice 1).bins
+#guard (Pairing.comparisons true).any fun rs => rs.map (·.observed) == [-1575/2,-1125/2,-450,-1515/2]
+#guard Order.comparisons.length == 6
+#guard (Compensation.buffet 0).all fun r => r.baseline == r.predicted
+#guard (Compensation.lunch 1).all fun r => r.predicted == 0
+#guard Individual.leaveOneOut.any fun rs => rs.length == 12
+#guard (Individual.comparisons.bind mae).any fun (a,b) => a < b
+#guard (Validation.MealTransfer.timingGap []).isNone
+end MealTests
+
+namespace RegulationTests
+open Insulin.Exposure Insulin.Regulation Validation
+
+#guard (analyze [] 90).isNone
+#guard (analyze [⟨0,90⟩] 90).isNone
+#guard (analyze [⟨0,90⟩,⟨0,150⟩] 90).isNone
+#guard (analyze [⟨0,90⟩,⟨30,100⟩,⟨25,120⟩] 90).isNone
+#guard (analyze [⟨0,90⟩,⟨20,-1⟩] 90).isNone
+#guard (analyze [⟨0,100⟩,⟨30,120⟩,⟨60,80⟩] 100).any fun r =>
+  r.positive == 450 && r.net == 300 && r.minutesAbove == 45 && r.peakMinute == 30
+#guard (analyze broad 120).any fun r => r.minutesAbove == 0
+#guard (analyze brief 120).any fun r => r.minutesAbove == 30
+#guard Excursions.rows.any fun rs => rs.length == 68 && (rs.filter (·.glpNet.isSome)).length == 64
+#guard (Excursions.series [1,2,3]).isNone
+#guard (Excursions.rows.bind fun rs => Excursions.score .incretin rs).isNone
+#guard Excursions.personDifferences.any fun xs => xs.length == 12 && (xs.filter (· > 0)).length == 6
+#guard (Feedback.tests .energy).any fun rs => rs.length == 6
+#guard (Feedback.tests .energy false).any fun rs => rs.getLast?.any fun r => r.predicted == 891
+#guard sensitivity {} .dinner == 746/1000
+#guard sensitivity ⟨true,true⟩ .breakfast == 835/1000
+#guard responsivity ⟨false,false⟩ .dinner == 1
+#guard (day Insulin.Integration.full ⟨Insulin.Integration.hfcs,120,60,.energy,{}⟩ {}).any fun t =>
+  t.displaced.length == 3 && t.state.body.total == Insulin.Integration.initial.body.total + t.net
+#guard (day Insulin.Integration.full ⟨Insulin.Integration.orange,120,360,.energy,{}⟩ {}).isNone
+end RegulationTests
+
+namespace LongitudinalTests
+open Validation Validation.Longitudinal Validation.FollowupData
+
+#guard (cohort .resistance transplant).any fun rs =>
+  rs.length == 190 && mean (rs.map (·.prior)) == 1
+#guard (cohort .resistance walking).any fun rs =>
+  rs.length == 15 && mean (rs.map (·.prior)) == 1
+#guard (cohort .resistance transplant true).isNone
+#guard (cohort .resistance []).isNone
+#guard (cohort .diabetesRange walking).any fun rs => rs.all (·.outcome == 0)
+#guard (cohort .diabetesRange transplant).any fun rs => (rs.map (·.outcome)).sum == 4
+
+-- Evaluate the analytical leave-one-out residual against an actual refit.
+def deletionCheck (endpoint : Endpoint) : Option Bool := do
+  let rs ← cohort endpoint transplant
+  let first :: rest := rs | none
+  let b ← fit endpoint false true rs
+  let c ← fit endpoint false true rest
+  return (← b.diagnostic first).1 == c.predict first - first.outcome
+
+#guard deletionCheck .resistance == some true
+#guard deletionCheck .diabetesRange == some true
+#guard (Longitudinal.compare .resistance).any fun r =>
+  r.external.2 < r.external.1 && r.internal.2 > r.internal.1 &&
+  r.minGain < 0 && r.maxGain > 0 && r.slope.abs < r.hc3 && r.wins == 9
+#guard (Longitudinal.compare .resistance false true).any fun r => r.external.2 > r.external.1
+#guard CardioLong.aucAdjustedPeakEffect.isNone
+end LongitudinalTests
+
+namespace DietTests
+open Validation.Benchmark
+
+def testRow (id label : String) (y : Rat) : Row := ⟨id,label,y,0,1,0,2⟩
+def mixed : Suite := ⟨"mixed","endpoint","unit","constant","test",[testRow "A" "1" 1],
+  [testRow "B" "1" 1,testRow "B" "2" 1,testRow "C" "1" 5],"test"⟩
+#guard mixed.valid
+#guard (assess mixed).any fun (_,s) => s.model == 2 && s.baseline == 3 && s.nStudies == 2 &&
+  s.lower == 3/2 && s.upper == 3 && s.wins == 2
+#guard (assess {mixed with test := [testRow "A" "2" 1]}).isNone
+#guard (assess {mixed with train := []}).isNone
+#guard (assess {mixed with test := [testRow "B" "1" 2,testRow "B" "1" 4]}).isNone
+#guard (assess {mixed with train := [testRow " " "arm" 0]}).isNone
+#guard (score [{testRow "B" "1" 1 with high := 0}]).isNone
+#guard (Validation.Registry.suites ()).any fun ss =>
+  ss.length == 24 && ss.all fun s => (assess s).any fun (_,t) => t.lower ≤ t.model && t.model ≤ t.upper
+#guard (score Validation.Ketones.suite.test).any fun s => s.model < s.baseline
+#guard (score Validation.Registry.twoLevel.test).any fun s => s.model > s.baseline
+#guard (score Validation.Cholesterol.suite.test).any fun s =>
+  s.model < s.baseline && s.baseline < s.upper && s.wins == 3 && s.nStudies == 3
+#guard (score Validation.Adipose.longitudinal.test).any (·.nStudies == 2)
+
+open Insulin.WholeDiet
+def diet : Diet := ⟨⟨100,100,175⟩,30,40,20⟩
+def options : Scenario := ⟨1800,⟨1/8,some 72000,1/2⟩,3/4,1/5,1/4,1/2⟩
+#guard (step options {} diet).any fun f =>
+  f.state.total == ({} : State).total + 50 && f.state.fat.other ≤ 72000 &&
+    0 < f.routed.pools.glucoseKcal && 0 < f.routed.ketoneOxidationKcal &&
+    f.state.nitrogen.total == 4 && f.state.nitrogen.gut == 1
+#guard (step {options with fatToKetones := 2} {} diet).isNone
+#guard (step options {} {diet with saturated := 95}).isNone
+#guard (step {options with demandDaily := 5} {} diet).isNone
+#guard (Insulin.Adipose.clampReleaseRatio 0).isNone
+#guard (Food.Plans.parseRecipe "sample us174033=180 us169704=100").isSome
+#guard (Food.Plans.parseRecipe "missing").isNone
+#guard (Food.Plans.parseRecipe "invalid us174033=-1").isNone
+end DietTests
+
+namespace FoldTests
+open Validation Validation.StudyFolds
+
+#guard (rotate ([] : List (Trial Rat)) fitNitrogen).isNone
+#guard (rotate [⟨"a","1",1,0⟩,⟨"a","2",2,3⟩] fitNitrogen).isNone
+#guard (results ()).any fun rs => rs.length == 2 && rs.all fun (label,_,rows) =>
+  (Benchmark.score rows).any fun s =>
+    if label == "LDL-C" then s.nStudies == 4 && s.model < s.baseline && s.wins == 3
+    else s.nStudies == 3 && s.model > s.baseline
+
+-- A fit on the two DIVAS observations must reproduce the fixed model
+-- even for references other than DIVAS.
+#guard (do
+  let rule ← fitLipids (lipidData.filter (·.study == "DIVAS"))
+  let comparisons ← lipidData.mapM fun t => do
+    let m ← Insulin.Cholesterol.forecast 100 t.inputs.reference t.inputs.candidate
+    return (← rule t.inputs).central == m.change
+  return comparisons.all id) == some true
+
+-- Changing an excluded outcome may change its loss, never the paired forecasts.
+#guard (do
+  let predict := fun rs => (fold rs "DIVAS" fitLipids).map fun ys =>
+    ys.map fun r => (r.baseline,r.predicted,r.low,r.high)
+  let a ← predict lipidData
+  let b ← predict (lipidData.map fun t =>
+    if t.study == "DIVAS" then {t with outcome := 99} else t)
+  return a == b) == some true
+end FoldTests
+
+namespace CholesterolAudit
+open Insulin.Cholesterol
+#guard Calibration.mufaLdlRatio == 985/1098
+#guard Calibration.pufaLdlRatio == 962/1098
+#guard (forecast 3 ⟨17,11,4⟩ ⟨18,11,4⟩).isNone
+#guard (forecast 3 ⟨17,11,4⟩ ⟨17,11,4⟩).any fun r => r.change == 0
+#guard (forecast 3 Validation.Cholesterol.butter Validation.Cholesterol.cheese).isNone
+#guard (do
+  let a := Calibration.reference
+  let b := Calibration.mufa
+  let c := Calibration.pufa
+  let ab ← forecast 3 a b
+  let bc ← forecast ab.ldlC b c
+  let ac ← forecast 3 a c
+  return bc.ldlC == ac.ldlC) == some true
+#guard (Validation.StudyFolds.lipidRotation false).any fun s =>
+  s.nStudies == 3 && s.model > s.baseline
+#guard (Validation.StudyFolds.lipidRotation true).any fun s =>
+  s.nStudies == 4 && s.model < s.baseline
+#guard Food.Sunflower.refined.sterols 25 == 5528/100
+#guard Food.Sunflower.crude.tocopherols 25 > Food.Sunflower.refined.tocopherols 25
+end CholesterolAudit
+
+namespace VascularTests
+open Insulin.ApoB
+#guard (integrate []).isNone
+#guard (integrate [⟨1,40⟩]).isNone
+#guard (integrate [⟨1,40⟩,⟨1,45⟩]).isNone
+#guard (integrate [⟨1,40⟩,⟨0,45⟩]).isNone
+#guard (integrate [⟨1,40⟩,⟨2,-1⟩]).isNone
+#guard (integrate [⟨20,100⟩,⟨25,80⟩,⟨40,60⟩]).any fun h =>
+  h.area == 1500 && h.average == 75 && h.widestGap == 15 && h.lower == 1300 && h.upper == 1700
+#guard (gapArea 15 1 2).isNone
+#guard (Validation.ApoB.fit none []).isNone
+#guard (Validation.ApoB.trialSuite.bind Validation.Benchmark.assess).any fun (_,s) =>
+  s.nStudies == 3 && s.model > s.baseline && s.wins == 1
+#guard Validation.ApoB.rotation.any fun s => s.nStudies == 7 && s.model > s.baseline
+#guard (Validation.Benchmark.assess Validation.Plaque.suite).any fun (_,s) =>
+  s.model > s.baseline && s.nStudies == 2
+#guard Validation.Registry.vascular.any fun suites =>
+  suites.length == 8 && (suites.map fun s => s.train.length+s.test.length).sum == 75
+#guard (Validation.DairyBalance.forecast 1200 80 (39/10)).any fun b =>
+  b.fecal == 8475/1000 && b.fecal + b.apparentAbsorbed == 80
+#guard (Validation.DairyBalance.forecast 1600 4 1).isNone
+#guard (Insulin.DairyMatrix.forecast 40).any (fun f => f.center == -43/210)
+#guard (Food.Oxidation.forecast 5 15 [⟨4,185,1⟩]) == some 5
+#guard (Food.Oxidation.forecast 5 15 [⟨4,185,11/10⟩]).isNone
+#guard (Food.Oxidation.forecast 5 15 [⟨4,100,0⟩]).isNone
+end VascularTests
+
+namespace VascularRiskTests
+open Validation.VascularRisk
+
+def person : Person := ⟨2007,59,1,2,1,60,0,100,120,0,5,25,0,none,none⟩
+#guard (Followup.mk person 59 0).label 60 false == none
+#guard (Followup.mk person 60 0).label 60 false == some false
+#guard (Followup.mk person 60 1).label 60 false == some true
+#guard (Followup.mk person 61 1).label 60 false == some false
+#guard (Followup.mk person 50 5).label 60 false == some false
+#guard (Followup.mk person 50 5).label 60 true == some true
+#guard (features .resistance person).isNone && (features .inflammation person).isNone
+#guard (fit #[⟨#[1],0,1⟩]).isNone
+#guard (fit #[⟨#[1],1,1⟩,⟨#[1],0,3⟩]).any fun b =>
+  (probability b #[1] - 0.25).abs < 0.000001
+#guard auc #[⟨0.3,true,1⟩,⟨0.3,false,3⟩,⟨0.1,false,1⟩] == some 0.625
+#guard (auc #[⟨0.3,true,1⟩]).isNone
+#guard pairedSE #[⟨person,true⟩,⟨{person with psu := 2},false⟩] #[1,0] == some 0.5
+#guard (matched #[⟨person,true⟩,⟨{person with apo := 105},false⟩]
+  #[⟨0.8,true,1⟩,⟨0.2,false,1⟩] 5).concordance == some 1
+#guard (matched #[⟨person,true⟩,⟨{person with apo := 105},false⟩]
+  #[⟨0.8,true,1⟩,⟨0.2,false,1⟩] 0).concordance.isNone
+#guard (Validation.PressureTrials.predict [] 12).isNone
+#guard (Validation.PressureTrials.predict [Validation.PressureTrials.sprint] 14.8).any
+  fun p => (p-0.75).abs < 0.000001
+
+end VascularRiskTests
+
+namespace SerialPlaqueTests
+open Validation.SerialPlaque
+
+#guard (allArms ++ optimal).all Arm.valid
+#guard (studies earlier).all fun s => !(studies excluded).contains s
+#guard (studies (eligible allArms .pav)).length == 11
+#guard (studies (eligible allArms .cap)).length == 4
+#guard (studies (eligible allArms .arc)).length == 3
+#guard (studies (eligible allArms .nirs)).length == 2
+#guard (solve #[#[1,2,3],#[2,5,8]]) == some #[(-1 : Rat),2]
+#guard (solve #[#[1,1,1],#[1,1,1]]).isNone
+#guard (fit .pav .serial []).isNone
+#guard (fit .pav .serial (eligible earlier .pav) 0).isNone
+#guard (contrast "PACMAN-AMI").any fun t =>
+  t.deltaPAV == -121/100 && t.deltaB == -421/10 && t.deltaLDL == -547/10
+#guard (contrast "OPTIMAL").isNone
+#guard (gapScores .serial false).any fun rs => rs.map (·.study) == studies excluded
+#guard (splitScore .cap .image (eligible earlier .cap) (eligible earlier .cap)).isNone
+#guard (splitScore .nirs .serial (eligible earlier .nirs) (eligible excluded .nirs)).any
+  fun rows => rows.length == 2 && rows.all (·.predicted == -164/10)
+#guard (splitScore .pav .serial (eligible earlier .pav) (eligible excluded .pav)).any
+  fun rows => rows.length == 4 && mae rows > 64/100 && mae rows < 641/1000
+#guard (studyErrors [⟨"A","a",0,2⟩,⟨"A","b",0,4⟩,⟨"B","c",1,2⟩]) == [3,1]
+
+end SerialPlaqueTests
+
+namespace ArteryTests
+open Insulin.Artery Validation.Artery
+
+#guard (run {} {} [(-1,⟨1,1,0,1⟩)]).isNone
+#guard (run {} {} [(1,⟨1,1,0,-1⟩)]).isNone
+#guard (run {} {cap := -1} []).isNone
+#guard (run {healing := -1} {} []).isNone
+#guard (run {} {} [(1,⟨1,1,0,1⟩)]).any fun s =>
+  s.valid && s.cap == 1 && s.retained == 1 && s.lipid == 1 &&
+  s.immune == 1 && s.mineral > 0 && s.breach > 0 && s.clot > 0
+#guard (run {disruption := 0} {} [(1,⟨1,1,0,1⟩)]).any fun s =>
+  s.breach == 0 && s.clot == 0
+#guard (run {disruption := 0} {} [(1,⟨1,1,1,1⟩)]).any fun s =>
+  s.breach == 0 && s.clot > 0
+#guard (run {} {} [(1,⟨2,2,0,0⟩)]).any fun s =>
+  s.retained > 1 && s.lipid > 1 && s.immune > 1 && s.cap < 1 && s.clot == 0
+#guard (run {disruption := 0, coagulation := 0} {breach := 1, clot := 1}
+  [(1,⟨1,1,0,1⟩)]).any fun s => s.breach < 1 && s.clot < 1
+#guard (fitCT #[⟨0,2⟩]).isNone
+#guard (fitCT #[⟨4,9⟩,⟨9,16⟩]).any fun f =>
+  f.mineralVelocity == 1 && deposit 9 f.mineralVelocity 2 == 25
+#guard (concordance #[⟨0,0,1,1⟩,⟨0,0,1,0⟩,⟨0,0,2,0⟩] #[1,1,1]) == some (0.5,1)
+#guard (concordance #[⟨0,0,3,0⟩,⟨0,0,1,1⟩,⟨0,0,2,1⟩] #[1,2,3] 1) == some (1,2)
+#guard (armError .pav Validation.SerialPlaque.earlier Validation.SerialPlaque.earlier (some {})).isNone
+end ArteryTests

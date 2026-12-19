@@ -1,0 +1,109 @@
+One-year CT transfer. Gain = reference MAE minus mineral MAE.
+NOCTx to Gong volume, n=113->246, root increment 1.405475
+  unchanged MAE 37.611341, RMSE 66.705456, bias -34.224350, mineral gain 11.376236 (SE 2.255877)
+  constant MAE 66.177569, RMSE 74.557444, bias 47.754588, mineral gain 39.942463 (SE 1.885647)
+  proportional MAE 25.506936, RMSE 48.555457, bias 2.492233, mineral gain -0.728170 (SE 1.740333)
+  mineral MAE 26.235105, RMSE 46.112155, bias 0.812442, mineral gain 0.000000 (SE 0.000000)
+NOCTx to Gong volume positive baseline, n=90->246, root increment 1.612784
+  unchanged MAE 37.611341, RMSE 66.705456, bias -34.224350, mineral gain 10.345860 (SE 2.568752)
+  constant MAE 83.097710, RMSE 89.095767, bias 68.262317, mineral gain 55.832229 (SE 2.137787)
+  proportional MAE 25.480391, RMSE 48.451302, bias 2.334406, mineral gain -1.785090 (SE 1.545258)
+  mineral MAE 27.265481, RMSE 45.748742, bias 6.314725, mineral gain 0.000000 (SE 0.000000)
+NOCTx to Gong Agatston, n=113->246, root increment 1.433560
+  unchanged MAE 48.207195, RMSE 84.298876, bias -44.081179, mineral gain 15.027833 (SE 2.492700)
+  constant MAE 75.453829, RMSE 85.030214, bias 45.464131, mineral gain 42.274467 (SE 2.270513)
+  proportional MAE 30.371585, RMSE 49.804784, bias -5.691343, mineral gain -2.807777 (SE 1.668098)
+  mineral MAE 33.179362, RMSE 55.851456, bias -6.605368, mineral gain 0.000000 (SE 0.000000)
+NOCTx to Gong Agatston positive baseline, n=90->246, root increment 1.695706
+  unchanged MAE 48.207195, RMSE 84.298876, bias -44.081179, mineral gain 14.496297 (SE 2.959049)
+  constant MAE 91.817817, RMSE 99.007073, bias 68.112043, mineral gain 58.106918 (SE 2.614575)
+  proportional MAE 30.366013, RMSE 49.793054, bias -5.771889, mineral gain -3.344886 (SE 1.485192)
+  mineral MAE 33.710899, RMSE 53.442059, bias 0.692110, mineral gain 0.000000 (SE 0.000000)
+Gong to NOCTx volume, n=246->113, root increment 1.100093
+  unchanged MAE 94.316814, RMSE 268.739802, bias -81.978938, mineral gain 10.793176 (SE 4.222615)
+  constant MAE 95.997630, RMSE 260.347913, bias -47.754588, mineral gain 12.473992 (SE 2.790211)
+  proportional MAE 74.259244, RMSE 160.045195, bias -5.564533, mineral gain -9.264394 (SE 10.589487)
+  mineral MAE 83.523638, RMSE 240.544659, bias -46.170762, mineral gain 0.000000 (SE 0.000000)
+Gong to NOCTx volume positive baseline, n=246->90, root increment 1.100093
+  unchanged MAE 117.977556, RMSE 301.120432, bias -102.486667, mineral gain 13.726239 (SE 5.262588)
+  constant MAE 112.226580, RMSE 291.255457, bias -68.262317, mineral gain 7.975263 (SE 3.327193)
+  proportional MAE 92.794162, RMSE 179.321826, bias -6.544135, mineral gain -11.457154 (SE 13.300803)
+  mineral MAE 104.251316, RMSE 269.527831, bias -57.836787, mineral gain 0.000000 (SE 0.000000)
+Gong to NOCTx Agatston, n=246->113, root increment 1.258649
+  unchanged MAE 113.253982, RMSE 314.234827, bias -89.545310, mineral gain 8.644667 (SE 5.338934)
+  constant MAE 119.979959, RMSE 304.618041, bias -45.464131, mineral gain 15.370644 (SE 3.650559)
+  proportional MAE 103.997127, RMSE 263.912139, bias 13.275207, mineral gain -0.612189 (SE 15.557107)
+  mineral MAE 104.609316, RMSE 287.081641, bias -45.595101, mineral gain 0.000000 (SE 0.000000)
+Gong to NOCTx Agatston positive baseline, n=246->90, root increment 1.258649
+  unchanged MAE 141.960778, RMSE 352.102707, bias -112.193222, mineral gain 11.105096 (SE 6.685737)
+  constant MAE 139.612203, RMSE 340.629193, bias -68.112043, mineral gain 8.756522 (SE 4.312625)
+  proportional MAE 130.338281, RMSE 295.714891, bias 16.903649, mineral gain -0.517400 (SE 19.555017)
+  mineral MAE 130.855681, RMSE 321.677075, bias -57.416144, mineral gain 0.000000 (SE 0.000000)
+Other intervals. Rates fixed on all one-year training pairs from the other study.
+month3 volume, n=113->246, root increment 1.405475
+  unchanged MAE 20.693862, RMSE 37.127882, bias -5.047520, mineral gain 0.637046 (SE 0.611818)
+  constant MAE 27.749141, RMSE 39.895095, bias 15.447214, mineral gain 7.692324 (SE 0.612997)
+  proportional MAE 20.616610, RMSE 38.019292, bias 3.587423, mineral gain 0.559794 (SE 0.480407)
+  linear-percent MAE 20.710062, RMSE 38.291261, bias 4.131625, mineral gain 0.653246 (SE 0.533568)
+  mineral MAE 20.056816, RMSE 36.861603, bias 3.341297, mineral gain 0.000000 (SE 0.000000)
+month3 Agatston, n=113->246, root increment 1.433560
+  unchanged MAE 21.325732, RMSE 38.111319, bias -4.602724, mineral gain 0.369349 (SE 0.678477)
+  constant MAE 28.720869, RMSE 41.803638, bias 17.783604, mineral gain 7.764487 (SE 0.742302)
+  proportional MAE 21.810801, RMSE 40.995410, bias 4.474375, mineral gain 0.854418 (SE 0.427264)
+  linear-percent MAE 21.971018, RMSE 41.367884, bias 4.994736, mineral gain 1.014636 (SE 0.475163)
+  mineral MAE 20.956383, RMSE 38.677474, bias 4.380899, mineral gain 0.000000 (SE 0.000000)
+month6 volume, n=113->246, root increment 1.405475
+  unchanged MAE 25.782480, RMSE 46.565142, bias -17.976789, mineral gain 3.343385 (SE 1.197079)
+  constant MAE 39.224406, RMSE 48.731212, bias 23.012680, mineral gain 16.785312 (SE 1.191211)
+  proportional MAE 22.154445, RMSE 38.895850, bias -0.353823, mineral gain -0.284650 (SE 0.994061)
+  linear-percent MAE 22.218170, RMSE 39.117979, bias 0.381503, mineral gain -0.220925 (SE 1.063228)
+  mineral MAE 22.439095, RMSE 39.490766, bias -0.952233, mineral gain 0.000000 (SE 0.000000)
+month6 Agatston, n=113->246, root increment 1.433560
+  unchanged MAE 30.333699, RMSE 49.191698, bias -19.165976, mineral gain 4.793875 (SE 1.314931)
+  constant MAE 41.754673, RMSE 52.040279, bias 25.606679, mineral gain 16.214849 (SE 1.399311)
+  proportional MAE 26.546751, RMSE 44.060256, bias -0.673361, mineral gain 1.006927 (SE 0.979013)
+  linear-percent MAE 26.664441, RMSE 44.391873, bias 0.028943, mineral gain 1.124617 (SE 1.036909)
+  mineral MAE 25.539824, RMSE 42.396528, bias -0.941844, mineral gain 0.000000 (SE 0.000000)
+year2 volume, n=246->88, root increment 1.100093
+  unchanged MAE 96.548068, RMSE 172.361505, bias -92.863523, mineral gain 25.083220 (SE 8.021940)
+  constant MAE 94.383820, RMSE 147.244485, bias -24.414824, mineral gain 22.918972 (SE 4.922258)
+  proportional MAE 95.997294, RMSE 162.648057, bias 42.534495, mineral gain 24.532446 (SE 11.662481)
+  linear-percent MAE 90.483142, RMSE 152.354830, bias 32.385317, mineral gain 19.018294 (SE 10.246078)
+  mineral MAE 71.464848, RMSE 125.482205, bias -22.936007, mineral gain 0.000000 (SE 0.000000)
+year2 Agatston, n=246->88, root increment 1.258649
+  unchanged MAE 118.688977, RMSE 221.636600, bias -114.074205, mineral gain 34.669124 (SE 10.758646)
+  constant MAE 121.298538, RMSE 191.784468, bias -25.911847, mineral gain 37.278685 (SE 6.492072)
+  proportional MAE 125.554856, RMSE 212.107066, bias 69.744729, mineral gain 41.535003 (SE 15.206260)
+  linear-percent MAE 114.054350, RMSE 192.612261, bias 54.485421, mineral gain 30.034497 (SE 13.817815)
+  mineral MAE 84.019853, RMSE 156.564470, bias -28.214481, mineral gain 0.000000 (SE 0.000000)
+year3 volume, n=246->72, root increment 1.100093
+  unchanged MAE 141.104444, RMSE 253.794853, bias -139.950000, mineral gain 51.534608 (SE 11.181591)
+  constant MAE 124.300871, RMSE 214.977664, bias -37.276951, mineral gain 34.731034 (SE 6.779133)
+  proportional MAE 130.304285, RMSE 225.191073, bias 74.928601, mineral gain 40.734448 (SE 24.290437)
+  linear-percent MAE 116.072148, RMSE 195.736554, bias 43.578427, mineral gain 26.502311 (SE 19.336490)
+  mineral MAE 89.569837, RMSE 178.710847, bias -29.781198, mineral gain 0.000000 (SE 0.000000)
+year3 Agatston, n=246->72, root increment 1.258649
+  unchanged MAE 182.339444, RMSE 337.267721, bias -180.761667, mineral gain 72.190482 (SE 14.856449)
+  constant MAE 163.244577, RMSE 288.840344, bias -48.518130, mineral gain 53.095615 (SE 9.646118)
+  proportional MAE 182.563822, RMSE 339.208956, bias 117.887455, mineral gain 72.414860 (SE 35.972089)
+  linear-percent MAE 153.283948, RMSE 279.254357, bias 69.786612, mineral gain 43.134986 (SE 27.902785)
+  mineral MAE 110.148962, RMSE 233.605206, bias -44.842213, mineral gain 0.000000 (SE 0.000000)
+Okabe, six months. Exclude one person and all their lesions at a time.
+lipid arc (degrees), 39 lesions/23 people, no change 41.973188, MAE, mean 43.955105, dynamic 48.094245
+cap (um), 14 lesions/12 people, no change 30.000000, MAE, mean 32.916667, dynamic 40.093829
+calcium thickness (mm), 39 lesions/23 people, no change 0.113043, MAE, mean 0.088953, dynamic 0.095002
+macrophage presence, 39 lesions/23 people, positive lesions 33, Brier, mean 0.142647, dynamic 0.095323, persistence 0.094203
+new visible rupture, 38 lesions/23 people, positive lesions 3, Brier, mean 0.050720, dynamic 0.051192
+new visible thrombus, 32 lesions/19 people, positive lesions 2, Brier, mean 0.043887, dynamic 0.043827
+External event ranking, random subcohort n=1391, ASCVD cases 65
+Beijing CAC_pro, n=815, progression 272
+lipid CV AUC 0.551941, Brier 0.221821, external ASCVD C 0.458079 (75057 pairs), all cases vs sampled risk sets 0.556839 (591646 pairs)
+both CV AUC 0.562205, Brier 0.220572, external ASCVD C 0.452549 (75057 pairs), all cases vs sampled risk sets 0.563453 (591646 pairs)
+interaction CV AUC 0.558224, Brier 0.220941, external ASCVD C 0.452136 (75057 pairs), all cases vs sampled risk sets 0.559956 (591646 pairs)
+coupled CV AUC 0.557622, Brier 0.220890, external ASCVD C 0.455081 (75057 pairs), all cases vs sampled risk sets 0.565218 (591646 pairs)
+Beijing PLA_pro, n=781, progression 172
+lipid CV AUC 0.555753, Brier 0.170904, external ASCVD C 0.458079 (75057 pairs), all cases vs sampled risk sets 0.556839 (591646 pairs)
+both CV AUC 0.559447, Brier 0.170844, external ASCVD C 0.460543 (75057 pairs), all cases vs sampled risk sets 0.550248 (591646 pairs)
+interaction CV AUC 0.555371, Brier 0.171519, external ASCVD C 0.462382 (75057 pairs), all cases vs sampled risk sets 0.554519 (591646 pairs)
+coupled CV AUC 0.549089, Brier 0.171737, external ASCVD C 0.463981 (75057 pairs), all cases vs sampled risk sets 0.551120 (591646 pairs)
+The external event test changes endpoints. No individual event probability is estimated.

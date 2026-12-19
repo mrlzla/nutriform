@@ -1,0 +1,118 @@
+# NutriForm
+
+NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/EVIDENCE.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
+
+```sh
+lake exe cache get
+lake build
+lake test
+lake exe nutriform diet validate
+lake exe nutriform diet validate folds
+lake exe nutriform diet validate vascular
+lake exe nutriform diet apob 20=100 25=80 40=60
+lake exe nutriform diet cholesterol
+lake exe nutriform diet oils 25
+lake exe nutriform diet optimize
+lake exe nutriform diet compare beef-rice-butter beef-rice-sunflower 2000 3
+lake exe nutriform ir
+lake exe nutriform ir dynamic
+lake exe nutriform ir validate
+lake exe nutriform ir validate juice
+lake exe nutriform ir validate sugars
+lake exe nutriform ir validate interactions
+lake exe nutriform ir validate mechanisms
+lake exe nutriform ir validate meals
+lake exe nutriform ir validate regulation
+lake exe nutriform ir validate longitudinal
+lake exe nutriform ir curve mg 120 0=90 30=150 60=90 120=90
+lake exe nutriform ir meals oj 100 14 120
+lake exe nutriform ir kinetics pomace 60 replace 7 0.5
+lake exe nutriform ir matrix
+lake exe nutriform ir fit
+lake exe nutriform ir transfer 600
+lake exe nutriform necessity
+lake exe nutriform claims
+lake exe nutriform claims 1
+```
+
+**[Six arterial mechanisms and participant-level tests](docs/ARTERY.md)** · Run `lake exe nutriform diet validate artery` for the published trial tests. After `python3 scripts/prepare_artery.py`, use `lake exe nutriform diet validate artery participants` for the independent CT studies, paired lesion imaging and external event ranking.
+
+**[Repeated ApoB and serial coronary imaging](docs/SERIAL_PLAQUE.md)** · Run `lake exe nutriform diet validate serial-plaque` to compare plaque burden, cap thickness and lipid content on excluded studies. Use `python3 scripts/serial_plaque_report.py` to explore individual predictions in `data/build/serial-plaque.html`.
+
+**[Why outcomes vary at similar ApoB](docs/VASCULAR_RISK.md)** · A participant-level analysis of NHANES evaluates blood pressure, smoking, glycemia, BMI, CRP and HOMA-IR. It compares early and later survey cycles, including pairs matched on measured ApoB. A separate test checks transfer across three blood-pressure trials.
+
+**[Arterial plaque, cumulative ApoB, dairy and oil oxidation](docs/VASCULAR.md)** · Eight paired tests cover coronary imaging, trial event estimates, cheese versus butter, fecal fat and two frying-oil assays. Run `python3 scripts/vascular_report.py` after building to generate the interactive study comparisons in `data/build/vascular.html`.
+
+**[Cholesterol audit](docs/CHOLESTEROL.md) and [sunflower oil processing](docs/OILS.md)** · Check the revised LDL equations, separate linoleic and high-oleic oils, and compare industrial refining with repeated frying.
+
+**[Whole-diet model and excluded-study results](docs/DIET.md)** · Compare 24 endpoint-specific tests, rotate study exclusions, explore 61 menu templates or [supply your own](data/diets/example.txt). The optimizer compares food composition. The simulator tracks nitrogen, fat and ketone transfers. The biomarker forecasts have mixed transfer performance.
+
+**[Glucose spikes and longitudinal outcomes](docs/LONGITUDINAL.md)** · Adding a sampled peak to glucose AUC gave no reliable improvement in a small external test of later insulin resistance. The diabetes and cardiovascular comparisons distinguish measured peaks from fixed-time glucose markers.
+
+**[Glucose peaks, exposure and appetite](docs/REGULATION.md)** · Compare peak rise, positive area and signed area on participant-level glucose curves. Run `python3 scripts/curve_explorer.py` after building to open the comparison offline in `data/build/glucose-curves.html`. The report also tests gut hormone, meal-size and time-of-day models.
+
+**[Meal timing, combinations and individual responses](docs/MEALS.md)** · Food order helped predict the acute bread-and-juice response. Changing the drink time alone barely moved two-week predictions. Inspect the energy compensation estimates and the failed individual prediction test.
+
+**[Dose, viscosity and calibration uncertainty](docs/MECHANISMS.md)** · Compare the new mechanisms with the previous model on excluded human studies. Inspect a second orange juice cohort, a factorial test of GI and fiber and participant-level sensitivity of the HFCS forecasts.
+
+**[Nutrient interactions on excluded studies](docs/INTERACTIONS.md)** · The glucose × fructose term helped in the orange juice and sucrose pilot. Separate curved responses transferred better on average to two HFCS challenges. Compare fiber and hesperidin models and inspect which vitamin and mineral interactions the trial recipes can support.
+
+**[Food composition and vitamins](docs/COMPOSITION.md)** · Search 15,249 food and study records. Use `food show uk14-327 140 vitamins` for a serving, `food compare jp07040 100 jp07042 100 fiber` for fiber fractions, or `food challenge` for the orange juice test. Run `python3 scripts/food_explorer.py` after building to generate the offline viewer in `data/build/food-explorer.html`. [Sources and licence notices](data/foods/README.md).
+
+**[Sugar, processing and adaptation results](docs/TRANSFER.md)** · The new opt-in pathways improve selected liver-fat and glucose-peak predictions. The juice insulin-sensitivity comparison barely changes. Run `python3 scripts/transfer_report.py` to build the offline scorecard in `data/build/sugar-transfer.html` and the underlying CSV. All model calculations run in Lean.
+
+**[Validation report](docs/VALIDATION.md)** · The fitted settings improved one held-out metric but performed worse under leave-one-study-out testing. The original model remains the default. The report separates liver fat, insulin sensitivity and post-meal responses.
+
+In the surrounding math workspace, run `source ./lean-env.zsh` from the parent directory before `cd nutriform` if Lake is missing from your PATH. A standalone checkout uses the pinned `lean-toolchain`. The core runs without Python.
+
+| Try after `lake exe nutriform` | What it checks |
+|---|---|
+| [`diet validate`](docs/DIET.md) | Compare training and excluded-study errors. Select `folds`, `details`, `csv` or `rows`. |
+| `diet optimize 2000 80 25 10 2.4` | Find trade-offs at 2,000 kcal using example protein, fiber, SFA and B12 constraints. |
+| `diet show tofu-beans-sunflower 2000 80` | Inspect scaled ingredient portions, nutrient totals and experimental readouts. |
+| `diet simulate low-carb 2000 3 200 0.1 0.2 50` | Stress-test storage capacity and fuel routing over three days. |
+| `food find 'orange juice'` | Search by food name and get stable source-specific IDs. |
+| `food show lab100 300 all` | Read a trial bottle's full reported nutrient profile. |
+| `food process us169097 100 cook=270@85` | Compare nutrient retention and concentration under a stated yield. |
+| `food isolate lab100 300 fiber=0.05 hesperidin=0.001 c=0.0001` | Compare hypothetical timing effects while keeping sugars fixed. |
+| [`ir validate sugars`](docs/TRANSFER.md) | Compare six versions on excluded fructose, glucose, HFCS and juice endpoints. Append `csv` to export. |
+| [`ir validate interactions`](docs/INTERACTIONS.md) | Select `matsuda`, `orange`, `fiber`, `hfcs` or `recipes`. Use `csv` to export all held-out predictions. |
+| [`ir validate mechanisms`](docs/MECHANISMS.md) | Select `dose`, `fiber`, `factorial`, `uncertainty` or `transfer`. Use `csv` for repeated uncertainty scenarios. |
+| [`ir validate meals`](docs/MEALS.md) | Select `timing`, `order`, `pairing`, `energy` or `individual`. Append `csv` to the base command for all prediction rows. |
+| [`ir validate regulation`](docs/REGULATION.md) | Select `curves`, `hormones`, `satiety`, `clock`, `samples` or `csv`. |
+| [`ir validate longitudinal`](docs/LONGITUDINAL.md) | Compare fasting glucose and AUC with and without peak rise. Select `resistance`, `diabetes`, `cardio` or `csv`. |
+| `ir regulate oj 100 2 60 energy aligned` | Run two days with 100 g/day of drink carbohydrate in three preloads one hour before food. |
+| `ir meals oj 100 14 120` | Simulate 100 g/day of carbohydrate from orange juice, split across three servings two hours after meals for 14 days. The optional last argument overrides the displacement fraction. |
+| `ir kinetics hfcs55 125 add 7` | Simulate three servings per day and report delayed carbohydrate, unabsorbed fructose and energy balance. |
+| [`ir fructose 30`](docs/FRUCTOSE.md) | Account for a 30 g dose. Omit the dose for tracer-study checks. |
+| [`ir matrix`](docs/MATRIX.md) | Check whole fruit, pomace, juice and the exploratory flavanone models. |
+| `ir process hpp 25` | Inspect pressure processing, composition and four half-hour carbohydrate delivery bins. |
+| [`ir adapt`](docs/ADAPTATION.md) | Compare daily carryover against memory-free responses and exercise a recovery schedule. |
+| `ir course oj 50 replace 7 walk 30 70 6 3` | Simulate seven feeding days followed by three recovery days, with sleep and walking. |
+| [`ir validate`](docs/VALIDATION.md) | Fit the six-hour model to one feeding study and score the two excluded studies. |
+| `ir validate folds` | Leave out one entire study per fit. |
+| `ir validate juice` | Fit an HFCS dose response and test its transfer to a separate orange juice and sucrose pilot. |
+| `ir drinks 50 replace 0.05` | Explore a hypothetical fructose pathway at matched daily carbohydrate. |
+| `ir routine 1 70 30 8.5` | Compare sitting, two walking speeds, resistance work and cycling with a given sleep opportunity. |
+| `ir breaks` | Test activity-break predictions in an excluded crossover study. |
+| [`ir dynamic`](docs/DYNAMICS.md) | Compare six-hour dynamics of glucose, insulin, glycogen, lipid turnover and adaptive fuel use across five diets. |
+| `ir dynamic trace 14 400 500/9 500/9 2000 14` | Follow 14 feeding days and 14 recovery days. Replace `trace` with `csv` to export the daily observations. |
+| [`ir feed 14 600 0`](docs/FEEDING.md) | Compare matched-energy glucose, saturated fat, unsaturated fat and mixed sugars at maintenance. Change the final 0 to 600 for full retention. |
+| `ir fit` | Fit two liver-lipid mechanisms to the same three controlled feeding results. |
+| `ir transfer 600` | Check whether the calibrated mechanisms agree on a pure-glucose scenario. |
+| [`ir`](docs/INSULIN.md) | Compare liver output, peripheral uptake and glucose infusion under three hypotheses linking energy storage to insulin resistance. |
+| `ir paired` | Can identical glucose infusion rates conceal different tissue responses? |
+| `ir study 25 6` | Test whether the Brøns fasting results conflict with a fixed liver response under two stated error bounds. |
+| `necessity 77 2` | Does Hall's six-day counterexample survive the supplied loss and carbohydrate-change errors? |
+| `reconcile 60 65` | Can both fat-balance and DXA estimates fit one underlying mean loss given the two error bounds in grams? |
+| `check cv-events ci 1` | Is the reported cardiovascular event risk ratio interval entirely at or above one? |
+| `check cv-death ci 1` | Does the same conclusion hold for cardiovascular mortality? |
+| `check meat-total randomized 1` | Does a cohort qualify as a randomized study? This query should fail with a design gap. |
+| `glucose 75 15 10 50` | Does a synthetic mass-balance observation force at least 50 g of absorption? |
+| `uv 2 3` | How much ambient UV exposure corresponds to two minutes at UV Index 3? |
+| `macros` | How do two objective functions change the choice from the same synthetic menu? |
+| `keto 1 2 1 3` | Does a stipulated ranking on two lipid changes survive uncertainty? |
+
+Run `python3 scripts/dynamics_report.py` after building to generate the interactive feeding and recovery chart in `data/build/dynamics.html`. This offline viewer uses the Lean CLI for every simulation.
+
+The proofs are conditional on entered values and assumptions. The curated examples are drafts. No CLI command establishes an individual diet, clinical risk or safe sun-exposure time.

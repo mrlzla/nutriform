@@ -1,0 +1,42 @@
+key,section,unit,label,lab100,lab50,lab0,labglu
+energy,base,kcal,Energy,134.2,121.5,97.3,97
+sugars,base,g,Total sugars,25,24.6,25,24.9
+glucose,base,g,Glucose,6.5,6.4,6.3,24.5
+fructose,base,g,Fructose,6.5,6.4,6.8,
+sucrose,base,g,Sucrose,12.1,11.9,11.9,
+carb,base,g,Total carbohydrate,29.4,26.7,,
+complex,base,g,Complex carbohydrate by difference,4.4,2.1,,
+fiber,fiber,g,Fiber,0.7,0.6,,
+protein,base,g,Protein,2.1,1.1,,
+fat,base,g,Fat,0.7,0.9,,
+ash,base,g,Ash,1.2,0.6,,
+c,vitamin,mg,Vitamin C,200,<40,,
+potassium,mineral,mg,Potassium,599.9,337.6,<0.003,<0.003
+phosphorus,mineral,mg,Phosphorus,61.3,35.3,0.1,0.02
+calcium,mineral,mg,Calcium,42.2,25.1,0.2,0.2
+magnesium,mineral,mg,Magnesium,35.9,21.2,0.07,0.05
+sulfur,mineral,mg,Sulfur,19.3,11.0,0.1,0.1
+sodium,mineral,mg,Sodium,3.6,3.5,1.1,0.6
+silicon,mineral,mg,Silicon,3.7,1.6,0.05,0.04
+hesperidin,polyphenol,mg,Hesperidin,122.4,67.01,,
+narirutin,polyphenol,mg,Narirutin,25.97,13.83,,
+didymin,polyphenol,mg,Didymin,5.2,2.75,,
+hg1,polyphenol,mg,Hesperetin glycoside I,11.2,5.59,,
+eriocitrin,polyphenol,mg,Eriocitrin,11.8,5.28,,
+hg2,polyphenol,mg,Hesperetin glycoside II,6.37,3.39,,
+sin3,polyphenol,mg,Sinapic acid hexoside III,2.56,1.22,,
+hfd,polyphenol,mg,Hydroxyferulic acid deoxyhexoside,4.49,2.45,,
+sin1,polyphenol,mg,Sinapic acid hexoside I,5.56,2.56,,
+ferh,polyphenol,mg,Ferulic acid hexoside,3.88,1.97,,
+sin2,polyphenol,mg,Sinapic acid hexoside II,1.94,0.96,,
+apig,polyphenol,mg,Apigenin 6-8 C-dihexoside,14.11,6.87,,
+flav623,polyphenol,mg,Flavonol m/z 623,1.14,0.54,,
+rutin,polyphenol,mg,Rutin,0.12,0.06,,
+nobiletin,polyphenol,mg,Nobiletin,0.6,0.25,,
+sinensetin,polyphenol,mg,Sinensetin,0.45,0.2,,
+hepta,polyphenol,mg,Heptamethoxyflavone,0.27,0.12,,
+demeth,polyphenol,mg,Demethoxytangeretin,0.19,0.09,,
+hexamethyl,polyphenol,mg,Hexamethylquercetagetin,0.05,0.02,,
+artemitin,polyphenol,mg,Artemitin,0.03,ND,,
+isosinensetin,polyphenol,mg,Isosinensetin,0.02,ND,,
+totalpoly,polyphenol,mg,Reported total polyphenols,218.32,115.15,,

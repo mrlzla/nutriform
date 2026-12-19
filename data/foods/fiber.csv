@@ -1,0 +1,10 @@
+key,section,unit,label,tissuePeel,tissueMembrane,tissueSac,tissueSeed,oatHusk,oatBran
+fiber,fiber,g,Total dietary fiber,9.6,9.7,11,14.6,91.11,23.6
+pectin,fiber,g,Pectin,3.7,4,4.8,3,,
+hemicellulose,fiber,g,Hemicellulose,1.8,1.5,1.7,1.6,,
+cellulose,fiber,g,Cellulose,3.8,3.5,3.5,6.8,,
+lignin,fiber,g,Lignin,0.3,0.7,1,3.2,,
+betaGlucan,fiber,g,Beta glucan,,,,,0.25,6.05
+protein,base,g,Protein,,,,,1.31,16.3
+fat,base,g,Fat,,,,,ND,5.52
+ash,base,g,Ash,,,,,3.41,2.74

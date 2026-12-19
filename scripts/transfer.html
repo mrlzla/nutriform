@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriForm · Sugar study comparisons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f1;color:#153a37;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:28px 32px 38px}
+header{display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:650;border-bottom:1px solid #bdcfc9;padding:0 0 14px}
+h1{font:normal clamp(30px,5vw,47px)/1.1 Georgia,serif;letter-spacing:-1px;margin:20px 0 10px}
+h2{font-size:19px;margin:0}p{margin:5px 0;color:#435e59}strong{font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 10px}
+select{font:inherit;font-weight:600;background:white;color:#153a37;padding:8px 20px 8px 12px;border:1px solid #91aba4;border-radius:4px}
+section{margin-top:16px;padding:17px 20px;border:1px solid #dae1da;border-radius:8px;background:white}
+.row{display:grid;grid-template-columns:180px 1fr repeat(3,92px);align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee;font-variant-numeric:tabular-nums}
+.row>span{text-align:right}.head{font-size:12px;color:#51665f;border-top:none;padding-bottom:5px}
+.track{height:20px;position:relative;background:linear-gradient(to bottom,transparent 47%,#dce4e1 47%,#dce4e1 53%,transparent 53%)}
+.track i{position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#7d8c91;top:50%}
+.track .new{background:#b44420;top:82%;border-radius:1px}
+.track .obs{background:#007769;top:18%}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:15px 0 0}
+.obs{color:#007769}.old{color:#677680}.new{color:#b44420}
+.small,footer{font-size:13px;color:#4a665e}footer{margin-top:18px}a{color:#075e55}#note{min-height:23px}
+@media(max-width:680px){main{padding:18px 12px}section{padding:15px 9px}.row{grid-template-columns:1fr repeat(3,56px);font-size:12px;gap:4px}.track{display:none}.legend{gap:10px;font-size:12px}.head{font-size:10px}select{max-width:100%}header{font-size:10px}}
+</style>
+<main><header><span>NutriForm / validation</span><span>Retrospective · study means</span></header>
+<h1>What changed on excluded studies?</h1>
+<p>Choose a version to compare with the original four-serving model. The two endpoints have different training sets and units.</p>
+<div class="controls"><label for="stage">Compare with</label><select id="stage">
+<option value="prior">Matched meal schedule</option><option value="tracer">Add fructose routing</option>
+<option value="matrix">Add food processing</option><option value="adaptation">Add daily adaptation</option>
+<option selected value="fitted">Full model with fitted retention</option></select></div>
+<p id="note" class="small"></p>
+<div class="legend"><span class="obs">● Observed</span><span class="old">● Original</span><span class="new">■ Selected</span></div>
+<section><h2>Liver fat change</h2><p class="small">Percentage points · 0 to +2.1 · positive means more liver fat</p>
+<div id="liver_pp"></div>
+<p class="small">The fitted version uses one seven-day fructose study. All five arms here were excluded from that fit. Three HFCS doses share one cohort.</p></section>
+<section><h2>Insulin sensitivity</h2><p class="small">Change in Matsuda index · −1.1 to 0 · negative means lower sensitivity</p>
+<div id="matsuda"></div>
+<p class="small">The prediction uses an HFCS-trained index conversion. The orange juice pilot compared juice with sucrose. The observed difference was uncertain (p = 0.53).</p></section>
+<footer>These are scenario comparisons. Neither endpoint establishes whether juice or HFCS is healthier. Sources include
+<a href="https://pubmed.ncbi.nlm.nih.gov/20483648/">Sobrecases</a>,
+<a href="https://pubmed.ncbi.nlm.nih.gov/23872500/">Johnston</a>,
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9030734/">HFCS dose study</a> and
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7996959/">juice pilot</a>. See docs/TRANSFER.md for exclusions, assumptions and failed tests.</footer></main>
+<script>
+const records=__ROWS__;
+const stage=document.getElementById('stage');
+const notes={
+prior:'The schedule follows the number of daily servings in each trial. All carbohydrate enters as glucose.',
+tracer:'Fructose carbon takes separate routes to glucose, glycogen, lactate, lipid and delayed exchange.',
+matrix:'Food form sets the time course of absorption. The two pilot beverages share the liquid timing proxy.',
+adaptation:'Exercise, energy surplus and sleep carry over between days. The study inputs assume quiet sitting and normal sleep.',
+fitted:'The fit routes 7% of the unassigned captured fructose pool into liver lipid. This is an effective parameter, not a measured pathway.'};
+function draw(){
+ document.getElementById('note').textContent=notes[stage.value];
+ for(const [id,lo,hi] of [['liver_pp',0,2.1],['matsuda',-1.1,0]]){
+  const pos=x=>100*(+x-lo)/(hi-lo);
+  const rows=records.filter(r=>r.model===stage.value&&r.endpoint===id);
+  const fmt=x=>Number(x).toFixed(3).replace('-','−');
+  let html='<div class="row head"><b>Study arm</b><div class="track"></div><span>Observed</span><span>Original</span><span>Selected</span></div>';
+  for(const row of rows){
+   const old=records.find(r=>r.model==='legacy'&&r.endpoint===id&&r.arm===row.arm);
+   const name=({OJ:'Orange juice',sucrose:'Sucrose'})[row.arm]||row.arm;
+   html+='<div class="row"><strong>'+name+'</strong><div class="track">';
+   for(const [cls,x] of [['obs',row.observed],['old',old.predicted],['new',row.predicted]])
+     html+='<i class="'+cls+'" style="left:'+pos(x)+'%"></i>';
+   html+='</div><span class="obs">'+fmt(row.observed)+'</span><span class="old">'+fmt(old.predicted)+'</span><span class="new">'+fmt(row.predicted)+'</span></div>';
+  }
+  document.getElementById(id).innerHTML=html;
+ }
+}
+stage.oninput=draw;draw();
+</script></html>

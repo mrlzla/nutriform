@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coronary imaging · NutriForm</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:40px 5%;max-width:1090px;font:16px/1.5 system-ui;color:#172e37;background:#f6f7f3}
+small{font-size:12px;letter-spacing:1.6px;color:#186657;font-weight:700}h1{font:500 clamp(31px,5vw,47px)/1.08 Georgia;margin:12px 0}
+p{max-width:75ch;color:#495c60}section{border-top:1px solid #b2c5bd;padding:22px 0}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}label{flex:1;font-size:13px;font-weight:600}
+select{display:block;width:100%;margin-top:5px;font:16px system-ui;padding:9px;border:1px solid #b9c9c4;border-radius:4px;background:white;color:inherit}
+h2{font-size:20px;margin:0}#chart{margin:18px 0}button{cursor:pointer;display:grid;align-items:center;text-align:left;width:100%;padding:8px;gap:12px;grid-template-columns: minmax(124px,32%) 1fr 76px;border:0;background:transparent;color:inherit;font:inherit}
+button:hover,button[aria-pressed=true]{background:#e2ebe6}button[aria-pressed=true] i{background:#08775f}i{display:block;height:15px;background:#95afbc}
+b,td{font-variant-numeric:tabular-nums;text-align:right}.scroll{overflow:auto}table{border-collapse:collapse;font-size:15px;width:100%;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid #d5ddda;text-align:right}
+td:first-child,th:first-child{text-align:left}th{font-size:13px}#note{padding:12px 14px;background:#f8edda;color:#634516}
+@media(max-width:580px){body{padding:23px 4%}button{font-size:14px;gap:5px;padding:8px 4px}select{min-width:220px}nav{display:grid}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; CORONARY IMAGING</small>
+<h1>Does ApoB improve plaque predictions?</h1>
+<p>Choose an outcome and a test. Each study has equal weight. The selected model reveals where its predictions missed the observed changes.</p>
+<nav><label>Imaging outcome<select id="measure"></select></label><label>Test design<select id="test"></select></label></nav>
+<section><h2 id="heading"></h2>
+<p id="info"></p><div id="chart"></div><p id="note"></p></section>
+<section><h2 id="rule"></h2><p id="units"></p><div class="scroll"><table>
+<thead><tr><th>Study / group</th><th>Observed</th><th>Predicted</th><th>Absolute error</th></tr></thead><tbody></tbody></table></div></section>
+<footer>These are published group summaries. Some imaging samples differ from the laboratory samples. No individual forecasts or cardiac events are modeled.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const assays={'PAV-pp':['Plaque burden · IVUS','percentage points'],'minFCT-um':['Minimum cap thickness · OCT','µm'],'maxArc-deg':['Maximum lipid arc · OCT','degrees'],maxLCBI4mm:['Lipid burden · NIRS','index points']};
+const names={excluded:'Fixed holdout',rotation:'Leave one study out','ridge0.1':'Weaker regularization',ridge10:'Stronger regularization',omitFocal:'Omit JAPAN-ACS',meanOnly:'Omit median changes',optimal:'OPTIMAL transfer',capToPAV:'Cap thickness and burden',contrastExcluded:'Treatment effects · fixed',contrastRotation:'Treatment effects · rotation'};
+const labels={mean:'Training mean',scan:'Initial scan and time',startLDL:'Baseline LDL-C',startBoth:'Both baseline lipids',startBothCap:'Baseline lipids + cap',serialLDL:'Serial LDL-C',addAchievedB:'Serial LDL-C + achieved ApoB',serialBoth:'Serial LDL-C + serial ApoB',serialBothCap:'Both serial lipids + cap',deltaLDL:'LDL-C change gap',achievedB:'Achieved ApoB gap',deltaB:'ApoB change gap',deltaBYears:'ApoB change gap × years'};
+let selected='serialBoth';
+const unique=xs=>Array.from(new Set(xs));
+function view(){
+ const assay=el('measure').value,test=el('test').value;
+ const rows=data.filter(x=>x.endpoint===assay&&x.panel===test);
+ const effects=test.startsWith('contrast');
+ const ids=unique(rows.map(x=>x.rule));
+ if(!ids.includes(selected))selected=effects?'deltaB':'serialBoth';
+ const group=rows.filter(x=>x.rule===selected);
+ const n=unique(group.map(x=>x.study)).length;
+ const unit=assays[assay][1];
+ el('heading').textContent='Mean absolute error in '+unit+' · lower is better';
+ el('info').textContent=n+(n===1?' excluded study. ':' excluded studies. ')+(effects?'Each comparison uses the difference in change between treatment arms.':'All lipid models include the initial scan and elapsed time. Serial models use treatment-period assays.');
+ const max=Math.max(...rows.map(x=>+x.study_weighted_mae));
+ el('chart').replaceChildren();
+ for(const r of ids){
+  const v=rows.find(x=>x.rule===r).study_weighted_mae;
+  const btn=document.createElement('button');
+  btn.setAttribute('aria-pressed',String(selected===r));
+  const bar=document.createElement('i');bar.style.width=100*v/max+'%';
+  const num=document.createElement('b');num.textContent=v;
+  btn.append(labels[r],bar,num);btn.onclick=()=>{selected=r;view();el('chart').children[ids.indexOf(r)].focus({preventScroll:true})};
+  el('chart').append(btn);
+ }
+ el('note').textContent=assay==='maxLCBI4mm'?'Only two studies. The fixed training set contains one group, so all predictions equal its observed change.':
+ test==='optimal'?'Groups were defined by their ApoB response in this post hoc study.':
+ test==='capToPAV'?'Only three studies have both baseline cap thickness and plaque burden. Results can change substantially with study selection.':
+ effects?'The gap models use changes in group means. An achieved lipid gap is unknown before treatment.':
+ assay==='PAV-pp'?'Plaque burden results vary with the imaging segment and the study mix. Compare the fixed holdout with leaving each study out in turn.':
+ 'The fixed tests of cap thickness and lipid arc have only two training studies. These comparisons are exploratory.';
+ el('rule').textContent=labels[selected];
+ el('units').textContent=(effects?'Between-arm differences in change':'Changes from baseline')+' in '+unit+'.';
+ const body=document.querySelector('tbody');body.replaceChildren();
+ for(const x of group){const row=body.insertRow();for(const t of [x.study+(effects?'':' / '+x.group),x.observed,x.predicted,x.absolute_error]) row.insertCell().textContent=t;}
+}
+function options(){
+ const tx=el('test');tx.replaceChildren();
+ for(const k of unique(data.filter(x=>x.endpoint===el('measure').value).map(x=>x.panel)))tx.add(new Option(names[k],k));
+ view();
+}
+for(const [id,pair] of Object.entries(assays))el('measure').add(new Option(pair[0],id));
+el('measure').onchange=options;el('test').onchange=view;options();
+</script></html>

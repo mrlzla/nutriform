@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Feeding and recovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153835;background:#f5f6f1;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1120px;padding:32px 28px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:650;border-bottom:1px solid #cbd6d1;padding-bottom:15px}
+h1{font:normal clamp(32px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-1.6px;margin:26px 0 12px}
+p{margin:6px 0;color:#43605b}label{font-size:13px;font-weight:600;display:grid;gap:4px}select{font:inherit;font-size:15px;padding:10px 24px 10px 10px;color:inherit;background:white;border:1px solid #aebfb8;border-radius:6px;max-width:100%}
+.controls{display:flex;gap:24px;flex-wrap:wrap;margin:23px 0 12px;align-items:end}
+.controls>*{flex:1;min-width:208px}.slider{flex:1.35;align-self:center}input{width:100%;accent-color:#06685c}
+.legend{display:flex;flex-wrap:wrap;gap:20px;font-size:13px;margin:22px 0 13px}.legend span:before{content:'';display:inline-block;width:25px;border-top:3px solid #076f61;vertical-align:middle;margin-right:8px}.legend span+span:before{border-top:3px dashed #bb5526}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{background:white;border:1px solid #dfe5df;padding:14px 14px 7px;border-radius:9px}
+h2{font-size:15px;margin:0}small{font-size:12px;color:#52706a;font-weight:450}strong,b{font-variant-numeric:tabular-nums}strong{color:#076f61}b{color:#ac4620}
+svg{display:block;width:100%;touch-action:pan-y}svg text{font:12px system-ui;fill:#536b66}
+.values{font-size:14px;margin:3px 0;display:flex;gap:16px}
+footer{padding:18px 0;color:#43605b;font-size:13px}
+@media(max-width:740px){main{padding:18px 12px}#grid{grid-template-columns:1fr}.controls{gap:10px}header{font-size:10px}article{padding:12px 8px}svg text{font-size:14px}}
+</style>
+<main>
+<header><span>NutriForm / Insulin</span><span>Synthetic model · Lean 4</span></header>
+<h1>Feeding and recovery</h1>
+<p>Fourteen days on the selected diet, then fourteen days back on the reference diet. Compare the full model with one mechanism changed.</p>
+<div class="controls">
+<label>Feeding scenario<select id="diet"></select></label>
+<label>Comparison<select id="mode">
+<option value="fixed-target">Freeze oxidation target</option>
+<option value="fixed-insulin">Hold insulin fixed</option>
+<option value="no-export">Stop hepatic export</option>
+<option value="low-capacity">Lower glycogen capacity</option>
+</select></label>
+<label class="slider"><output id="date"></output><input id="day" type="range" min="1" max="28" value="14" aria-label="Day"></label>
+</div>
+<p id="info"></p>
+<div class="legend"><span>Full model</span><span id="alt"></span></div>
+<section id="grid"></section>
+<footer>All values come from the Lean simulation. The shaded region begins after day 14. Stores and insulin are end-of-day values. Flows are daily totals. Both scenarios use 2,000 kcal/day of nonprotein energy demand. Reference intake supplies 1,000 kcal of carbohydrate and 1,000 kcal of fat per day. Model parameters are illustrative. These are not individual predictions or advice.</footer>
+</main>
+<script>
+const data=__TRACES__;
+const el=id=>document.getElementById(id);
+const diet=el('diet'),mode=el('mode'),day=el('day'),grid=el('grid');
+for(const key of Object.keys(data))diet.add(new Option(key,key));
+const fields=[
+ ['liver_kcal','Liver lipid','kcal'],['glycogen_kcal','Glycogen','kcal'],
+ ['insulin_pmol_L','Insulin signal','pmol/L'],['export_kcal','Hepatic VLDL export','kcal/day'],
+ ['carb_ox_kcal','Carbohydrate oxidation','kcal/day'],['fat_ox_kcal','Fat oxidation','kcal/day'],
+ ['dnl_kcal','De novo lipogenesis','kcal/day'],['lipolysis_kcal','Adipose mobilization','kcal/day'],
+ ['muscle_kcal','Muscle lipid','kcal'],['vldl_kcal','Circulating VLDL lipid','kcal']];
+const panels=fields.map(([key,title,unit])=>{
+ const node=document.createElement('article');
+ node.innerHTML='<h2>'+title+' <small> · '+unit+'</small></h2><div class="values"></div><svg viewBox="0 0 480 178" role="img" aria-label="'+title+' over 28 days"></svg>';
+ grid.append(node);
+ const svg=node.querySelector('svg');
+ svg.onpointermove=event=>{
+   if(event.pointerType!=='mouse')return;
+   const box=svg.getBoundingClientRect();
+   day.value=Math.round(1+27*((event.clientX-box.left)*480/box.width-55)/410);
+   draw();
+ };
+ return {key,svg,values:node.querySelector('.values')};
+});
+const format=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
+function draw(){
+ const t=+day.value,source=data[diet.value],a=source.full,b=source[mode.value];
+ el('date').textContent='Day '+t+' · '+a[t].phase;
+ el('alt').textContent=mode.selectedOptions[0].textContent;
+ el('info').textContent='Daily energy balance during feeding '+format(a[1].energy_change_kcal)+' kcal. Total change by day '+t+' is '+format(a[t].energy_change_kcal)+' kcal in both runs.';
+ for(const {key,svg,values} of panels){
+  const A=a[t][key],B=b[t][key];
+  values.innerHTML='<strong>'+format(A)+'</strong><b>'+format(B)+'</b>';
+  const all=[...a.slice(1),...b.slice(1)].map(r=>r[key]);
+  const low=Math.min(...all),high=Math.max(...all),pad=Math.max(1,(high-low)*0.12,high*0.015);
+  const min=Math.max(0,low-pad),max=high+pad;
+  const X=d=>55+(d-1)*410/27,Y=v=>142-(v-min)*126/(max-min);
+  let html='<rect x="'+X(14)+'" y="12" width="'+(465-X(14))+'" height="134" fill="#eef2ed"/>';
+  for(const v of [min,(min+max)/2,max]){
+   html+='<path d="M55 '+Y(v)+' H465" stroke="#d7e1dc"/><text x="49" y="'+(Y(v)+4)+'" text-anchor="end">'+format(Math.round(v*10)/10)+'</text>';
+  }
+  for(const d of [1,7,14,21,28])html+='<text x="'+X(d)+'" y="165" text-anchor="middle">'+d+'</text>';
+  html+='<path d="M'+X(t)+' 9 V146" stroke="#778f88"/>';
+  for(const [rows,color,dash] of [[a,'#076f61','none'],[b,'#bb5526','7 4']]){
+   const line=rows.slice(1).map(r=>X(r.day)+','+Y(r[key])).join(' ');
+   html+='<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-dasharray="'+dash+'"/><circle cx="'+X(t)+'" cy="'+Y(rows[t][key])+'" r="4" fill="'+color+'" stroke="white"/>';
+  }
+  svg.innerHTML=html;
+ }
+}
+for(const input of [diet,mode,day])input.oninput=draw;
+draw();
+</script></html>

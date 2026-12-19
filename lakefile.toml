@@ -1,0 +1,18 @@
+name = "nutriform"
+defaultTargets = ["NutriForm", "nutriform", "Tests"]
+testDriver = "Tests"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "NutriForm"
+
+[[lean_exe]]
+name = "nutriform"
+root = "Main"
+
+[[lean_lib]]
+name = "Tests"

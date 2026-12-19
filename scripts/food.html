@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Food composition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153835;background:#f6f7f1;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:28px 30px 60px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cbd6d1;padding-bottom:15px;text-transform:uppercase;letter-spacing:1.6px;font-weight:650;font-size:12px}
+h1{font:normal clamp(31px,5vw,47px)/1.07 Georgia,serif;letter-spacing:-1px;margin:24px 0 7px}
+p{margin:8px 0;color:#405854}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #b5c6bf;border-radius:6px;padding:8px 10px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#163e38;color:white;border-color:#163e38}button:hover,select:hover{border-color:#143c38}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+article{position:relative;background:white;border-radius:9px;padding:14px 16px 16px;border:1px solid #dae2dd;border-top:4px solid currentColor}
+.a{color:#006e60}.b{color:#aa4823}
+input{cursor:text;width:100%;margin-top:5px;border:1px solid #becdc7;color:#143a37}
+label{font-weight:650;font-size:13px;letter-spacing:0.3px}.source{font-size:12px;color:#516960;margin-top:8px}
+strong,b,td{font-variant-numeric:tabular-nums}
+.pick{position:absolute;background:white;left:15px;right:15px;max-height:300px;overflow:auto;z-index:3;box-shadow:0 10px 24px #172a2726}
+.pick button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #dedede;border-radius:0;color:#173c34}
+.pick button:focus{outline:2px solid #077563;outline-offset:-3px}
+#basis,#menu{display:flex;gap:5px;flex-wrap:wrap}#menu button{font-size:13px;padding:7px 10px}
+#basis button{font-size:14px}#notice{font-size:13px;min-height:20px;margin-top:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0;background:white}
+td,th{text-align:right;font-size:14px;vertical-align:middle;border-bottom:1px solid #e4e9e5;padding:11px 15px}
+th{background:#e8eee8;position:sticky;top:0;z-index:1;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left;width:36%;overflow-wrap:anywhere}
+td b{display:block;font-weight:600}td small,details,footer{font-size:12px;color:#4a665e}
+td i{display:block;max-width:100%;height:4px;background:currentColor;border-radius:8px;margin:5px 0 0 auto;opacity:.73}
+.na{font-size:13px;color:#76827d}summary,a{cursor:pointer;color:#006e60}footer{margin-top:25px}summary{font-size:14px;font-weight:600}
+@media(max-width:680px){main{padding:14px 10px}header{font-size:10px}.pair{grid-template-columns:1fr;gap:8px}article{padding:9px 10px}td,th{padding:8px 6px;font-size:12px}#menu button{padding:6px;font-size:12px}#basis button{font-size:13px}.source{font-size:11px}td small{font-size:10px}h1{margin-top:14px}}
+</style>
+<main>
+<header><span>NutriForm / composition</span><span id="status">Reading tables…</span></header>
+<h1>Compare foods</h1>
+<p>Choose two foods and a serving basis. Bars compare the amounts within each row.</p>
+<div class="line" style="margin-top:20px">
+<div id="basis"><button aria-pressed="true">Standard portions</button><button aria-pressed="false">Match 25 g sugars</button></div>
+<select id="preset" aria-label="Example comparison">
+<option value="us169097,us169098">Orange vs raw juice</option>
+<option value="uk14-369,uk14-330">Fresh vs UHT juice · UK</option>
+<option value="jp07042,jp07043">Straight vs reconstituted · Japan</option>
+<option value="us169100,us169101">Juice vs fortified juice</option>
+<option value="lab100,lab50">100% vs 50% juice · trial</option>
+<option value="tissuePeel,tissueMembrane">Orange tissue fractions</option>
+<option value="oatBran,oatHusk">Oat bran vs husk · dry</option>
+</select></div>
+<div class="pair">
+<article class="a"><label for="q0" id="l0">Food A</label><input id="q0" autocomplete="off" placeholder="Search foods or enter a code"><div class="pick" id="p0"></div><div class="source" id="s0"></div></article>
+<article class="b"><label for="q1" id="l1">Food B</label><input id="q1" autocomplete="off" placeholder="Search foods or enter a code"><div class="pick" id="p1"></div><div class="source" id="s1"></div></article>
+</div>
+<nav id="menu"></nav>
+<p id="notice"></p>
+<table><thead><tr><th>Component</th><th class="a" id="colA">Food A</th><th class="b" id="colB">Food B</th></tr></thead><tbody id="results"></tbody></table>
+<footer>Unknown means no comparable numerical value is available. The ≈ symbol marks an estimate or an assumed USDA zero. Values are rounded for display. Different assays and preparations are descriptive comparisons, not evidence that a processing step caused a change. Totals and individual forms overlap.
+<details><summary>Sources, units and limitations</summary>
+<p>US FoodData Central SR Legacy April 2018, USDA flavonoids 3.3, isoflavones 2.1 and proanthocyanidins 2, UK CoFID 2021 (Crown copyright under the Open Government Licence v3.0), Japan MEXT Standard Tables 2020, FSANZ Australian Food Composition Database Release 3, and study profiles. See docs/COMPOSITION.md for original tables, processing and sample definitions. The orange trial records report the published 300 mL bottles. Do not equate serving mass and volume. Japanese labels retain their source names. Fiber fractions, vitamin activity equivalents and individual flavonoids can use different analytical bases.</p>
+<p>The Australian subset is adapted from <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/data-files">Food Standards Australia New Zealand (FSANZ), Australian Food Composition Database Release 3</a>. Copyright Commonwealth of Australia. Units, column identifiers and portion display have been adapted under the <a href="https://www.foodstandards.gov.au/science-data/monitoringnutrients/afcd/datauserlicenceagreement">FSANZ licence and limitations</a>. This subset is based on Australian data, which may not be appropriate for use in other countries.</p><p>__LIMITATION__</p>
+</details></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const db=new Map();
+let basis=0,pair=['us169097','us169098'],group='Summary';
+const groups={Summary:'',Vitamins:'vitamin',Minerals:'mineral',Fiber:'fiber',Polyphenols:'polyphenol','Organic acids':'acid','Fats':'fat','Amino acids':'amino','All reported':'all'};
+const topKeys='energy water protein fat total-carb carb-uk available sugars glucose fructose sucrose fiber soluble insoluble potassium magnesium calcium iron c b9 b7 a-rae a-re e-alpha hesperetin hesperidin naringenin narirutin quercetin totalpoly'.split(' ');
+const vitamins='a-rae a-re b1 b2 b3 b5 b6 b7 b9 b9-dfe b12 c d d2 d3 a103 e-alpha e-total k1 k2-mk4 k-total'.split(' ');
+const units=x=>x.startsWith('lab')?'mL':'g';
+const titles=new Map();
+const text=(tag,str)=>{const t=document.createElement(tag);t.textContent=str;return t};
+function draw(){
+ const foods=pair.map(id=>db.get(id));
+ const records=foods.map(f=>f[basis]??null);
+ const body=$('results');body.replaceChildren();
+ const maps=foods.map((f,i)=>{
+   const id=pair[i],slot=records[i],q=$('q'+i);
+   q.value=f.name;q.title=f.name;
+   const source=f.source.replace(/^(us|jp|uk|au)\.tsv/,'$1');
+   $('s'+i).textContent=f.name+' · '+source;
+   const size=slot?slot.size+' '+units(id):'unavailable';
+   $('l'+i).textContent=(i?'B':'A')+'  ·  '+id+'  ·  '+size;
+   $(i?'colB':'colA').textContent=id+' · '+size;
+   const cells=(slot?.values||'').split(',');
+   return new Map(f.cols.map(([key],j)=>[key,cells[j]||'']));
+ });
+ $('notice').textContent=basis?'Both portions contain 25 g of reported total sugars. Other nutrients and energy can differ.':'Per 100 g of edible food unless the record specifies a study serving or a different basis.';
+ if(records.some(x=>!x)) {$('notice').textContent='This pair cannot be matched. At least one record has zero, trace or unreported total sugars. Switch to standard portions.';return;}
+ const keys=Array.from(new Set(foods.flatMap(f=>f.cols.map(c=>c[0]))));
+ const ordered=group==='Summary'?topKeys:group==='Vitamins'?[...vitamins,...keys.filter(k=>!vitamins.includes(k))]:keys;
+ for(const k of ordered){
+  const t=titles.get(k);if(!t)continue;
+  const [key,section,unit,title]=t;
+  if(group!=='Summary'&&group!=='All reported'&&groups[group]!==section)continue;
+  const v=maps.map(m=>m.get(k)||'');
+  if(v.every(x=>!x)&&!(group==='Vitamins'&&vitamins.includes(k)))continue;
+  const row=body.insertRow(),left=row.insertCell();
+  left.append(text('div',title),text('small',key));
+  const nums=v.map(x=>Number(x.replace('≈','').replace(' (rounded)',''))||0),max=Math.max(...nums);
+  v.forEach((value,i)=>{
+   let td=row.insertCell();td.className=i?'b':'a';
+   if(!value){td.className='na';td.textContent='Unknown';return;}
+   td.append(text('b',value.replace(' (rounded)','')+' '+unit));
+   if(nums[i]>0){let bar=document.createElement('i');bar.style.width=100*nums[i]/max+'%';td.append(bar)}
+  });
+ }
+ if(!body.rows.length)$('notice').textContent='No reported values for this selection. Unreported amounts are unknown.';
+}
+function pick(i,id){
+ pair[i]=id;$('p'+i).replaceChildren();$('preset').selectedIndex=-1;draw();
+}
+function search(i){
+ const q=$('q'+i).value.trim().toLowerCase(),list=$('p'+i);
+ list.replaceChildren();if(!q)return;
+ const matches=[];
+ for(const [id,f] of db) if(id.toLowerCase().includes(q)||q.split(/\s+/).every(word=>f.search.includes(word)))matches.push(id);
+ matches.sort((a,b)=>db.get(a).name.length-db.get(b).name.length);
+ for(const id of matches.slice(0,70)){
+  const b=text('button',id+' · '+db.get(id).name);
+  b.onclick=()=>pick(i,id);list.append(b)
+ }
+ if(!matches.length)list.append(text('p','No match. Try a shorter name or code.'));
+}
+async function start(){
+ const raw=Uint8Array.from(atob('__PAYLOAD__'),x=>x.charCodeAt(0));
+ const source=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ let cols=[],fresh=true;
+ for(const line of source.trimEnd().split('\n')){
+  const [key,a,b,c,d]=line.split('\t');
+  if(key==='@'){
+   if(!fresh)cols=[];
+   fresh=true;
+   const col=[a,b,c,d];cols.push(col);
+   if(!titles.has(a))titles.set(a,col);
+   continue;
+  }
+  fresh=false;
+  const matched=key.startsWith('='),id=matched?key.slice(1):key;
+  if(!matched)db.set(id,{cols,name:a,source:b,search:(a+' '+id).toLowerCase()});
+  db.get(id)[matched?1:0]={size:c.replace(' (rounded)',''),values:d};
+ }
+ $('status').textContent=db.size.toLocaleString('en-US')+' records · offline';
+ for(const name of Object.keys(groups)){
+  const btn=text('button',name);
+  btn.setAttribute('aria-pressed',name===group);
+  btn.onclick=()=>{group=name;for(const b of $('menu').children)b.setAttribute('aria-pressed',b===btn);draw()};
+  $('menu').append(btn);
+ }
+ [...$('basis').children].forEach((b,i)=>b.onclick=()=>{basis=i;[...$('basis').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));draw()});
+ for(let i of [0,1]){
+  const q=$('q'+i);q.onfocus=()=>q.select();q.oninput=()=>search(i);
+  q.onkeydown=e=>{if(e.key==='Escape'){$('p'+i).replaceChildren();draw()}
+   if(e.key==='Enter')$('p'+i).querySelector('button')?.click()};
+ }
+ document.addEventListener('click',e=>{if(!e.target.closest('article')){for(let i of [0,1])$('p'+i).replaceChildren();draw()}});
+ $('preset').onchange=()=>{pair=$('preset').value.split(',');basis=0;$('basis').children[0].click()};
+ draw();
+}
+start().catch(e=>{$('status').textContent='Cannot load data. Use a current browser with gzip stream support.';console.error(e)});
+</script></html>
