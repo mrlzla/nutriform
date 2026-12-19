@@ -1,5 +1,6 @@
 module
 public import NutriForm.CLI.UPF
+public import NutriForm.Validation.AdaptiveProcessing
 public import NutriForm.CLI.OilContext
 public import NutriForm.Validation.ProcessingHealth
 public import NutriForm.Validation.ProcessingCohort
@@ -69,7 +70,16 @@ def pathway (args : List String) : IO UInt32 := do
   IO.println s!"Meal change {precise s.mealDelta} kcal, displaced by snack {precise s.displaced} kcal, net including snack {precise s.netDelta} kcal/day."
   IO.println s!"Linear Hall extrapolation. Weight {precise s.mass.weightKg} kg, fat {precise s.mass.fatKg} kg."
   IO.println s!"Weight-only sensitivity analysis. HOMA-IR {precise s.homa}, ApoB {precise s.apo} mg/dL, CRP {precise s.crp} mg/L."
-  IO.println "Weight transfer failed in longer feeding. No individual forecasts, mitochondrial effect or cardiovascular probability."
+  let some days := args.head?.bind String.toNat? | return 2
+  let some comparison := AdaptiveProcessing.project days s.netDelta | return 2
+  let m := comparison.adaptive
+  IO.println s!"Adaptive comparison from maintenance. Weight {precise m.weightKg} kg, fat {precise m.fatKg} kg."
+  let slope := fun f => ProcessingMarkers.slope (ProcessingMarkers.changes ProcessingMarkers.tay f)
+  let some h := slope ProcessingMarkers.Panel.homa | return 1
+  let some a := slope ProcessingMarkers.Panel.apo | return 1
+  let some c := slope ProcessingMarkers.Panel.crp | return 1
+  IO.println s!"Adaptive weight-only sensitivity analysis. HOMA-IR {precise (m.weightKg*h)}, ApoB {precise (m.weightKg*a)} mg/dL, CRP {precise (m.weightKg*c)} mg/L."
+  IO.println "The linear weight rule overpredicted the longer UPF contrast. Neither chain estimates individual risk."
   return 0
 
 end CLI.ProcessingHealth
