@@ -1,4 +1,7 @@
 module
+public import NutriForm.CLI.Intervention
+public import NutriForm.Validation.PancreasTransfer
+public import NutriForm.Validation.SurgeryIR
 public import NutriForm.Validation.SuppressionTransfer
 public import NutriForm.Validation.FastingIR
 public import NutriForm.Validation.TracerIR
@@ -11,7 +14,9 @@ open NutriForm.Validation Suppression SuppressionTransfer
 open NutriForm.Insulin.OralRecovery
 open MealHistory (scalar)
 
-def help := "nutriform ir physiology suppression | kinetics | fasting | tracer | disposal\n" ++
+def help := CLI.Intervention.help ++ "\n" ++
+  "nutriform ir physiology pancreas | export-surgery (refresh aggregate tables)\n" ++
+  "nutriform ir physiology suppression | kinetics | fasting | tracer | disposal\n" ++
   "nutriform ir physiology export-clamp | export-peptide (regenerate aggregate files in docs/)\n" ++
   "nutriform ir physiology calibrate | estimate G0 G30 G120 [INSULIN0]"
 
@@ -95,7 +100,13 @@ def scenario (args : List String) : IO UInt32 := do
   IO.println "Research only. Protocols differ and intervals can miss or extend below zero. This cannot diagnose insulin resistance."
   return 0
 
-def run : List String → IO UInt32
+def run (args : List String) : IO UInt32 :=
+  match args with
+  | ["pancreas"] => PancreasTransfer.run
+  | ["export-surgery"] => SurgeryIR.run
+  | "intervention" :: _ | "ward" :: _ | "adipose" :: _ | "expansion" :: _
+  | "export-ectopic" :: _ | "export-lipids" :: _ | "intervention-fit" :: _
+  | "followup" :: _ => CLI.Intervention.run args
   | ["suppression"] => SuppressionTransfer.run
   | ["kinetics"] => Suppression.run
   | ["fasting"] => FastingIR.run
