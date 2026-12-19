@@ -3,6 +3,7 @@ public import NutriForm.CLI.Artery
 public import NutriForm.Validation.CalciumUncertainty
 public import NutriForm.Validation.LesionUncertainty
 public import NutriForm.Validation.TissueUncertainty
+public import NutriForm.Validation.TurnoverUncertainty
 
 @[expose] public section
 namespace CLI.Forecast
@@ -10,7 +11,7 @@ open NutriForm.Validation
 open CalciumUncertainty
 open CLI.Artery (loadTable readCT checked)
 
-def help := "nutriform diet validate uncertainty [points|intervals|adapt|tissue|tissue-csv|lesions]"
+def help := "nutriform diet validate uncertainty [points|intervals|adapt|tissue|tissue-csv|lesions|turnover]"
 
 abbrev Pairs := Array (Artery.CT × Artery.CT)
 
@@ -75,6 +76,7 @@ def report (args : List String) : IO UInt32 := do
       | ["points"] => points
       | ["intervals"] => intervals false
       | ["adapt"] => intervals true
+      | ["turnover"] => checked TurnoverUncertainty.report "turnover"
       | ["tissue"] => checked TissueUncertainty.report "tissue"
       | ["tissue-csv"] => checked TissueUncertainty.csv "tissue"
       | ["lesions"] => checked (LesionUncertainty.report

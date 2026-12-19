@@ -1,0 +1,11 @@
+Sensitivity only. Ranges span alternative assumptions and have no probability level.
+Shaikh elevated -> Nielsen (same external mean) observed=0.405 empirical=0.916030 flatInput=1.005061 inputRange=0.848330..1.180000
+Shaikh nonelevated -> Nielsen (same external mean) observed=0.405 empirical=0.403150 flatInput=0.455433 inputRange=0.372381..0.550000
+Equal tissue weights conditional on flat input mean=0.730247 signed=0.325247
+Hong observed=0.285714 fixed=0.500000 simple=0.314825 average=0.348645 range=0.314825..0.401293 all-high signed=0.062931 fixedAE=0.214286 simpleAE=0.029110 averageAE=0.062931
+Kakizaki observed=0.512195 fixed=0.500000 simple=0.314825 average=0.348645 range=0.314825..0.401293 all-low signed=-0.163550 fixedAE=0.012195 simpleAE=0.197371 averageAE=0.163550
+Amabile-mean observed=3.600000 fixed=1.565217 simple=7.608051 average=7.103101 range=6.340124..7.608051 all-high signed=3.503101 fixedAE=2.034783 simpleAE=4.008051 averageAE=3.503101
+ARISE-add-on-median observed=2.210000 fixed=1.049189 simple=7.883289 average=6.958433 range=5.654379..7.883289 all-high signed=4.748433 fixedAE=1.160811 simpleAE=5.673289 averageAE=4.748433
+ARISE-control-median observed=8.230000 fixed=0.928378 simple=6.422550 average=5.577231 range=4.401991..6.422550 all-low signed=-2.652769 fixedAE=7.301622 simpleAE=1.807450 averageAE=2.652769
+EROSION-later-mean observed=1.300000 fixed=1.500000 simple=0.000000 average=0.720000 range=0.000000..1.350000 inside signed=-0.580000 fixedAE=0.200000 simpleAE=1.300000 averageAE=0.580000
+EROSION-later-median observed=0.100000 fixed=0.300000 simple=0.000000 average=0.144000 range=0.000000..0.270000 inside signed=0.044000 fixedAE=0.200000 simpleAE=0.100000 averageAE=0.044000
