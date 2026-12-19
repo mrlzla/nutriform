@@ -2,6 +2,18 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## How much should a personal forecast trust earlier observations?
+
+[Study results and methods](docs/HIERARCHY.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/hierarchy.html) · [Synthetic meal history](examples/synthetic-meals.tsv)
+
+The hierarchical models estimate how much to learn from personal glucose and intake records. Average glucose errors changed little across four excluded studies. Using a person's earlier errors made 80% interval coverage more consistent across studies, often at the cost of wider intervals. The existing commands remain the defaults.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform personal hierarchy forecast examples/synthetic-meals.tsv
+.lake/build/bin/nutriform personal hierarchy repeat mean 100=25 102=16 105
+```
+
 ## Repeated breakfasts and personal experiments
 
 [Methods and held-out results](docs/REPEATED_MEALS.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/repeated.html) · [Synthetic A/B example](examples/paired-meals.tsv)

@@ -1,5 +1,7 @@
 # How predictable is the same meal on a different day?
 
+See [repeat challenge parameter estimates](HIERARCHY.md#standardized-repeat-challenges) for a comparison of partial pooling and the original fitted forecast.
+
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/repeated.html) · [Held-out scores](challenge-repeats.csv) · [Synthetic paired example](../examples/paired-meals.tsv)
 
 **An earlier response helped forecast the same breakfast. A single comparison between foods was a weak guide to the next comparison.** Across three excluded studies, the mean absolute error (MAE) of the two-hour mean change fell from 10.56 to 9.29 mg/dL when each study counted equally. Predicting which food would produce the higher response got worse in both studies with usable comparisons. These are exploratory predictions of sensor glucose over two hours. They cannot establish insulin resistance, long-term benefit or individual dietary safety.

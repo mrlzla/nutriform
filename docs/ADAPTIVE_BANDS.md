@@ -1,5 +1,7 @@
 # Prediction bands for personalized glucose forecasts
 
+The [comparison with earlier personal intervals](HIERARCHY.md#how-reliable-are-the-80-intervals) adds a recording-specific estimate after ten completed meals.
+
 The adaptive nominal 80% bands lowered the interval score against both a frozen ridge band and a hierarchical fixed-width band for both glucose targets in all four held-out studies after at least one completed meal. Mean-response coverage across individual studies ranged from 66.8% to 92.7%. Peak coverage ranged from 71.5% to 88.8%. These ranges matter more for transfer to a new study than the average coverage near 80%. The [results ledger](hier-bands-results.csv) includes first-meal, updated and combined results.
 
 ## Local forecasts

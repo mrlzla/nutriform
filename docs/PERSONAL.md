@@ -1,5 +1,7 @@
 # Personalized longitudinal metabolic forecasts
 
+See [hierarchical forecasts](HIERARCHY.md) for updated comparisons of glucose, daily intake and prediction intervals.
+
 See [repeated breakfasts and A/B experiments](REPEATED_MEALS.md) for identical meals, day-to-day glucose variation and held-out tests of food ranking.
 
 See [personal meal comparisons](MEAL_OPTIONS.md) for recipe inputs, timing, physical activity, sleep, processing and the paired ranking test.
