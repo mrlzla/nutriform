@@ -1,0 +1,14 @@
+# Stanford CGMDB insulin-resistance sensitivity cohort
+
+Run `python3 scripts/prepare_cgmdb_ir.py` from `nutriform/` to download or verify the pinned Stanford CGMDB metadata and write `data/build/stanford-ir/cgmdb.tsv`. The script selects the 38 of 74 unique participants with all four measurements, including 17 with SSPG ≥120 mg/dL. It assigns new local integer IDs and performs no interpolation. The original source SHA-256 is `6a0be2e4778ec3229abaec42a8a7f4560e89c0978c9936d9d6dd5423a94449fd`. The cached CSV and output TSV are ignored by Git. [Stanford CGMDB metadata](https://web.stanford.edu/group/genetics/cgmdb/data/data_meta.csv) · [Preparer](../scripts/prepare_cgmdb_ir.py)
+
+| TSV field | Portal field | Unit | Range in the retained sample |
+| --- | --- | --- | --- |
+| `fasting_g` | `fasting glucose` | mg/dL | 71–130 |
+| `fasting_i` | `fasting insulin` | µIU/mL | 2.8–29 |
+| `g120` | `OGTT120` | mg/dL | 71–207 |
+| `sspg` | `SSPG` | mg/dL | 39–276 |
+
+The portal column labels omit units. Wu et al.'s final Table 1 specifies mg/dL for fasting glucose and µIU/mL for fasting insulin. A table-generation script retains an inconsistent `mmol/L` label for fasting insulin. The extraction uses the final article and carries through the unconverted values, whose observed scale agrees with its fasting insulin summary. The protocol defines venous glucose at 120 minutes of a 75 g OGTT and reports SSPG in mg/dL. The 120-minute values agree in scale with the mg/dL OGTT measurements in the cited parent-trial protocol. The portal gives one value per participant per field and does not provide visit dates or insulin and C-peptide trajectories. [Wu et al., Table 1 and Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC12283382/) · [Authors' table-generation script](https://github.com/mikeaalv/cgm_meal_manuscript/blob/390646019243df30e5c7490d797946778411cabb/metadata/cohort_stat_tab.r) · [Metwally et al., OGTT protocol](https://doi.org/10.1038/s41551-024-01311-6)
+
+The portal and Metwally cohorts share the Precision Diets for Diabetes Prevention registration. The program uses CGMDB as a separate test for models calibrated on Hall et al. (2018). Wu et al. report reassigned participant IDs, so the exact overlap with Metwally remains unknown. The Wu paper describes a 240-minute, two-stage insulin suppression test with second-stage rates of 32 mU/m²/min insulin and 267 mg/m²/min glucose. Hall used a 180-minute infusion with 25 mU/m²/min insulin and 240 mg/m²/min glucose. The test therefore includes a change in SSPG protocol. Both studies recruited in the San Francisco Bay Area under separate IRB protocols, and individual overlap across those recruitment pools is unverified. [Stanford trial](https://clinicaltrials.gov/study/NCT03919877) · [Wu et al., Methods and Data availability](https://doi.org/10.1038/s41591-025-03719-2) · [Hall et al., Methods](https://doi.org/10.1371/journal.pbio.2005143)
