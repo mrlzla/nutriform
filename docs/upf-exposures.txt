@@ -1,0 +1,21 @@
+Karl rate elasticity 0.165116 and density elasticity 0.970725. Bolhuis harder/softer rate 0.6757.
+Soup first course fit. The equal-mass apple arms had different next-course responses.
+Wellens urinary ratio of medians 1.341463, graph-reading range 1.181818 to 1.526316.
+No sampling interval is available here. The trial reported no significant difference on that measure.
+In ulcerative colitis the 2017 trial titrated from 100 to 200 mg/day. The 2023 trial used 2000 mg/day.
+These small studies do not identify a safe dose, the causal effect of an additive class or cardiovascular risk.
+Selected Korean PS80-positive food concentrations, amounts for a hypothetical 100 g portion.
+ice cream min / mean / max mg: 3.7400 / 21.5200 / 39.5200
+sausage min / mean / max mg: 2.2500 / 21.3000 / 37.4000
+Frying calibration factor 1.012622. Grams of polar material per 100 g, measured / predicted:
+  2024 fries linoleic 3.3004 / 3.6708
+  2024 fries high oleic 0.7524 / 1.2214
+  2024 croquettes linoleic 5.7833 / 4.4815
+  2024 croquettes high oleic 2.1114 / 2.8857
+  2024 nuggets linoleic 4.1965 / 4.1408
+  2024 nuggets high oleic 1.6698 / 2.1911
+  2021 fries olive pomace 3.3938 / 3.8152
+  2021 croquettes olive pomace 4.3080 / 3.9412
+  2021 nuggets olive pomace 4.1303 / 4.4708
+Boskou deep to pan within-study trans,trans-2,4-decadienal MAE (µg/g food) mean 4.1250, bath-based 0.7918.
+At 97 µg/g bath the fries rule gives 8.6718 µg/g food vs chips reported 29. Different product and possible isomer mismatch, excluded from scores.
