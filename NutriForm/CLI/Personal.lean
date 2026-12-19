@@ -1,11 +1,13 @@
 module
 public import NutriForm.Validation.PersonalTransfer
+public import NutriForm.Validation.PersonalTrajectory
+public import NutriForm.Validation.PersonalMarkers
 
 @[expose] public section
 namespace CLI.Personal
 open NutriForm.Validation PersonalGlucose PersonalTransfer
 
-def help := "nutriform personal glucose | calibrate | forecast HISTORY.tsv"
+def help := "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv"
 
 def modelHeader := "target\tprior\tpenalty\tcontext\tdecay\tradius\tmae\tconstant\tpre\ttrend\tcarbs"
 
@@ -127,6 +129,10 @@ def forecastFile (path : String) : IO UInt32 := do
 def run (args : List String) : IO UInt32 := do
   match args with
   | ["glucose"] => PersonalTransfer.run
+  | ["mass"] => PersonalMass.run "data/build/feeding/personal_mass.tsv"
+  | ["intake"] => PersonalIntake.run
+  | ["markers"] => PersonalMarkers.run
+  | ["trajectory"] => PersonalTrajectory.run
   | ["calibrate"] => calibrate
   | ["forecast",path] => forecastFile path
   | ["--help"] => IO.println help; return 0
