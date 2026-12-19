@@ -1,0 +1,63 @@
+module
+public import NutriForm.Validation.FeedingPanel
+public import NutriForm.CLI.VascularRisk
+
+@[expose] public section
+namespace CLI.FeedingPanel
+open NutriForm.Validation.FeedingPanel
+
+def cols := "period\tei\tsodium\tprotein_kcal\tcho_kcal\tage\tweight\tfm\tree\tmale\tmet\trq\thunger\tfullness\tei11\tlater\tweek2\tbridge\tw7\tw14\tfat\tmatsuda\tstudy\tperson"
+
+def scalar (s : String) : Option Float := do
+  let a ← parseRat s
+  let f := Float.ofInt a.num / Float.ofNat a.den
+  guard f.isFinite
+  return f
+
+def parse (line : String) : Option Period := do
+  let (front,back) := (line.splitOn "\t").splitAt 10
+  let [per,k,s,p,c,a,w,f,e,m] := front | none
+  let [met,rq,h,full,z,l,t,b,x,y,df,q,study,id] := back | none
+  let phase ← CLI.VascularRisk.whole per
+  let person ← id.toNat?
+  let [early,sodium,protein,carb,age,weight,fat,ree,male,to11,last3,week2,to13,w7,w14,matsuda] ←
+    [k,s,p,c,a,w,f,e,m,z,l,t,b,x,y,q].mapM scalar | none
+  let [activity,r,hunger,fullness] ← [met,rq,h,full].mapM CLI.VascularRisk.optionalNumber | none
+  let fatChange ← if df == "NA" then some none else some <$> scalar df
+  guard (["UPF","LCLF"].contains study && person > 0 && (phase == 1 || phase == 2) &&
+    (male == 0 || male == 1) && weight ≥ fat && hunger.isSome == fullness.isSome &&
+    [early,sodium,protein,carb,age,weight,fat,ree,to11,last3,week2,to13,matsuda].all (· > 0))
+  return ⟨study == "UPF",person,phase,early,sodium,protein,carb,age,weight,fat,ree,male,
+    activity,r,hunger,fullness,to11,last3,week2,to13,w7,w14,fatChange,matsuda⟩
+
+def complete (data : Panel) : Bool := Id.run do
+  for (upf,n) in [(true,20),(false,16)] do
+    let a := data.filter (·.upf == upf)
+    if a.size != 2*n || (people a).length != n then return false
+    for i in people a do
+      let [p,q] := (group a i).toList | return false
+      if p.phase == q.phase || p.age != q.age || p.male != q.male ||
+        p.ree != q.ree || p.fat != q.fat || p.weight != q.weight then return false
+  return true
+
+def loadPanel : IO (Option Panel) := do
+  let path := "data/build/feeding/panel.tsv"
+  unless ← System.FilePath.pathExists path do
+    IO.eprintln "Prepare the two public archives with python3 -B scripts/prepare_feeding_panel.py"
+    return none
+  let head :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
+  unless head == cols do IO.eprintln "Unexpected panel schema"; return none
+  let mut data := #[]
+  for line in rows do
+    let some r := parse line | do IO.eprintln s!"Invalid input at row {data.size+2}"; return none
+    data := data.push r
+  unless complete data do IO.eprintln "Incomplete crossover pairs"; return none
+  return some data
+
+def run : IO UInt32 := do
+  let some data ← loadPanel | return 2
+  let some lines := report data | do IO.eprintln "Panel estimation failed"; return 1
+  for line in lines do IO.println line
+  return 0
+
+end CLI.FeedingPanel
