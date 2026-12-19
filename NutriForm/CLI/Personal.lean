@@ -1,5 +1,6 @@
 module
 public import NutriForm.Validation.PersonalTransfer
+public import NutriForm.Validation.ContextTransfer
 public import NutriForm.CLI.PersonalDays
 public import NutriForm.Validation.PersonalMarkers
 
@@ -129,6 +130,7 @@ def forecastFile (path : String) : IO UInt32 := do
 
 def run (args : List String) : IO UInt32 := do
   match args with
+  | ["context"] => ContextTransfer.run
   | ["glucose"] => PersonalTransfer.run
   | ["mass"] => PersonalMass.run "data/build/feeding/personal_mass.tsv"
   | ["intake"] => PersonalIntake.run
