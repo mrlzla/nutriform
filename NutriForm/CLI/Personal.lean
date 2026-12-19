@@ -18,7 +18,7 @@ open NutriForm.Validation PersonalGlucose PersonalTransfer
 def help := "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv\n" ++
   "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
-  "nutriform personal repeats [noise|peers] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
+  "nutriform personal repeats [noise|peers|third] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
   "nutriform personal prior-day [scenario FEATURE HISTORY.tsv]\n" ++
   MealExperiment.help ++ "\nnutriform personal repeats calibrate\n" ++
   "nutriform personal daily-fit | daily RESTING_KCAL FAT_KG DAILY.tsv"
@@ -148,6 +148,7 @@ def run (args : List String) : IO UInt32 := do
   | "repeats" :: "predict" :: args => MealExperiment.scenario args
   | ["repeats"] => RepeatMeals.run
   | ["repeats","noise"] => RepeatEvidence.run false
+  | ["repeats","third"] => RepeatEvidence.run false true
   | ["repeats","peers"] => RepeatEvidence.run true
   | ["sequence"] => MealSequence.run
   | "sequence" :: more => MealSequence.scenario more

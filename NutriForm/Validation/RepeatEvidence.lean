@@ -91,9 +91,44 @@ def peerReport (data : Array Visit) : Option (List String) := do
             out := out ++ [key ++ "," ++ scores]
   return out
 
-def run (peers : Bool) : IO UInt32 := do
+/-- For food series with at least three visits, compare forecasts on the
+    same third responses. The only fitted parameters come from first/second
+    pairs in other studies. The calibration sees no third responses. -/
+def thirdVisit (data : Array Visit) : Option (List String) := do
+  let pairs ← makePairs data
+  let groups := visitPairs data 3
+  let mut lines := ["test,target,people,foods,last_mae,two_mean_mae,last_fit_mae,two_fit_mae,gain_two_vs_last,paired_se"]
+  for test in ["FoodYou","Duke"] do
+    let train := pairs.filter (·.id.1 != test)
+    let held := groups.filter (fun g => g[0]!.study == test)
+    for t in targets do
+      let b ← fit (← train.mapM (sample t)) test false
+      let rows ← held.mapM fun g => do
+        let a := g[0]!
+        let c := g[1]!
+        let d := g[2]!
+        guard (a.minute+720 ≤ c.minute && c.minute+720 ≤ d.minute)
+        let x ← outcome t a.trace
+        let y ← outcome t c.trace
+        let z ← outcome t d.trace
+        let baseline := d.trace[0]! - (a.trace[0]!+c.trace[0]!)/2
+        let average := Example.mk (test,a.person) ((x+y)/2) baseline z
+        let latest := Example.mk average.id y (d.trace[0]!-c.trace[0]!) z
+        return (latest,average)
+      let w := weights (rows.map Prod.fst)
+      let loss := fun (e : Example) => (e.prior-e.later).abs
+      let calibrated := fun (e : Example) => (predict b e.prior e.preChange-e.later).abs
+      let risk := fun selector f => avg w (rows.map (fun r => f (selector r)))
+      let scores := s!"{risk Prod.fst loss},{risk Prod.snd loss},{risk Prod.fst calibrated},{risk Prod.snd calibrated}"
+      let diffs := rows.map fun (p,q) => {p with later := loss p - loss q}
+      let gain := avg w (diffs.map (·.later))
+      let se ← standardError diffs (·.later)
+      lines := lines ++ [s!"{test},{t.label},{uniquePeople diffs},{rows.size},{scores},{gain},{se}"]
+  return lines
+
+def run (peers : Bool) (third := false) : IO UInt32 := do
   let some data ← load | return 2
-  let some lines := (if peers then peerReport data else noise data) | return 1
+  let some lines := (if third then thirdVisit data else if peers then peerReport data else noise data) | return 1
   for line in lines do IO.println line
   return 0
 
