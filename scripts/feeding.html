@@ -45,8 +45,8 @@ th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;paddin
 <script>
 const data=/*DATA*/, el=id=>document.getElementById(id);
 const panel=data['feeding-panel'];
-const outcomes={weight_d14_minus_d7_kg:['Weight change, days 7–14','kg'],period_fat_kg:['Fat change over the diet period','kg'],week2_kcal_day:['Week two intake','kcal/day'],Matsuda:['Insulin sensitivity','Matsuda index'],days12_14_kcal_day:['Intake, days 12–14','kcal/day']};
-const names={simple:'Simple reference',history:'Early history',person:'Personal measurements',composition:'Diet composition',activity_RQ:'Activity and respiration',appetite:'Hunger and fullness',intake_to_weight:'Two-stage weight'};
+const outcomes={weight_d14_minus_d7_kg:['Weight change, days 7–14','kg'],period_fat_kg:['Fat change over the diet period','kg'],week2_kcal_day:['Week two intake','kcal/day'],Matsuda:['Insulin sensitivity','Matsuda index'],fasting_HOMA:['Fasting insulin resistance','HOMA-IR'],hsCRP_mg_L:['Inflammation','hsCRP, mg/L'],days12_14_kcal_day:['Intake, days 12–14','kcal/day']};
+const names={entry_assay:'Entry assay',both_assays:'Both entry assays',simple:'Simple reference',history:'Early history',person:'Personal measurements',composition:'Diet composition',activity_RQ:'Activity and respiration',appetite:'Hunger and fullness',intake_to_weight:'Two-stage weight'};
 const label=r=>names[r.reference]+' → '+names[r.model]+(r.first_only==='true'?' · first period':+r.ridge===10?'':' · penalty '+Number(r.ridge));
 const options=(id,names)=>{el(id).replaceChildren();for(const [v,t] of names)el(id).add(new Option(t,v))};
 const num=x=>x===''?'—':Number(x).toFixed(3);
@@ -61,7 +61,7 @@ function table(id,head,rows){
 function matches(){return panel.filter(r=>r.test===el('test').value&&r.outcome===el('outcome').value)}
 function refresh(){
  const all=matches();
- options('model',all.map((r,i)=>[i,label(r)]));el('model').selectedIndex=1;render()
+ options('model',all.map((r,i)=>[i,label(r)]));const j=all.findIndex(r=>r.model==='person');el('model').selectedIndex=j<0?1:j;render()
 }
 function render(){
  const all=matches(),r=all[el('model').selectedIndex],unit=outcomes[r.outcome][1];
@@ -74,7 +74,9 @@ function render(){
    const b=document.createElement('div'),i=document.createElement('i'),value=document.createElement('b');
    b.className=css;i.style.width=v/max*100+'%';value.textContent=num(v);b.append(names[name],i,value);el('bars').append(b)
  }
- const detail={history:'History uses diet period, early intake and day-seven weight change. The simple reference uses unchanged intake, zero change in mass or the training mean for insulin sensitivity.',
+ const detail={entry_assay:'The model adds entry '+(r.outcome==='hsCRP_mg_L'?'hsCRP':'HOMA-IR')+' to the personal measurements. For the two fasting outcomes, the simple reference carries the entry value forward.',
+ both_assays:'Compare both entry measurements with the one matching the outcome. Differences in the available assays change eligibility.',
+ history:'History uses diet period, early intake and day-seven weight change. The simple reference uses unchanged intake, zero change in mass or the training mean for insulin sensitivity.',
  person:'Personal measurements add age, recorded sex, weight, fat mass and resting expenditure at entry.',
  composition:'Composition adds early sodium intake and the protein and carbohydrate shares of calories.',
  activity_RQ:'This subset adds accelerometry and a first-week respiratory quotient measured in a chamber.',
