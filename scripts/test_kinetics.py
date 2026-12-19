@@ -61,3 +61,12 @@ class KineticTests(unittest.TestCase):
                         self.assertEqual(float(result["years"]),t)
                         self.assertAlmostEqual(float(result["tuned"]),np.abs(pred-y).mean(),places=6)
         self.assertIsNone(next(lines,None))
+
+    def test_external_turnover(self):
+        import math
+        lines = output("turnover").splitlines()
+        for row,k,rate in zip(lines,[1.18,.55],[.11,.13]):
+            self.assertAlmostEqual(float(fields(row)["kinetic"]),k*(-math.expm1(-3*rate))/(3*rate),places=6)
+        self.assertAlmostEqual(float(fields(lines[2])["predicted"]),1-0.5**(12/22),places=6)
+        for line,vol,days,frac in zip(lines[3:],[9.6,12.94,11.45],[3.9,6,7],[1.5/9.2,0.3/3.7,0.3/3.7]):
+            self.assertAlmostEqual(float(fields(line)["matched"]),vol*frac**(days*12/365),places=6)

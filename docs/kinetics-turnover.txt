@@ -1,0 +1,8 @@
+Shaikh elevated -> Nielsen (3 h) observed=0.405000 halfHours=6.301338 empirical=0.916030 kinetic=1.005061 range=0.848330..1.180000 empiricalAE=0.511030 kineticAE=0.600061
+Shaikh nonelevated -> Nielsen (3 h) observed=0.405000 halfHours=5.331901 empirical=0.403150 kinetic=0.455433 range=0.372381..0.550000 empiricalAE=0.001850 kineticAE=0.050433
+Rioufol -> Hong and Kakizaki kPerYear=0.378080 predicted=0.314825 fixed=0.5 Hong=0.285714 Kakizaki=0.512195 HongAE=0.029110 KakizakiAE=0.197371
+Amabile-mean days=3.900000 kPerDay=0.059630 observed=3.600000 original=5.198899 originalExact=6.603824 matched=7.608051 originalAE=1.598899 matchedAE=4.008051 fixedFractionAE=2.034783 noChangeAE=6.000000
+ARISE-add-on-median days=6.000000 kPerDay=0.082596 observed=2.210000 original=5.620280 originalExact=7.277323 matched=7.883289 originalAE=3.410280 matchedAE=5.673289 fixedFractionAE=1.160811 noChangeAE=10.730000
+ARISE-control-median days=7.000000 kPerDay=0.082596 observed=8.230000 original=4.544662 originalExact=5.850357 matched=6.422550 originalAE=3.685338 matchedAE=1.807450 fixedFractionAE=7.301622 noChangeAE=3.220000
+EROSION-later-mean days=365.000000 kPerDay=0.059630 observed=1.300000 original=0.000000 originalExact=0.000000 matched=0.000000 originalAE=1.300000 matchedAE=1.300000 fixedFractionAE=0.200000 noChangeAE=7.900000
+EROSION-later-median days=365.000000 kPerDay=0.082596 observed=0.100000 original=0.000000 originalExact=0.000000 matched=0.000000 originalAE=0.100000 matchedAE=0.100000 fixedFractionAE=0.200000 noChangeAE=3.600000
