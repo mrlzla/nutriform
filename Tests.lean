@@ -781,3 +781,30 @@ open Insulin.Artery Validation.Artery
 #guard (concordance #[⟨0,0,3,0⟩,⟨0,0,1,1⟩,⟨0,0,2,1⟩] #[1,2,3] 1) == some (1,2)
 #guard (armError .pav Validation.SerialPlaque.earlier Validation.SerialPlaque.earlier (some {})).isNone
 end ArteryTests
+
+namespace KineticsTests
+open Validation
+
+#guard (CalciumKinetics.profile #[]).isNone
+#guard (CalciumKinetics.fitPower #[⟨1,2⟩] 1.5).isNone
+#guard (CalciumKinetics.fitPower #[⟨4,9⟩,⟨9,16⟩] 0.5).any fun g =>
+  (g.rate-2).abs < 0.000001 && g.loss < 0.000001
+#guard CalciumKinetics.forecast 1 1 2 0 == 0
+#guard (TracerKinetics.recovery 1 0 1) == some (1,1,1)
+#guard (TracerKinetics.lossRate 1 2 1).isNone
+#guard (TracerKinetics.compatibleSource 1 0.5 1 1).any fun u =>
+  (Float.exp (-1) + u*(1-Float.exp (-1))-0.5).abs < 0.000001
+#guard (LesionTransitions.identify 0.8 0.3 1).isNone
+#guard (LesionTransitions.identify 0.2 0.4 0.5).any fun r =>
+  (LesionTransitions.probability r false 0.5-0.2).abs < 0.000001 &&
+  (LesionTransitions.probability r true 0.5-0.6).abs < 0.000001
+#guard (LesionTransitions.fit #[⟨1,false,true⟩]).isNone
+#guard (TissueKinetics.development .lipid).length == 7
+#guard (TissueKinetics.excluded .cap).length == 12
+#guard (TissueKinetics.ids (TissueKinetics.development .cap)).all fun study =>
+  !(TissueKinetics.ids (TissueKinetics.excluded .cap)).contains study
+#guard (TissueKinetics.validate "overlap" .cap (TissueKinetics.development .cap)
+  (TissueKinetics.development .cap)).isNone
+#guard (TissueKinetics.signal .cap 1 ⟨100,1,[(1,⟨1,1,0,1⟩)]⟩).any (·.abs < 0.000001)
+
+end KineticsTests
