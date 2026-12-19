@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Insulin resistance</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:35px 5%;font:16px/1.53 system-ui;background:#faf9f5;color:#183636}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p,footer{color:#486164;max-width:86ch;margin:8px 0 16px}
+h2{font-size:20px;margin:12px 0 0}section{border-top:1px solid #bfd0ca;margin:18px 0;padding-top:6px}
+nav,.pick,.key{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:170px;max-width:100%;font-size:13px;font-weight:600}select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+aside{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;margin:18px 0;color:#693f19}
+.row{display:grid;grid-template-columns:215px 1fr 64px;align-items:center;font-size:14px;min-height:32px}
+.row i{background:#a0b7bc;height:12px;border-radius:1px}.row b{text-align:right;font-variant-numeric:tabular-nums}
+.row .accent{background:#007763}.row .base{background:#b77844}
+a{color:#006158}footer{font-size:13px;margin-top:24px}label[hidden]{display:none}
+@media(max-width:600px){body{padding:18px 4%}.row{grid-template-columns:125px 1fr 51px;font-size:12px;line-height:1.2}
+table,select,button{font-size:13px}label{min-width:145px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; PHYSIOLOGY</small>
+<h1>What predicts insulin resistance?</h1>
+<p>Explore how each model performed on measurements excluded from fitting. The four tests measure different parts of the response to insulin.</p>
+<nav aria-label="Measurement"></nav>
+<div class="pick">
+<label>Study held out<select id="test"><option>Hall</option><option>Metwally</option></select></label>
+<label>Sample<select id="sample"><option value="paired">Paired glucose and insulin index</option><option value="glucose">All glucose curves</option><option value="clinical">Clinical fasting assay</option><option value="nearby">Hall tests within 180 days</option></select></label>
+<label>Appearance rate per minute<select id="rate"><option>0.025</option><option>0.010</option><option>0.050</option></select></label>
+</div>
+<article aria-live="polite"></article>
+<footer>Study-level results only. These estimates cannot diagnose a person or establish why resistance developed.
+<a href="https://github.com/mrlzla/nutriform/blob/main/docs/PHYSIOLOGY.md">Methods, sources and limitations</a></footer>
+</main>
+<script>
+const data=__DATA__, $=q=>document.querySelector(q);
+const f=x=>Number(x).toFixed(2), pct=x=>(x*100).toFixed(1)+'%';
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const table=(heads,rows)=>'<div class="scroller"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const part=(head,note,body)=>'<section><h2>'+head+'</h2><p>'+note+'</p>'+body+'</section>';
+const labels={source_mean:'Training mean',fasting_glucose:'Fasting glucose',glucose_auc:'Fasting + AUC',three_glucose:'All three glucose readings',glucose_recovery:'Fasting + AUC + recovery',homa:'HOMA-IR',homa_auc:'HOMA + fasting + AUC',homa_recovery:'HOMA + fasting + AUC + recovery',fasting_insulin:'Fasting insulin',glucose_120:'Two-hour glucose',homa_plus_120:'HOMA + two-hour glucose',HOMA_IR:'HOMA-IR',separate_glucose_insulin:'Glucose and insulin'};
+const label=r=>labels[r.model]||r.model;
+function plot(rs){
+ const scale=Math.max(...rs.map(r=>+r.mae));
+ return rs.map(r=>'<div class="row"><span>'+safe(label(r))+'</span><i class="'+(r.model.includes('recovery')?'accent':r.model==='source_mean'?'base':'')+'" style="width:'+100*r.mae/scale+'%"></i><b>'+f(r.mae)+'</b></div>').join('');
+}
+let page=0;
+function render(){
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(page===i)));
+ const s=$('#sample').value,t=$('#test').value,alt=s==='clinical'||s==='nearby';
+ for(const item of document.querySelectorAll('select')) item.parentElement.hidden=page!==0||(item.id==='rate'&&alt);
+ const rate=alt?0.025:+$('#rate').value;
+ let html='';
+ if(page===0){
+ const rs=data.oral.filter(r=>r.sample===s&&r.test===t&&+r.appearance_per_min===(r.model.includes('recovery')?rate:0.025));
+ const a=rs[0];
+ html=part('Steady-state plasma glucose · '+t,'The model learned from '+a.train_n+' people in '+a.train+' and was tested on '+a.test_n+' in '+t+'. Bars show mean absolute error in mg/dL. Shorter is better. Teal bars include the fitted recovery rate.',plot(rs))+
+ '<aside>These studies used different insulin infusions. The recovery rate depends on the assumed speed of glucose appearance. AUC measures glucose exposure during the oral test.</aside>'+
+ part('Did the 80% intervals transfer?', 'Positive bias means the model overestimated the measurement. Bias, width and interval score are in mg/dL. A lower score rewards narrower bands and fewer large misses.',
+ table(['Model','Bias','Coverage','Width','Score'],rs.map(r=>[label(r),f(r.bias),pct(r.coverage80),f(r.width80),f(r.interval_score)])))+
+ part('Separate fasting assay check','The Stanford portal shares trial provenance with Metwally. This comparison trains only on Hall and always uses the same 38 portal records.',
+ table(['Model','Error in mg/dL','Gain over mean','Paired SE'],data.labs.map(r=>[label(r),f(r.mae_mg_dl),f(r.gain_vs_mean),f(r.paired_se)])));
+ }else if(page===1){
+ const tr=data.tracer;
+ html=part('Suppression of endogenous glucose production','Mean absolute error in percentage points on each excluded tracer study. The dose-group rule averages studies at low or high infusion rates. Smaller values are better.',
+ table(['Study','People','Training mean','Dose group','Capped line','Hyperbola'],tr.filter(r=>r.model==='source_mean').map(r=>{
+  const xs=tr.filter(x=>x.test===r.test);
+  return [r.test,r.people,f(r.mae_pp),f(r.dose_group_mae),f(xs.find(x=>x.model==='linear_capped').mae_pp),f(xs.find(x=>x.model==='hyperbolic').mae_pp)];
+ })))+
+ part('Estimated dose for half suppression','The infusion dose is expressed in mU/m²/min. The range shows how much the estimate moved when another training study was removed.',
+ table(['Excluded study','Curve','Dose','Minimum','Maximum'],tr.filter(r=>r.model!=='source_mean').map(r=>[r.test,r.model.replace('_',' '),f(r.parameter),f(r.drop_study_min),f(r.drop_study_max)])))+
+ '<aside>The dose curve uses pump settings. A tissue response to circulating insulin also depends on the achieved plasma concentration.</aside>';
+ }else if(page===2){
+ html=part('Whole-body glucose disposal at night','Each Oxford participant supplied three daytime observations. The night measurement was withheld. Errors are in µmol/kg lean mass/min, conditional on measured night insulin.',
+ table(['Stage','People','Copy day','Fixed half-response','Personal','Gain over fixed','SE'],data.disposal.filter(r=>r.group==='all').map(r=>[r.stage,r.n,f(r.copy_day_mae),f(r.fixed_k_mae),f(r.personal_mae),f(r.gain_vs_fixed),f(r.paired_se)])))+
+ '<aside>Eight of 24 fitted concentrations were at the limits of the search. These estimates are particularly uncertain.</aside>'+
+ part('Glucose infusion during a clamp', 'Separate study exclusions. Error is in mg/kg/min. The Copenhagen fasting and infusion panels lack shared identifiers, so those comparisons rely on column order.',
+ table(['Test','People','Model','Error','Bias'],data.clamp.filter(r=>r.analysis==='all').map(r=>[r.held_out_study,r.test_n,label(r),f(r.mae_mg_kg_min),f(r.bias_mg_kg_min)])));
+ }else{
+ html=part('C-peptide after an oral challenge','Errors across 30 and 120 minutes in pmol/L. The model uses measured glucose during the test. The Hall glucose drink and Bath mixed meal differ in composition.',
+ table(['Held out','People','Model','Error','Bias'],data.peptide.filter(r=>r.glucose_schedule==='common'&&+r.kinetic_rate_scale===1&&r.minute==='all').map(r=>[r.test,r.people,r.model,f(r.mae_pmol_l),f(r.bias_pmol_l)])))+
+ part('Can earlier assays predict the 120-minute result?', 'The personalized fits use the same person’s 30- and 60-minute C-peptide and the measured glucose trajectory through 120 minutes.',
+ table(['Bath model','People','Error','Bias'],data.late.filter(r=>+r.kinetic_rate_scale===1).map(r=>[r.model,r.people,f(r.mae_pmol_l),f(r.bias_pmol_l)])))+
+ '<aside>This is a withheld assay within a visit. It provides no independent measure of insulin sensitivity.</aside>';
+ }
+ $('article').innerHTML=html;
+}
+['Insulin suppression','Liver response','Glucose disposal','C-peptide'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{page=i;render()};$('nav').append(b);
+});
+document.querySelectorAll('select').forEach(s=>s.onchange=render);render();
+</script>
+</html>
