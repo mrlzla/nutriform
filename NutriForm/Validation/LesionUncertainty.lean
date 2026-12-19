@@ -86,7 +86,7 @@ public def report (data : Array Lesion) : Option (List String) := do
   return ["Okabe six-month OCT forecasts. Each fold excludes all lesions from one participant.",
     "Each starting state uses a Jeffreys Beta(0.5, 0.5) prior. Each training participant contributes one effective trial, split by their fraction positive at follow-up.",
     "Jeffreys predicts one lesion with the posterior mean. Risk SD describes parameter uncertainty under the fractional likelihood. The model supplies marginal risks only.",
-    "Baseline risk is the marginal training follow-up prevalence. Observed transition uses the same-state training mean or baseline risk for an empty training state. Jeffreys uses the prior in that state.",
+    "Baseline risk averages training participant fractions positive across both starting states. Observed transition averages these fractions within the starting state and uses baseline risk for an empty state. Jeffreys uses the prior in that state.",
     "Brier and calibration means average over lesions within participants, then equally over participants in each reported group."] ++ results.flatten
 
 end NutriForm.Validation.LesionUncertainty
