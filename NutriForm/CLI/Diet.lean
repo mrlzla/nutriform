@@ -10,6 +10,7 @@ public import NutriForm.CLI.Artery
 public import NutriForm.CLI.Kinetics
 public import NutriForm.CLI.Forecast
 public import NutriForm.CLI.OilContext
+public import NutriForm.CLI.UPF
 
 @[expose] public section
 namespace CLI.Diet
@@ -18,6 +19,7 @@ open IR (fmt)
 open IR.Pathways (precise)
 
 def help := "nutriform diet validate [details|csv|rows|folds]\n" ++
+  CLI.UPF.help ++ "\n" ++
   CLI.OilContext.help ++ "\n" ++
   CLI.Forecast.help ++ "\n" ++
   CLI.Kinetics.help ++ "\n" ++
@@ -232,6 +234,8 @@ def menu (args : List String) (file : Option String) : IO UInt32 := do
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["--help"] => IO.println help; return 0
+  | "validate" :: "upf" :: opts => CLI.UPF.validate opts
+  | "upf" :: opts => CLI.UPF.run opts
   | "validate" :: "oil-context" :: opts => CLI.OilContext.run opts
   | "validate" :: "uncertainty" :: opts => CLI.Forecast.report opts
   | "validate" :: "kinetics" :: opts => CLI.Kinetics.report opts
