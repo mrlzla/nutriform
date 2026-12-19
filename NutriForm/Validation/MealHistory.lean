@@ -147,7 +147,36 @@ def report (data : Panel) : Option (List String) := do
         lines := lines ++ [s!"{excluded},{name},{mode}_{label},{gains.size},{a.size},{ma},{mb},{past},{gain},{se},{(gains.filter (· > 0)).size}"]
   return lines
 
-def run : IO UInt32 := do
+/-- Compare updates to a target-population offset, using the first three
+    errors per recording from *other* people only. Retrospective sensitivity,
+    distinct from the fully external frozen model. -/
+def offsetReport (data : Panel) : Option (List String) := do
+  let mut out := ["test,people,meals,frozen_mae,other_people_mae,individual_mae,personal_gain,paired_se"]
+  for excluded in studies do
+    let train := data.filter (·.study != excluded)
+    let k ← tune train excluded
+    let b ← fit train excluded
+    let test ← sequence (data.filter (·.study == excluded)) b
+    let first := test.filter (·.memory.n < 3)
+    let later := test.filter (·.memory.n ≥ 3)
+    let mut offsets : Std.HashMap Key Float := {}
+    for p in later do
+      if !offsets.contains p.id then
+        let others := first.filter (·.id != p.id)
+        guard (!others.isEmpty)
+        let offset := mean (aggregate others (fun x => x.observed - x.expected))
+        offsets := offsets.insert p.id offset
+    let loss := fun (e : Event) => (e.expected + offsets[e.id]! - e.observed).abs
+    let gains := aggregate later (fun e => loss e - error k e)
+    guard (gains.size ≥ 2)
+    let n := Float.ofNat gains.size
+    let g := mean gains
+    let se := ((gains.map fun x => (x-g)*(x-g)).sum/(n*(n-1))).sqrt
+    let avg := fun f => mean (aggregate later f)
+    out := out ++ [s!"{excluded},{gains.size},{later.size},{avg (error none)},{avg loss},{avg (error k)},{g},{se}"]
+  return out
+
+def run (offsets := false) : IO UInt32 := do
   let file := "data/build/sensor-panel/history.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Run python3 -B scripts/prepare_meal_history.py"
@@ -158,7 +187,7 @@ def run : IO UInt32 := do
   for line in rows do
     let some r := parse line | return 2
     data := data.push r
-  let some lines := report data | return 1
+  let some lines := (if offsets then offsetReport data else report data) | return 1
   for line in lines do IO.println line
   return 0
 
