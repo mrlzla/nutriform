@@ -1,5 +1,7 @@
 # What improved on excluded studies?
 
+See [personal meal comparisons](MEAL_OPTIONS.md) for recipe inputs, timing, physical activity, sleep, processing and the paired ranking test.
+
 See [personal longitudinal forecasts](PERSONAL.md) for multi-parameter updates, replay examples and comparisons against the earlier models.
 
 **Earlier glucose responses helped forecast the next meal.** The same approach did not yield consistent evidence for every food or lifestyle variable. In long-term follow-up, baseline BMI helped rank the risk of a subsequent reported diabetes diagnosis. Re-estimating the starting risk improved cardiovascular mortality forecasts as the population changed.

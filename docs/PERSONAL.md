@@ -1,5 +1,7 @@
 # Personalized longitudinal metabolic forecasts
 
+See [personal meal comparisons](MEAL_OPTIONS.md) for recipe inputs, timing, physical activity, sleep, processing and the paired ranking test.
+
 **The largest consistent benefit was in predicting an individual's glucose response after earlier meals.** Updating multiple coefficients reduced study-averaged error by 5.0% for the two-hour mean and 5.8% for the sampled peak compared with the earlier personal offset. Most of the gain came after several observations. For daily intake, scale weight and laboratory markers, simple forecasts were often harder to beat.
 
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/personal.html) · [Glucose results](personal-glucose.csv) · [Intake](PERSONAL_INTAKE.md) · [Weight](PERSONAL_MASS.md) · [Combined forecasts](personal-trajectory.csv) · [Markers](PERSONAL_MARKERS.md)

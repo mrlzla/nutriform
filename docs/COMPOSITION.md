@@ -1,5 +1,7 @@
 # Food composition, vitamins and processing
 
+See [personal meal comparisons](MEAL_OPTIONS.md) for recipe inputs, timing, physical activity, sleep, processing and the paired ranking test.
+
 The [participant-level validation report](FEEDING_PANEL.md) tests personal measurements and prediction intervals across separate feeding and exercise trials.
 
 The [empirical interaction analysis](INTERACTIONS.md) checks measured recipe coverage and compares fiber, hesperidin and sugar models on excluded studies. Use `ir validate interactions recipes` for the measurement audit. The timing coefficients accepted by `food isolate` remain hypothetical.

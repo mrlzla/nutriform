@@ -1,5 +1,7 @@
 # Continuous glucose around logged meals
 
+See [personal meal comparisons](MEAL_OPTIONS.md) for recipe inputs, timing, physical activity, sleep, processing and the paired ranking test.
+
 See [personal longitudinal forecasts](PERSONAL.md) for multi-parameter updates, replay examples and comparisons against the earlier models.
 
 This panel uses public longitudinal CGM records to estimate how much meal carbohydrate, recent movement, prior sleep, and delivered bolus insulin help describe the two-hour glucose response to a logged meal. Each meal is compared with a meal-free logged window from the same participant. The whole-study folds test whether each available combination of measurements transfers to a different cohort.

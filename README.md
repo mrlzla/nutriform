@@ -2,6 +2,19 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## Personal meal comparisons
+
+[Methods and results](docs/MEAL_OPTIONS.md) · [Download the interactive meal explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/meal-options.html) · [Input example](examples/meal-options.tsv)
+
+Compare recipes, meal timing, recent activity and sleep using the same personal history. The expanded model did worse overall than the previous forecast in held-out CGM studies and ranked similar-carbohydrate meals close to chance. The tool shows both estimates. [Food preparation](docs/PERSONAL_PROCESSING.md) and [walking after meals](docs/EXERCISE_TIMING.md) use separate reference measurements from controlled experiments.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform personal compare examples/meal-options.tsv
+.lake/build/bin/nutriform personal processing whole-to-blended-mixed-fruit 12
+.lake/build/bin/nutriform personal exercise 120 30 20
+```
+
 ## Personalized longitudinal model
 
 [Model and validation](docs/PERSONAL.md) · [Download the interactive results](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/personal.html)
