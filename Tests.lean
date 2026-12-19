@@ -1063,3 +1063,39 @@ def second := {first with x := {meal with minute := 120}}
 #guard (CLI.Personal.parseHistory "0\t110\t5\t40\t540\tNA\tNA\tNA\tNA\tNA").isSome
 
 end PersonalTests
+
+namespace MealContextTests
+open Validation MealContext
+
+def input : PersonalGlucose.Input := ⟨0,102,3,44,480,none,some 7,none⟩
+def meal : MealContext.Row := ⟨⟨"CGMacros",1,1,input,⟨20,38⟩⟩,⟨some 10,some 5,some 4,none,some 300⟩⟩
+def later : MealContext.Row := ⟨⟨"CGMacros",1,1,{input with minute := 240},⟨10,27⟩⟩,
+  {meal.extra with protein := some 21}⟩
+def block : Calibration := ⟨.mixture,#[0,0,0,0,0],#[5,1,1,1,1]⟩
+def fit : PersonalTransfer.Fit := ⟨#[20,1,2,3],some 3,⟨3,15,true,false⟩,30,18⟩
+
+#guard MealPairs.comparable meal later
+#guard !MealPairs.comparable meal {later with old := {later.old with person := 2}}
+#guard !MealPairs.comparable meal {later with old := {later.old with session := 2}}
+#guard !MealPairs.comparable meal {later with extra := meal.extra}
+#guard (calibrate #[⟨meal,1⟩] .mixture "CGMacros").isNone
+#guard (start fit [block,block]).isNone
+#guard (do
+  let p ← start fit [block]
+  let revised ← learn p input meal.extra 32
+  let a ← predict revised later.old.x later.extra
+  let b ← predict revised later.old.x {}
+  let c ← predict revised later.old.x later.extra
+  return a.added.estimate != b.added.estimate && b.added.estimate == b.base.estimate &&
+    a.added.estimate == c.added.estimate && a.added.before.count == 1 &&
+    (predict revised input meal.extra).isNone) == some true
+#guard (do
+  let m ← start fit [block]
+  let a ← MealPairs.contrast m meal later
+  let b ← MealPairs.contrast m {meal with old := {meal.old with y := ⟨0,0⟩}} later
+  return a == b) == some true
+#guard (ExerciseTiming.predict 120 30 20).isSome
+#guard (ExerciseTiming.predict 120 55 20).isNone
+#guard (PersonalProcessing.forecast .wholeToBlendedMixedFruit 100).isNone
+
+end MealContextTests
