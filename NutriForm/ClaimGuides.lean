@@ -34,7 +34,8 @@ def guide : Topic → Guide
      ("Sunflower oil","High-oleic and linoleic-rich oils differ. Refining can lower some minor constituents. Repeated heating changes oxidation markers. The available assays do not estimate the cardiovascular effect of refining or establish a safe frying duration."),
      ("Historical timing","US cooking-oil availability continued rising after age-adjusted heart-disease mortality peaked. This challenges an oil-only explanation. Changes in case detection, survival, treatment and smoking also matter."),
      ("Ultra-processed foods","In a new NHANES analysis, accounting for processed foods did not reveal a consistent association between estimated seed oil and eight-year heart-disease mortality. Most oil was in labeled ultra-processed foods or hard-to-classify recipes. This cannot isolate oil used at home."),
-     ("Diet composition","Randomized menus produced different calorie intakes. Even within ultra-processed diets, texture and eating speed mattered. The model tests sugar, sodium, fiber, selected drinks and processed meats. Emulsifier dose, trans fat and oil reuse remain unmeasured."),
+     ("Diet composition","Randomized menus produced different calorie intakes. Even within ultra-processed diets, texture and eating speed mattered. The model tests sugar, sodium, fiber, selected drinks and processed meats. Emulsifier dose, trans fat and oil reuse remain unmeasured in the mortality cohort."),
+     ("Processing mechanisms","The intake model adds texture to served energy density. Separate tests examine first courses, emulsifiers, intestinal markers and measured frying products. These endpoints cannot predict a heart attack. See diet validate upf."),
      ("Food structure","Hard cheese and butter can produce different short-term LDL-C responses at approximately matched fat. The dairy result cannot be applied to all saturated-fat sources.") ]⟩
   | .sunlight => ⟨.sunlight,
     "UVB contributes to vitamin D production. Excess UV damages skin and eyes. WHO recommends protection at UV index 3 or higher, including shade, clothing and broad-spectrum SPF 30 or higher on exposed skin.",
@@ -84,7 +85,11 @@ def contextLinks : Topic → List (String × String)
       ("EPA food recipes","https://fcid.foodrisk.org/dbc/"),
       ("Food processing categories and CVD","https://pmc.ncbi.nlm.nih.gov/articles/PMC11403639/"),
       ("Feeding trial","https://pubmed.ncbi.nlm.nih.gov/31105044/"),
-      ("Eating rate trial","https://pubmed.ncbi.nlm.nih.gov/41314613/")]
+      ("Eating rate trial","https://pubmed.ncbi.nlm.nih.gov/41314613/"),
+      ("Texture and density","https://doi.org/10.1002/oby.20075"),
+      ("Carrageenan trial","https://doi.org/10.1186/s12916-024-03771-8"),
+      ("Five emulsifiers","https://pubmed.ncbi.nlm.nih.gov/40816342/"),
+      ("Fried food lipids","https://doi.org/10.3390/foods13152419")]
   | .sunlight => [("WHO health effects","https://www.who.int/news-room/questions-and-answers/item/radiation-the-known-health-effects-of-ultraviolet-radiation"),
       ("WHO protection","https://www.who.int/news-room/questions-and-answers/item/radiation-protecting-against-skin-cancer"),
       ("WHO UV index","https://www.who.int/news-room/questions-and-answers/item/radiation-the-ultraviolet-%28uv%29-index"),
