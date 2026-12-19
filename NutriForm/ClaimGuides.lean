@@ -32,6 +32,9 @@ def guide : Topic → Guide
     [("Replacement and absolute risk","A relative effect can coexist with low absolute risk. Apply risk ratios only to a compatible population, endpoint and time horizon. A low event rate in one high-fat population cannot identify the effect of replacing saturated fat."),
      ("Cholesterol and ApoB","LDL-C, ApoB exposure, plaque change, heart attacks and mortality are separate outcomes. An LDL-C change alone does not predict an individual's event risk."),
      ("Sunflower oil","High-oleic and linoleic-rich oils differ. Refining can lower some minor constituents. Repeated heating changes oxidation markers. The available assays do not estimate the cardiovascular effect of refining or establish a safe frying duration."),
+     ("Historical timing","US cooking-oil availability continued rising after age-adjusted heart-disease mortality peaked. This challenges an oil-only explanation. Changes in case detection, survival, treatment and smoking also matter."),
+     ("Ultra-processed foods","In a new NHANES analysis, accounting for processed foods did not reveal a consistent association between estimated seed oil and eight-year heart-disease mortality. Most oil was in labeled ultra-processed foods or hard-to-classify recipes. This cannot isolate oil used at home."),
+     ("Diet composition","Randomized menus produced different calorie intakes. Even within ultra-processed diets, texture and eating speed mattered. The model tests sugar, sodium, fiber, selected drinks and processed meats. Emulsifier dose, trans fat and oil reuse remain unmeasured."),
      ("Food structure","Hard cheese and butter can produce different short-term LDL-C responses at approximately matched fat. The dairy result cannot be applied to all saturated-fat sources.") ]⟩
   | .sunlight => ⟨.sunlight,
     "UVB contributes to vitamin D production. Excess UV damages skin and eyes. WHO recommends protection at UV index 3 or higher, including shade, clothing and broad-spectrum SPF 30 or higher on exposed skin.",
@@ -74,7 +77,14 @@ def contextLinks : Topic → List (String × String)
       ("Frying conditions","https://pubmed.ncbi.nlm.nih.gov/22980810/"),
       ("Butter and sunflower oil","https://pubmed.ncbi.nlm.nih.gov/2333839/"),
       ("Dairy matrix","https://doi.org/10.3945/ajcn.116.150300"),
-      ("PURE cohort","https://pubmed.ncbi.nlm.nih.gov/28864332/")]
+      ("PURE cohort","https://pubmed.ncbi.nlm.nih.gov/28864332/"),
+      ("US food supply","https://www.govinfo.gov/content/pkg/GOVPUB-A-PURL-LPS25158/pdf/GOVPUB-A-PURL-LPS25158.pdf#page=19"),
+      ("NCHS mortality","https://data.cdc.gov/d/6rkc-nb2q"),
+      ("Omega-6 randomized trials","https://www.cochrane.org/evidence/CD011094_omega-6-fats-prevent-and-treat-heart-and-circulatory-diseases"),
+      ("EPA food recipes","https://fcid.foodrisk.org/dbc/"),
+      ("Food processing categories and CVD","https://pmc.ncbi.nlm.nih.gov/articles/PMC11403639/"),
+      ("Feeding trial","https://pubmed.ncbi.nlm.nih.gov/31105044/"),
+      ("Eating rate trial","https://pubmed.ncbi.nlm.nih.gov/41314613/")]
   | .sunlight => [("WHO health effects","https://www.who.int/news-room/questions-and-answers/item/radiation-the-known-health-effects-of-ultraviolet-radiation"),
       ("WHO protection","https://www.who.int/news-room/questions-and-answers/item/radiation-protecting-against-skin-cancer"),
       ("WHO UV index","https://www.who.int/news-room/questions-and-answers/item/radiation-the-ultraviolet-%28uv%29-index"),
