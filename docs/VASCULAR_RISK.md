@@ -1,5 +1,7 @@
 # Why can people with similar ApoB have different outcomes?
 
+See [seed oils, food processing and heart disease](OIL_CONTEXT.md) for historical US trends, linked mortality analyses and food processing trials.
+
 **One blood measurement leaves out the exposure history, the artery already affected and the processes that turn plaque into an event.** In a new analysis of public NHANES records, extra clinical measurements improved ranking in the main test. They failed to improve the average accuracy of predicted probabilities. This engine cannot estimate how much saturated fat an individual can safely consume.
 
 [All 72 comparisons](vascular-risk.csv) · [Lean models](../NutriForm/Validation/VascularRisk.lean) · [Cohort definitions](../NutriForm/CLI/VascularRisk.lean) · [Study inputs](../scripts/prepare_vascular_cohorts.py)

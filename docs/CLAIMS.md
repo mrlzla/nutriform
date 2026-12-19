@@ -1,5 +1,7 @@
 # Seven health questions, scoped decisions and excluded-study tests
 
+See [seed oils, food processing and heart disease](OIL_CONTEXT.md) for historical US trends, linked mortality analyses and food processing trials.
+
 **The layer distinguishes a finding about a particular comparison from a prediction for another study.** It contains 53 records with source links, grouped into seven questions. The original 26-record [evidence index](EVIDENCE.md) and its commands remain available. The [expanded library](../NutriForm/ClaimLibrary.lean) adds 27 records. Different outcomes and publications using the same people share cohort identifiers.
 
 The cautious forecast improved on the unmodified training average in 9 of 14 excluded studies. Only 3 of 11 comparison families had lower mean absolute error than both the training average and no difference. On ten separate existing model tests, the adjustment improved four but never beat both alternatives. These checks do not justify changing the default simulation or using a single score for overall health.

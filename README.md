@@ -37,6 +37,8 @@ lake exe nutriform claims evaluate 1
 lake exe nutriform claims validate
 ```
 
+**[Seed oils and ultra-processed foods](docs/OIL_CONTEXT.md)** · Run `lake exe nutriform diet validate oil-context history` for the US timeline or `trials` for randomized food-processing comparisons. The report includes linked dietary and mortality records, two-day checks and later-cycle prediction scores.
+
 **[Claim evaluation](docs/CLAIMS.md)** · Use `lake exe nutriform claims evaluate` to see the seven answers and `python3 scripts/claims_report.py` to generate an offline explorer at `data/build/claims.html`. Compare evidence requirements, effect margins and held-out predictions. The [original evidence index](docs/EVIDENCE.md) remains available.
 
 **[Uncertainty and external model comparison](docs/FORECAST.md)** · Run `python3 scripts/uncertainty_report.py` to explore forecast error and prediction interval coverage in `data/build/uncertainty.html`. Use `lake exe nutriform diet validate uncertainty tissue` for clinical trial comparisons. The guide covers the public participant data, other endpoints, and local recalibration.

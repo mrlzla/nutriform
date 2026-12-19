@@ -1,5 +1,7 @@
 # Sunflower oil, processing and the saturated-fat question
 
+See [seed oils, food processing and heart disease](OIL_CONTEXT.md) for historical US trends, linked mortality analyses and food processing trials.
+
 Additional endpoints are documented in [Heated-oil chemistry](OXIDATION.md) and [food-matrix validation](VASCULAR.md).
 
 **The original menu search favored sunflower oil because it minimized saturated fat while maximizing protein and fiber.** It had one sunflower entry, for a linoleic-rich oil. There was no test of refining, repeated frying, or heart attacks in that ranking. Adding a high-oleic entry changes which menus reach the frontier. This sensitivity to small differences in the food table is a reason to interpret the frontier as a composition comparison.
