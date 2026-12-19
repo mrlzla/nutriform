@@ -35,6 +35,8 @@ lake exe nutriform claims
 lake exe nutriform claims 1
 ```
 
+**[Uncertainty and external model comparison](docs/FORECAST.md)** · Run `python3 scripts/uncertainty_report.py` to explore forecast error and prediction interval coverage in `data/build/uncertainty.html`. Use `lake exe nutriform diet validate uncertainty tissue` for clinical trial comparisons. The guide covers the public participant data, other endpoints, and local recalibration.
+
 **[Arterial parameter identification](docs/KINETICS.md)** · Compare original and fitted kinetics on excluded studies with `lake exe nutriform diet validate kinetics tissue` or `turnover`. With the public participant files prepared, `calcium` and `lesions` run the CT and matched lesion analyses.
 
 **[Six arterial mechanisms and participant-level tests](docs/ARTERY.md)** · Run `lake exe nutriform diet validate artery` for the published trial tests. After `python3 scripts/prepare_artery.py`, use `lake exe nutriform diet validate artery participants` for the independent CT studies, paired lesion imaging and external event ranking.

@@ -4,6 +4,8 @@
 
 [Tracer, repair and clot results](kinetics-turnover.txt) · [Tissue profiles and predictions](kinetics-tissue.txt) · [Participant CT validation](kinetics-calcium.txt) · [Lesion transitions](kinetics-lesions.txt)
 
+See [uncertainty and model comparison](FORECAST.md) for interval calibration on excluded cohorts, comparisons across plausible rates and uncertainty in event ranking.
+
 ## What is identified?
 
 | Mechanism | Quantitative information | Main limitation |
