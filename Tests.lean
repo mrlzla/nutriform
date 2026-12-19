@@ -893,3 +893,36 @@ def exampleDiet : Diet := { (default : Diet) with
 #guard (Validation.OilHistory.changes (·.heart)).length == 8
 
 end OilContextTests
+
+namespace ProcessingTests
+open Food.Processing Validation
+
+#guard pace 37 .harder == some 25
+#guard pace 25 .softer == some 37
+#guard (pace 0 .unchanged).isNone
+#guard (density 0 1).isNone
+#guard density 250 625 == some (5/2)
+#guard (factorial 20 20 1 2 3 4 5 6).isNone
+#guard (UPF.forecast ⟨.harder,1.5,1.5⟩ 700 0 0).any fun r =>
+  r.withTexture < 700 && r.densityOnly == 700 && r.energyScenario == r.withTexture
+#guard courseIntake ⟨300,100,50⟩ ProcessingMeals.byMass == some 0
+#guard (courseIntake ⟨0,80,500⟩ ProcessingMeals.byMass).isNone
+#guard dose .carrageenan [⟨.carrageenan,some 1000,100⟩,⟨.celluloseGum,some 3000,10⟩] == some 100
+#guard (dose .carrageenan [⟨.carrageenan,none,100⟩]).isNone
+#guard (dose .soyLecithin []).isNone
+#guard (dose .polysorbate80 [⟨.polysorbate80,some 1000001,1⟩]).isNone
+#guard mixedPolarPct 10 20 (1/4) == some (25/2)
+#guard polarGrams 150 20 10 == some 3
+#guard aldehydeMg 150 11 == some (165/100)
+#guard (FryingTransfer.transfer 1 10 40 2).isNone
+#guard (FryingTransfer.fit FryingTransfer.excluded).isNone
+#guard (ProcessingGut.markerMultiplier ⟨.celluloseGum,500,14⟩ .daily).isNone
+#guard ProcessingGut.extrapolate 200 60 2000 none == some 600
+#guard ProcessingGut.extrapolate 200 60 2000 (some 0) == some 60
+#guard (ProcessingGut.calprotectin ProcessingGut.shake ProcessingGut.shake true).isNone
+#guard UPF.suites.any fun ss => ss.length == 23 && ss.all Benchmark.Suite.valid
+#guard (UPF.suites.bind fun ss => ss.find? (·.name == "Meal") |>.bind Benchmark.assess).any
+  fun (_,s) => s.nStudies == 4 && s.nRows == 8 && s.model < s.baseline
+#guard (Benchmark.assess ProcessingMeals.preloadSuite).any fun (_,s) => s.model > s.baseline
+
+end ProcessingTests
