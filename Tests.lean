@@ -1099,3 +1099,33 @@ def fit : PersonalTransfer.Fit := ⟨#[20,1,2,3],some 3,⟨3,15,true,false⟩,30
 #guard (PersonalProcessing.forecast .wholeToBlendedMixedFruit 100).isNone
 
 end MealContextTests
+
+namespace ChallengeTests
+open Validation RepeatMeals
+
+def trace : VascularRisk.Vec := #[100,110,120,110,100,95,90,95,100]
+def visit : Visit := ⟨"Duke",1,"cereal",0,trace⟩
+def another (m : Nat) := {visit with minute := m}
+#guard outcome .mean trace == some 2.5
+#guard outcome .positive trace == some 600
+#guard outcome .peak trace == some 20
+#guard (makePairs #[visit,another 100]).isNone
+#guard (makePairs #[another 2880,visit,another 1440]).any fun xs =>
+  xs.size == 1 && xs[0]!.first.minute == 0 && xs[0]!.second.minute == 1440
+#guard (makePairs #[visit,another 1440,another 2880] true).any (fun xs => xs[0]!.second.minute == 2880)
+#guard (makePairs #[visit,{(another 1440) with person := 2}]).any Array.isEmpty
+#guard (makePairs #[visit,{(another 1440) with food := "other"}]).any Array.isEmpty
+#guard (fit #[⟨("Duke",1),5,0,1⟩] "Duke" false).isNone
+#guard (contrasts #[⟨("Duke",1),"A",visit,another 1440⟩,
+  ⟨("Duke",1),"B",another 2880,another 4320⟩] .mean).any Array.isEmpty
+#guard CLI.MealExperiment.signP 5 1 == 7/32
+#guard CLI.MealExperiment.signP 2 6 == CLI.MealExperiment.signP 6 2
+#guard (CLI.MealExperiment.analyze #[]).isNone
+#guard (CLI.MealExperiment.analyze #[⟨1,1,false,.mean,8⟩,⟨1,2,true,.mean,9⟩,
+    ⟨2,3,false,.mean,8⟩,⟨2,4,true,.peak,9⟩]).isNone
+#guard (MealSequence.predict 180 .cThenVP .vThenPThenC).isSome
+#guard (MealSequence.Order.parse "v+v-p").isNone
+#guard PriorDay.clockDistance 1430 10 == 20
+#guard (PriorDay.dimLightMelatoninPhase 2500 1010).isNone
+
+end ChallengeTests
