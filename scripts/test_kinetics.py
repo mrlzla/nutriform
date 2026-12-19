@@ -1,0 +1,63 @@
+"""Independent checks for Lean's arterial parameter profiles and held-out losses."""
+from pathlib import Path
+import subprocess
+import unittest
+
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = ROOT / ".lake/build/bin/nutriform"
+DATA = ROOT / "data/build/artery"
+
+
+def output(*args):
+    return subprocess.check_output([BIN, "diet", "validate", "kinetics", *args], cwd=ROOT, text=True)
+
+
+def fields(line):
+    return dict(word.split("=", 1) for word in line.split() if "=" in word)
+
+
+@unittest.skipUnless(BIN.exists(), "Build the Lean CLI first")
+class KineticTests(unittest.TestCase):
+    @unittest.skipUnless(np is not None and (DATA/"year3.tsv").exists(), "Prepare arterial data and install NumPy")
+    def test_ct_profile(self):
+        lines = iter(output("calcium").splitlines()[1:])
+        for col in (0, 2):
+            for positive in (False, True):
+                def read(src):
+                    a = np.loadtxt(DATA/(src+".tsv"))[:,col:col+2]
+                    return (a[a[:,0]>0] if positive else a).T
+                for src, tests in (("noctx", [("month3",0.25),("month6",0.5),("gong",1)]),
+                                   ("gong", [("noctx",1),("year2",2),("year3",3)])):
+                    a,b = read(src)
+                    headline = fields(next(lines))
+                    printed = [float(s.split(":")[1]) for s in next(lines).split()[2:]]
+                    self.assertEqual(len(printed),21)
+                    fits = []
+                    for i in range(21):
+                        q = 1-i/20
+                        if q:
+                            k = (b**q-a**q)/q
+                            pred = lambda x,t,r: (x**q + q*t*r)**(1/q)
+                        else:
+                            k = np.log(b[(a>0)&(b>0)]/a[(a>0)&(b>0)])
+                            pred = lambda x,t,r: x*np.exp(t*r)
+                        candidates = np.unique(np.r_[0,k[k>0]])[:,None]
+                        losses = np.abs(pred(a,1,candidates)-b).mean(axis=1)
+                        self.assertAlmostEqual(printed[i],losses.min(),places=6)
+                        fits.append((losses.min(),i/20,candidates[losses.argmin(),0]))
+                    _,power,rate = min(fits)
+                    self.assertAlmostEqual(float(headline["power"]),power)
+                    self.assertAlmostEqual(float(headline["rate"]),rate,places=6)
+                    for name,t in tests:
+                        x,y = read(name)
+                        q = 1-power
+                        pred = (x**q+q*t*rate)**(1/q) if q else x*np.exp(rate*t)
+                        result = fields(next(lines))
+                        self.assertEqual(float(result["years"]),t)
+                        self.assertAlmostEqual(float(result["tuned"]),np.abs(pred-y).mean(),places=6)
+        self.assertIsNone(next(lines,None))
