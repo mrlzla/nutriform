@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590">
+<title>Speed multipliers and relative training error</title>
+<rect width="1000" height="590" fill="#fafaf8"/>
+<g font-family="system-ui,sans-serif" fill="#183439">
+<text x="36" y="43" text-anchor="start" font-size="29" font-weight="650">How tightly do the data constrain response speed?</text>
+<text x="36" y="74" text-anchor="start" font-size="16" font-weight="400">Excess training error above the best fit. Each panel has its own vertical scale. The shaded band spans 0–5%.</text>
+<text x="42" y="125" text-anchor="start" font-size="18" font-weight="650">Lipid arc</text>
+<rect x="98" y="261.1875" width="352" height="3.8125" fill="#d9eae1"/>
+<text x="86" y="270.0" text-anchor="end" font-size="14" font-weight="400">0%</text>
+<path d="M 98 265.0 h 352" stroke="#bfd1ce"/>
+<text x="86" y="209.0" text-anchor="end" font-size="14" font-weight="400">80%</text>
+<path d="M 98 204.0 h 352" stroke="#bfd1ce"/>
+<text x="86" y="148.0" text-anchor="end" font-size="14" font-weight="400">160%</text>
+<path d="M 98 143.0 h 352" stroke="#bfd1ce"/>
+<polyline points="98,265.000 142,264.922 186,264.690 230,263.905 274,260.994 318,250.261 362,220.209 406,176.376 450,143.095" stroke="#146a66" fill="none" stroke-width="3"/>
+<circle cx="98" cy="265.0" fill="#b94421" r="6"/>
+<circle cx="142" cy="264.9219475656286" fill="#146a66" r="4"/>
+<circle cx="186" cy="264.68967237190196" fill="#146a66" r="4"/>
+<circle cx="230" cy="263.9050865968242" fill="#146a66" r="4"/>
+<circle cx="274" cy="260.9943102171146" fill="#146a66" r="4"/>
+<circle cx="318" cy="250.2609511031322" fill="#146a66" r="4"/>
+<circle cx="362" cy="220.20881136831508" fill="#146a66" r="4"/>
+<circle cx="406" cy="176.3758524783949" fill="#146a66" r="4"/>
+<circle cx="450" cy="143.09506252234803" fill="#146a66" r="4"/>
+<text x="98" y="290" text-anchor="middle" font-size="14" font-weight="400">1/16×</text>
+<text x="186" y="290" text-anchor="middle" font-size="14" font-weight="400">1/4×</text>
+<text x="274" y="290" text-anchor="middle" font-size="14" font-weight="400">1×</text>
+<text x="362" y="290" text-anchor="middle" font-size="14" font-weight="400">4×</text>
+<text x="450" y="290" text-anchor="middle" font-size="14" font-weight="400">16×</text>
+<text x="521" y="125" text-anchor="start" font-size="18" font-weight="650">Cap thickness</text>
+<rect x="577" y="143.0" width="352" height="122.0" fill="#d9eae1"/>
+<text x="565" y="270.0" text-anchor="end" font-size="14" font-weight="400">0%</text>
+<path d="M 577 265.0 h 352" stroke="#bfd1ce"/>
+<text x="565" y="209.0" text-anchor="end" font-size="14" font-weight="400">2.5%</text>
+<path d="M 577 204.0 h 352" stroke="#bfd1ce"/>
+<text x="565" y="148.0" text-anchor="end" font-size="14" font-weight="400">5%</text>
+<path d="M 577 143.0 h 352" stroke="#bfd1ce"/>
+<polyline points="577,210.319 621,210.889 665,212.014 709,214.204 753,218.346 797,225.716 841,237.274 885,251.720 929,265.000" stroke="#146a66" fill="none" stroke-width="3"/>
+<circle cx="577" cy="210.3190914823491" fill="#146a66" r="4"/>
+<circle cx="621" cy="210.88897052329602" fill="#146a66" r="4"/>
+<circle cx="665" cy="212.01380378507812" fill="#146a66" r="4"/>
+<circle cx="709" cy="214.20371163331905" fill="#146a66" r="4"/>
+<circle cx="753" cy="218.34601276625244" fill="#146a66" r="4"/>
+<circle cx="797" cy="225.71592828606273" fill="#146a66" r="4"/>
+<circle cx="841" cy="237.27427991314744" fill="#146a66" r="4"/>
+<circle cx="885" cy="251.72047565039978" fill="#146a66" r="4"/>
+<circle cx="929" cy="265.0" fill="#b94421" r="6"/>
+<text x="577" y="290" text-anchor="middle" font-size="14" font-weight="400">1/16×</text>
+<text x="665" y="290" text-anchor="middle" font-size="14" font-weight="400">1/4×</text>
+<text x="753" y="290" text-anchor="middle" font-size="14" font-weight="400">1×</text>
+<text x="841" y="290" text-anchor="middle" font-size="14" font-weight="400">4×</text>
+<text x="929" y="290" text-anchor="middle" font-size="14" font-weight="400">16×</text>
+<text x="42" y="344" text-anchor="start" font-size="18" font-weight="650">Inflammation · PACMAN fit</text>
+<rect x="98" y="480.1875" width="352" height="3.8125" fill="#d9eae1"/>
+<text x="86" y="489.0" text-anchor="end" font-size="14" font-weight="400">0%</text>
+<path d="M 98 484.0 h 352" stroke="#bfd1ce"/>
+<text x="86" y="428.0" text-anchor="end" font-size="14" font-weight="400">80%</text>
+<path d="M 98 423.0 h 352" stroke="#bfd1ce"/>
+<text x="86" y="367.0" text-anchor="end" font-size="14" font-weight="400">160%</text>
+<path d="M 98 362.0 h 352" stroke="#bfd1ce"/>
+<polyline points="98,363.044 142,366.871 186,374.275 230,387.998 274,410.867 318,440.519 362,465.044 406,478.029 450,484.000" stroke="#146a66" fill="none" stroke-width="3"/>
+<circle cx="98" cy="363.04406852925" fill="#146a66" r="4"/>
+<circle cx="142" cy="366.8711052644228" fill="#146a66" r="4"/>
+<circle cx="186" cy="374.27454536971976" fill="#146a66" r="4"/>
+<circle cx="230" cy="387.9978270489289" fill="#146a66" r="4"/>
+<circle cx="274" cy="410.8669627671832" fill="#146a66" r="4"/>
+<circle cx="318" cy="440.51936923627204" fill="#146a66" r="4"/>
+<circle cx="362" cy="465.04435605294816" fill="#146a66" r="4"/>
+<circle cx="406" cy="478.02932034840734" fill="#146a66" r="4"/>
+<circle cx="450" cy="484.0" fill="#b94421" r="6"/>
+<text x="98" y="509" text-anchor="middle" font-size="14" font-weight="400">1/16×</text>
+<text x="186" y="509" text-anchor="middle" font-size="14" font-weight="400">1/4×</text>
+<text x="274" y="509" text-anchor="middle" font-size="14" font-weight="400">1×</text>
+<text x="362" y="509" text-anchor="middle" font-size="14" font-weight="400">4×</text>
+<text x="450" y="509" text-anchor="middle" font-size="14" font-weight="400">16×</text>
+<text x="521" y="344" text-anchor="start" font-size="18" font-weight="650">Inflammation · COLOCT fit</text>
+<rect x="577" y="463.6666666666667" width="352" height="20.333333333333314" fill="#d9eae1"/>
+<text x="565" y="489.0" text-anchor="end" font-size="14" font-weight="400">0%</text>
+<path d="M 577 484.0 h 352" stroke="#bfd1ce"/>
+<text x="565" y="428.0" text-anchor="end" font-size="14" font-weight="400">15%</text>
+<path d="M 577 423.0 h 352" stroke="#bfd1ce"/>
+<text x="565" y="367.0" text-anchor="end" font-size="14" font-weight="400">30%</text>
+<path d="M 577 362.0 h 352" stroke="#bfd1ce"/>
+<polyline points="577,484.000 621,480.654 665,474.122 709,461.791 753,440.545 797,411.649 841,387.056 885,374.406 929,368.793" stroke="#146a66" fill="none" stroke-width="3"/>
+<circle cx="577" cy="484.0" fill="#b94421" r="6"/>
+<circle cx="621" cy="480.65428099791325" fill="#146a66" r="4"/>
+<circle cx="665" cy="474.12180106103546" fill="#146a66" r="4"/>
+<circle cx="709" cy="461.7914681118344" fill="#146a66" r="4"/>
+<circle cx="753" cy="440.5449175153913" fill="#146a66" r="4"/>
+<circle cx="797" cy="411.6487474174895" fill="#146a66" r="4"/>
+<circle cx="841" cy="387.05647781895954" fill="#146a66" r="4"/>
+<circle cx="885" cy="374.4063288379481" fill="#146a66" r="4"/>
+<circle cx="929" cy="368.7927658558362" fill="#146a66" r="4"/>
+<text x="577" y="509" text-anchor="middle" font-size="14" font-weight="400">1/16×</text>
+<text x="665" y="509" text-anchor="middle" font-size="14" font-weight="400">1/4×</text>
+<text x="753" y="509" text-anchor="middle" font-size="14" font-weight="400">1×</text>
+<text x="841" y="509" text-anchor="middle" font-size="14" font-weight="400">4×</text>
+<text x="929" y="509" text-anchor="middle" font-size="14" font-weight="400">16×</text>
+<text x="36" y="560" text-anchor="start" font-size="16" font-weight="550">Orange marks the fitted speed. Every optimum is at a search boundary, including after widening the search.</text>
+</g></svg>
