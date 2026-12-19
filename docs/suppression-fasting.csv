@@ -1,0 +1,7 @@
+train,test,train_n,test_n,model,mae_mg_dl,bias_mg_dl,gain_vs_mean,paired_se
+Hall,CGMDB,35,38,source_mean,64.396241,0.909023,0.000000,0.000000
+Hall,CGMDB,35,38,fasting_glucose,63.082424,1.345682,1.313817,0.256879
+Hall,CGMDB,35,38,fasting_insulin,53.104065,9.213388,11.292176,4.351488
+Hall,CGMDB,35,38,homa,53.315289,9.134243,11.080951,4.160458
+Hall,CGMDB,35,38,glucose_120,55.924449,3.510246,8.471791,2.561430
+Hall,CGMDB,35,38,homa_plus_120,50.069461,9.631815,14.326780,4.584552
