@@ -873,3 +873,23 @@ def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Sta
 #guard beverageRange.any (fun b => b.lower < 0 && b.upper > 0)
 
 end ClaimLayerTests
+
+namespace OilContextTests
+open Validation.OilContext
+
+def exampleDiet : Diet := { (default : Diet) with
+  year := 2009, kcal := 2000, oil := 10, marked := 200,
+  markedOil := 6, sat := 10, sodium := 2000, fiber := 20, sugar := 50, cause := 1, months := 96 }
+
+#guard event exampleDiet false
+#guard !event {exampleDiet with months := 97} false
+#guard !event {exampleDiet with cause := 5} false && event {exampleDiet with cause := 5} true
+#guard Term.value exampleDiet .oil == 1 && Term.value exampleDiet .marked == 1
+#guard Term.value exampleDiet .inUPF == 0.6
+#guard Term.value {exampleDiet with kcal := 4000} .oil == 0.5
+#guard (predict #[exampleDiet] #[exampleDiet] ⟨"oil",[.oil]⟩ false).isNone
+#guard (Validation.Benchmark.assess Validation.ProcessingTrials.intake).any fun (_,s) =>
+  s.nStudies == 2 && s.model == 2431/10 && s.baseline == 5704/10
+#guard (Validation.OilHistory.changes (·.heart)).length == 8
+
+end OilContextTests
