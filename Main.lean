@@ -784,7 +784,7 @@ def main (args : List String) : IO UInt32 := do
   | ["macros"] => IO.println Macros.summary; return 0
   | ["claims"] => listTopics; return 0
   | "claims" :: verb :: opts =>
-    if ["evaluate","judge","absolute","validate","export","--help"].contains verb then
+    if ["evaluate","judge","absolute","compare","validate","export","--help"].contains verb then
       if verb == "--help" then
         IO.println Claims.help
         return 0

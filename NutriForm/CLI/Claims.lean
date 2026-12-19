@@ -13,6 +13,7 @@ open Lean (Json toJson)
 def help := "nutriform claims evaluate [1-7]\n" ++
   "nutriform claims judge ID lower|higher [report|randomized|clinical [MARGIN [EXTRA_ERROR]]]\n" ++
   "nutriform claims absolute ID BASELINE_PER_1000\n" ++
+  "nutriform claims compare FAMILY [MARGIN]\n" ++
   "nutriform claims validate [csv|rows|models] | claims export"
 
 def invalid (msg : String := "") : IO UInt32 := do
@@ -87,12 +88,31 @@ def absoluteReport (id input : String) : IO UInt32 := do
   IO.println e.record.source.url
   return 0
 
+def agreementText (a : Agreement) : String :=
+  s!"{direction a.direction} · {a.status}. Estimates over margin {a.same}/{a.studies}." ++
+    if a.intervals == 0 then "" else s!" Intervals over margin {a.separated}/{a.intervals} entered."
+
+def compareFamily (id : String) (input : String) : IO UInt32 := do
+  let some f := families.find? (·.id == id) | invalid "Use claims validate for family IDs."
+  let some margin := parseRat input | invalid
+  let some result := agreement f margin | invalid "Invalid margin or family."
+  IO.println s!"{f.endpoint} · margin {value margin} {f.scale.unit}"
+  IO.println (agreementText result)
+  IO.println f.assumption
+  for key in f.training ++ f.excluded do
+    let some r := ClaimEvaluation.find? key | return 1
+    let some obs := observation f key | return 1
+    let role := if f.training.contains key then "fit" else "test"
+    IO.println s!"  {role} · {obs.cohort} [{key}] {value obs.value} {f.scale.unit} · {r.record.source.url}"
+  return 0
+
 def familySummary (f : Family) (rotation := false) : Option (List String) := do
   let rows ← evaluateFamily f rotation
   let s ← score rows
+  let cross ← agreement f
   return [f.id, f.endpoint, f.scale.unit,if rotation then "rotate" else "fixed",
     toString s.n,fmt s.nullMAE,fmt s.averageMAE,fmt s.cautiousMAE,
-    toString s.wins,toString s.ties,toString s.sameSign,f.assumption]
+    toString s.wins,toString s.ties,toString s.sameSign,f.assumption,agreementText cross]
 
 def familiesFor (t : Topic) := families.filter (·.topic == t)
 
@@ -123,7 +143,7 @@ def validation (args : List String) : IO UInt32 := do
   if raw then
     IO.println "family,split,training_cohorts,excluded_cohort,evidence_id,unit,observed,null,average,cautious"
   else if table then
-    IO.println "family,endpoint,unit,split,n_test,null_mae,average_mae,cautious_mae,cautious_wins,ties,sign_matches,limits"
+    IO.println "family,endpoint,unit,split,n_test,null_mae,average_mae,cautious_mae,cautious_wins,ties,sign_matches,limits,agreement"
   else
     IO.println "Excluded-study MAE. Compare within each row. Cautious adds one study of weight at no difference."
     IO.println "Family | unit | studies | null | training mean | cautious | wins vs mean | sign matches"
@@ -173,7 +193,7 @@ def showTopic (t : Topic) : IO UInt32 := do
   for f in familiesFor t do
     let some cells := familySummary f | return 1
     IO.println s!"  {f.endpoint} ({f.scale.unit}) · {String.intercalate " / " ((cells.drop 5).take 3)}"
-    IO.println s!"  {f.assumption}"
+    IO.println s!"  {cells[12]!} {f.assumption}"
   let some models := modelRows t | return 1
   for m in models do
     IO.println s!"Related model · {m[1]!} · {m[2]!} · baseline {m[7]!}, model {m[8]!}, adjusted {m[9]!}"
@@ -211,6 +231,8 @@ def run (args : List String) : IO UInt32 := do
     let some t := topics[n-1]? | return ← invalid
     showTopic t
   | "judge" :: id :: dir :: opts => judge id dir opts
+  | ["compare",id] => compareFamily id "0"
+  | ["compare",id,m] => compareFamily id m
   | ["absolute",id,x] => absoluteReport id x
   | "validate" :: opts => validation opts
   | ["export"] =>

@@ -144,4 +144,39 @@ def splitValid : Bool := Id.run do
     topics.all (fun t => families.any (·.topic == t)) &&
     test.eraseDups.length == test.length && !(test.any training.contains)
 
+/-- Family-level transport diagnostic. Compare all estimates and published
+    intervals on the same oriented scale. No pooled effect or CI is inferred. -/
+structure Agreement where
+  direction : Direction
+  studies : Nat
+  same : Nat
+  intervals : Nat
+  separated : Nat
+  status : String
+  deriving Repr
+
+def agreement (f : Family) (margin : Rat := 0) : Option Agreement := do
+  guard (margin ≥ 0)
+  let forecasts ← evaluateFamily f
+  let m := (← forecasts.head?).model
+  guard (m.average != m.nullValue)
+  let d := if m.average < m.nullValue then Direction.lower else Direction.higher
+  let ids := f.training ++ f.excluded
+  let rows ← ids.mapM fun id => do
+    let a ← ClaimEvaluation.find? id
+    let r := a.record
+    let coefficient : Rat := if r.scope.scale == f.scale then 1 else 10000/259
+    let result := evaluate a ⟨r.scope,d,.randomized,margin/coefficient,0⟩
+    let shift ← result.shift
+    return (coefficient*shift,result.status)
+  let same := (rows.filter (·.1 > margin)).length
+  let intervals := (rows.filter (·.2 != .pointOnly)).length
+  let separated := (rows.filter (·.2 == .supports)).length
+  let status := if rows.any (·.1 < 0) then "direction reverses across studies"
+    else if same < rows.length then "at least one estimate does not clear the margin"
+    else if separated == rows.length then "all entered intervals clear the margin"
+    else if separated < intervals then "estimates agree but interval evidence is mixed or inconclusive"
+    else "estimates agree but contrast intervals are missing"
+  return ⟨d,rows.length,same,intervals,separated,status⟩
+
 end NutriForm.Validation.ClaimTransfer
