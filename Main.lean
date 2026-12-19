@@ -1,3 +1,7 @@
+import NutriForm.Validation.MealHistory
+import NutriForm.Validation.SensorPanel
+import NutriForm.Validation.EatingBehavior
+import NutriForm.Validation.IncidentDiabetes
 import NutriForm.CLI.Food
 import NutriForm.CLI.Claims
 import NutriForm.CLI.Diet
@@ -26,6 +30,7 @@ namespace CLI
 
 def usage := "nutriform demo\n" ++
   "nutriform food --help                               (composition and processing)\n" ++
+  "nutriform meal-history [offsets] | sensor-panel | eating-behavior | incident-diabetes\n" ++
   "nutriform diet --help                               (validation and menu optimization)\n" ++
   "nutriform ir [validate|fructose|matrix|process|course|adapt|--help]                (insulin resistance)\n" ++
   "nutriform reconcile BALANCE_ERROR DXA_ERROR            (total g)\n" ++
@@ -747,6 +752,17 @@ def main (args : List String) : IO UInt32 := do
   | [] | ["demo"] => demo
   | "food" :: rest => CLI.Food.main rest
   | "diet" :: rest => CLI.Diet.main rest
+  | ["meal-history"] => Validation.MealHistory.run false
+  | ["meal-history","offsets"] => Validation.MealHistory.run true
+  | ["sensor-panel"] => Validation.SensorPanel.run
+  | "eating-behavior" :: rest => Validation.EatingBehavior.run rest
+  | ["incident-diabetes"] => do
+    let path := "data/build/incident-diabetes/diabetes.tsv"
+    unless ← System.FilePath.pathExists path do
+      IO.eprintln "Prepare the public surveys with scripts/prepare_incident_diabetes.py"
+      return 2
+    Validation.IncidentDiabetes.report path
+    return 0
   | ["--help"] | ["-h"] => IO.println usage; return 0
   | "ir" :: rest => IR.main rest
   | ["reconcile", balance, dxa] =>

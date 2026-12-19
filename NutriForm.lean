@@ -1,6 +1,10 @@
 module
 
 public import NutriForm.Numbers
+public import NutriForm.Validation.MealHistory
+public import NutriForm.Validation.SensorPanel
+public import NutriForm.Validation.EatingBehavior
+public import NutriForm.Validation.IncidentDiabetes
 public import NutriForm.CLI.Food
 public import NutriForm.CLI.Claims
 public import NutriForm.ClaimProofs
