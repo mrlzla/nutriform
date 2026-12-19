@@ -13,7 +13,7 @@ public import NutriForm.CLI.OilContext
 public import NutriForm.CLI.UPF
 public import NutriForm.CLI.ProcessingHealth
 public import NutriForm.CLI.Adaptation
-public import NutriForm.CLI.FeedingPanel
+public import NutriForm.CLI.LongitudinalPanel
 
 @[expose] public section
 namespace CLI.Diet
@@ -23,6 +23,7 @@ open IR.Pathways (precise)
 
 def help := "nutriform diet validate [details|csv|rows|folds]\n" ++
   "nutriform diet validate feeding-panel\n" ++
+  CLI.LongitudinalPanel.help ++ "\n" ++
   CLI.Adaptation.help ++ "\n" ++
   CLI.ProcessingHealth.help ++ "\n" ++
   CLI.UPF.help ++ "\n" ++
@@ -240,6 +241,8 @@ def menu (args : List String) (file : Option String) : IO UInt32 := do
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["--help"] => IO.println help; return 0
+  | "validate" :: "longitudinal-panel" :: opts => CLI.LongitudinalPanel.run opts
+  | "compartments" :: opts => CLI.LongitudinalPanel.compartments opts
   | ["validate","feeding-panel"] => CLI.FeedingPanel.run
   | "validate" :: "adaptation" :: opts => CLI.Adaptation.validate opts
   | "adapt" :: opts => CLI.Adaptation.run opts
