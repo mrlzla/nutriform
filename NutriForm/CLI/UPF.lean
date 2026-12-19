@@ -22,9 +22,8 @@ def csv (xs : List String) : String :=
 
 def fmt := DiabetesLong.decimal 6
 
-def validate (args : List String) : IO UInt32 := do
+def render (all : List Benchmark.Suite) (args : List String) (original : Bool) : IO UInt32 := do
   unless [[],["csv"],["rows"]].contains args do return ← invalid
-  let some all := Validation.UPF.suites | return 1
   let rows := args == ["rows"]
   let tabular := args == ["csv"]
   if rows then IO.println "module,split,study,arm,unit,observed,baseline,model,low,high"
@@ -46,10 +45,14 @@ def validate (args : List String) : IO UInt32 := do
         fmt test.model,toString test.wins,s.assumptions])
     else
       IO.println s!"{s.name} | {s.unit} | {precise test.baseline} | {precise test.model} | {test.wins}/{test.nStudies}"
-  unless rows || tabular do
+  unless rows || tabular || !original do
     IO.println "Measured pace reuses intake-session data. Urine uses an approximate figure and different assays."
     IO.println "See diet upf evidence for chemical exposures, saturation assumptions and measurement limits."
   return 0
+
+def validate (args : List String) : IO UInt32 := do
+  let some all := Validation.UPF.suites | return 1
+  render all args true
 
 def meal (k x y state : String) (extra : List String) : IO UInt32 := do
   let texture ← match state with
