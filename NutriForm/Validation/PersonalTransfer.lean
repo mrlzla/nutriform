@@ -65,6 +65,7 @@ structure Fit where
   offset : Option Nat
   rule : Rule
   radius : Float
+  sourceMAE : Float
   deriving Inhabited
 
 structure Prediction where
@@ -74,6 +75,7 @@ structure Prediction where
   frozen : Float
   offset : Float
   personal : Float
+  pastError : Float
   deriving Inhabited
 
 abbrev Series := Array Prediction
@@ -84,17 +86,17 @@ def replay (target : Target) (data : Panel) (b : Vec) (k : Option Nat) (r : Rule
     Option Series := do
   let start ← initial r
   let row ← data[0]?
-  let mut states : Std.HashMap (Nat × Nat) (State × MealHistory.Memory) := {}
+  let mut states : Std.HashMap (Nat × Nat) (State × MealHistory.Memory × Float) := {}
   let mut rows := #[]
   for sample in data do
     guard (row.study == sample.study && sample.y.valid)
     let id := (sample.person,sample.session)
-    let (state,memory) := states.getD id (start,{})
+    let (state,memory,total) := states.getD id (start,{},0)
     let result ← forecast b r state sample.x
     let old := MealHistory.forecast memory result.population k
     let y := target.value sample
-    rows := rows.push (Prediction.mk sample.person state.count y result.population old result.estimate)
-    states := states.insert id (← observe result y,MealHistory.update memory result.population y)
+    rows := rows.push (Prediction.mk sample.person state.count y result.population old result.estimate total)
+    states := states.insert id (← observe result y,MealHistory.update memory result.population y,total+(result.estimate-y).abs)
   return rows
 
 def distance (r : Prediction) := (r.observed-r.personal).abs
@@ -156,9 +158,17 @@ def fit (src : Panel) (excluded : String) (target : Target) : Option Fit := do
       best := some (rule,held)
       loss := risk
   let (r,held) ← best
-  return ⟨population,k,r,← band held⟩
+  guard (loss > 0)
+  return ⟨population,k,r,← band held,loss⟩
 
-def header := "test,target,subset,variant,history,people,meals,prior,penalty,context,decay,frozen_mae,offset_mae,personal_mae,gain,gain_se,people_better,bias,radius80,coverage"
+/-- Smooth the previous absolute errors with the equivalent of ten source
+    observations. The first outcome enters the scale only after it is known. -/
+def personalRadius (f : Fit) (n : Nat) (pastError : Float) : Float :=
+  f.radius * (10*f.sourceMAE+pastError)/((10+Float.ofNat n)*f.sourceMAE)
+
+def intervalScore (err radius : Float) := 2*radius + 10*max 0 (err-radius)
+
+def header := "test,target,subset,variant,history,people,meals,prior,penalty,context,decay,frozen_mae,offset_mae,personal_mae,gain,gain_se,people_better,bias,radius80,coverage,fixed_score,personal_radius,personal_coverage,personal_score"
 
 def lines (study : String) (target : Target) (subset variant : String)
     (f : Fit) (data : Panel) (rule : Rule) : Option (List String) := do
@@ -182,7 +192,12 @@ def lines (study : String) (target : Target) (subset variant : String)
     let score := s!"{frozen},{mean a err},{mean a distance},{gain},{se},{(gains.filter (· > 0)).size}"
     let bias := mean a (fun p => p.personal-p.observed)
     let interval := if variant == "selected" && label != "first" then
-      s!"{f.radius},{mean a (fun p => if distance p ≤ f.radius then 1 else 0)}" else ","
+      let rad := fun p => personalRadius f (Prediction.history p) p.pastError
+      let fixed := mean a (fun p => intervalScore (distance p) f.radius)
+      let cover := mean a (fun p => if distance p ≤ rad p then 1 else 0)
+      let adaptive := mean a (fun p => intervalScore (distance p) (rad p))
+      s!"{f.radius},{mean a (fun p => if distance p ≤ f.radius then 1 else 0)},{fixed},{mean a rad},{cover},{adaptive}"
+      else ",,,,,"
     out := out ++ [s!"{core},{settings},{score},{bias},{interval}"]
   return out
 
