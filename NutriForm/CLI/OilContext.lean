@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.ProcessingTrials
 public import NutriForm.Validation.OilHistory
 public import NutriForm.Validation.OilContext
 public import NutriForm.CLI.VascularRisk
@@ -8,7 +9,7 @@ namespace CLI.OilContext
 open NutriForm.Validation OilContext
 open CLI.VascularRisk (whole numeric)
 
-def help := "nutriform diet validate oil-context [history|sample|predictions|odds] [two|matched]"
+def help := "nutriform diet validate oil-context [history|trials|sample|predictions|odds] [two|matched]"
 
 def header := "year\tstratum\tpsu\tunits\tweight\tage\tmale\teducation\tincome\tincome_missing\tcurrent\tformer\tbmi\tdiabetes\tprior\tkcal\tsat\tfiber\tsodium\tsugar\tp182\tmonths\tcause\toil\tsoy\tsun\tcapped\tlabeled_oil\tunknown_oil\tupf\tunclassified\tunmapped\tsoft\tdrinks\tmeat"
 
@@ -63,6 +64,16 @@ def report (a : Array Diet) (mode : String) : Option (List String) := do
 def run (args : List String) : IO UInt32 := do
   if args == [] || args == ["history"] then
     for s in history do IO.println s
+    return 0
+  if args == ["trials"] then
+    let suite := ProcessingTrials.intake
+    let some (_,score) := Benchmark.assess suite | return 1
+    IO.println "Ad libitum intake, UPF minus comparator in kcal/day. Fit on Hall 2019."
+    for r in suite.test do
+      IO.println s!"{r.study} observed {number r.observed}, predicted {number r.predicted}, absolute error {number r.error}"
+    IO.println s!"MAE no change {number score.baseline}, trial estimate {number score.model}. {suite.assumptions}"
+    IO.println s!"Within UPF, slower vs faster eating {number ProcessingTrials.slowerMinusFaster} kcal/day in a separate trial."
+    IO.println "These experiments do not estimate oil-specific cardiovascular risk."
     return 0
   let two := args.length == 2 && args[1]? == some "two"
   let matched := args.length == 2 && args[1]? == some "matched"
