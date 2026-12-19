@@ -1,5 +1,7 @@
 module
-public import NutriForm.CLI.MealExperiment
+public import NutriForm.CLI.RepeatForecast
+public import NutriForm.Validation.AdaptiveBands
+public import NutriForm.Validation.AdaptiveIntake
 public import NutriForm.Validation.MealSequence
 public import NutriForm.Validation.GastricFood
 public import NutriForm.Validation.PriorDay
@@ -15,7 +17,26 @@ public import NutriForm.Validation.PersonalMarkers
 namespace CLI.Personal
 open NutriForm.Validation PersonalGlucose PersonalTransfer
 
-def help := "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv\n" ++
+def hierarchyHelp := "nutriform personal hierarchy glucose | glucose-parameters | bands | calibrate | forecast HISTORY.tsv\n" ++
+  "nutriform personal hierarchy repeats | repeat-parameters | repeat-calibrate | intake | intake-parameters\n" ++
+  RepeatForecast.help
+
+def hierarchy : List String → IO UInt32
+  | ["glucose"] => AdaptiveGlucose.run
+  | ["glucose-parameters"] => AdaptiveGlucose.runParameters
+  | ["bands"] => AdaptiveBands.run
+  | ["calibrate"] => AdaptiveBands.calibrate
+  | ["forecast",path] => AdaptiveBands.scenario path
+  | ["repeats"] => AdaptiveRepeat.run
+  | ["repeat-parameters"] => AdaptiveRepeat.run true
+  | ["repeat-calibrate"] => RepeatForecast.calibrate
+  | "repeat" :: args => RepeatForecast.scenario args
+  | ["intake"] => AdaptiveIntake.run
+  | ["intake-parameters"] => AdaptiveIntake.runParameters
+  | [] | ["--help"] => do IO.println hierarchyHelp; return 0
+  | _ => do IO.eprintln hierarchyHelp; return 2
+
+def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv\n" ++
   "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
   "nutriform personal repeats [noise|peers|third] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
@@ -143,6 +164,7 @@ def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
 
 def run (args : List String) : IO UInt32 := do
   match args with
+  | "hierarchy" :: args => hierarchy args
   | "experiment" :: args => MealExperiment.run args
   | ["repeats","calibrate"] => MealExperiment.models
   | "repeats" :: "predict" :: args => MealExperiment.scenario args
