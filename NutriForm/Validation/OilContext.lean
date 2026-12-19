@@ -51,7 +51,7 @@ def event (a : Diet) (anyCause : Bool) : Bool :=
 
 inductive Term where
   | oil | marked | unknown | soft | unmatched | sat | sodium | fiber | sugar
-  | drinks | meat | interaction | capped | p182 | soy
+  | drinks | meat | interaction | capped | p182 | soy | inUPF
   deriving Inhabited, BEq, Repr
 
 def Term.label : Term → String
@@ -70,6 +70,7 @@ def Term.label : Term → String
   | .capped => "cappedOil10g"
   | .p182 => "dietary18_2_5g"
   | .soy => "soy10g"
+  | .inUPF => "oilFromCodedUPF10g"
 
 def Term.value (a : Diet) (term : Term) : Float :=
   let density := 2000 / a.kcal
@@ -91,6 +92,7 @@ def Term.value (a : Diet) (term : Term) : Float :=
   | .capped => a.capped*density/10
   | .p182 => a.p182*density/5
   | .soy => a.soy*density/10
+  | .inUPF => a.markedOil*density/10
 
 structure Spec where
   name : String
@@ -104,6 +106,9 @@ def specs : List Spec := [
   ⟨"base",[]⟩, ⟨"oil",[.oil]⟩, ⟨"processing",process⟩, ⟨"joint",[.oil] ++ process⟩,
   ⟨"interaction",[.oil] ++ process ++ [.interaction]⟩,
   ⟨"components",process ++ components⟩, ⟨"full",full⟩,
+  -- At fixed total recipe oil the extra term contrasts sources. The residual
+  -- category is mostly unclassified mixed recipes, not identified home use.
+  ⟨"source",full ++ [.inUPF]⟩,
   ⟨"expanded",[.oil,.soft,.unmatched] ++ components⟩,
   ⟨"capped",[.capped] ++ process ++ components⟩,
   ⟨"soy",[.soy] ++ process ++ components⟩, ⟨"18_2",[.p182] ++ process ++ components⟩]
@@ -213,7 +218,7 @@ def forecastRows (a : Array Diet) (name : String) (anyCause : Bool) : Option (Li
       | "interaction" => ["joint"]
       | "components" => ["processing"]
       | "full" => ["components","joint","oil"]
-      | "expanded" | "soy" | "18_2" | "capped" => ["full"]
+      | "source" | "expanded" | "soy" | "18_2" | "capped" => ["full"]
       | _ => ["base"]
     for ref in refs do
       let other ← seen.lookup ref
