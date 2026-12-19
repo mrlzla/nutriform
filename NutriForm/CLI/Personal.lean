@@ -1,5 +1,5 @@
 module
-public import NutriForm.Validation.RepeatMeals
+public import NutriForm.Validation.RepeatEvidence
 public import NutriForm.Validation.MealSequence
 public import NutriForm.Validation.GastricFood
 public import NutriForm.Validation.PriorDay
@@ -18,7 +18,7 @@ open NutriForm.Validation PersonalGlucose PersonalTransfer
 def help := "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv\n" ++
   "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
-  "nutriform personal repeats | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
+  "nutriform personal repeats [noise|peers] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
   "nutriform personal prior-day [scenario FEATURE HISTORY.tsv]\n" ++
   "nutriform personal daily-fit | daily RESTING_KCAL FAT_KG DAILY.tsv"
 
@@ -143,6 +143,8 @@ def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
 def run (args : List String) : IO UInt32 := do
   match args with
   | ["repeats"] => RepeatMeals.run
+  | ["repeats","noise"] => RepeatEvidence.run false
+  | ["repeats","peers"] => RepeatEvidence.run true
   | ["sequence"] => MealSequence.run
   | "sequence" :: more => MealSequence.scenario more
   | "digestion" :: more => GastricFood.scenario more
