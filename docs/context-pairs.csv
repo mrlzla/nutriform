@@ -1,0 +1,13 @@
+test,target,model,people,pairs,zero_mae,contrast_mae,order_accuracy
+BUT-CGM,mean,previous,58,546,14.179875,14.186471,0.583667
+BUT-CGM,mean,combinations,58,546,14.179875,14.892189,0.530609
+BUT-CGM,mean,combined,58,546,14.179875,17.354206,0.509677
+BUT-CGM,peak,previous,58,546,24.146673,24.186412,0.573942
+BUT-CGM,peak,combinations,58,546,24.146673,25.431012,0.511655
+BUT-CGM,peak,combined,58,546,24.146673,27.758047,0.527700
+CGMacros,mean,previous,45,466,23.403896,22.954715,0.566123
+CGMacros,mean,combinations,45,466,23.403896,23.526462,0.530520
+CGMacros,mean,combined,45,466,23.403896,23.534325,0.508996
+CGMacros,peak,previous,45,466,34.867341,34.875220,0.518298
+CGMacros,peak,combinations,45,466,34.867341,35.484047,0.474597
+CGMacros,peak,combined,45,466,34.867341,35.446136,0.484716
