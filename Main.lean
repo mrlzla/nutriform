@@ -1,4 +1,5 @@
 import NutriForm.CLI.Food
+import NutriForm.CLI.Claims
 import NutriForm.CLI.Diet
 import NutriForm.CLI.Interactions
 import NutriForm.CLI.Mechanisms
@@ -31,6 +32,7 @@ def usage := "nutriform demo\n" ++
   "nutriform necessity [LOSS_ERROR CARB_CHANGE_ERROR]    (g/day)\n" ++
   "nutriform uv MINUTES INDEX                             (constant UV index)\n" ++
   "nutriform keto LDL_WEIGHT TG_WEIGHT [LDL_ERROR TG_ERROR]\n" ++
+  Claims.help ++ "\n" ++
   "nutriform claims [1-7] | macros\n" ++
   "nutriform check ID point|ci|randomized THRESHOLD       (≥)\n" ++
   "nutriform check ID bound THRESHOLD ABSOLUTE_ERROR      (≥)\n" ++
@@ -626,7 +628,7 @@ def review (t : Topic) : String :=
   s!"{t.title}\n{rows}\nScope note — {t.limit}\n{gap} for {t.openComparison.describe}."
 
 def listTopics : IO Unit := do
-  IO.println "Draft evidence index. Use claims N for the records and assumptions."
+  IO.println "Draft evidence index. Use claims N for original records or claims evaluate N for the integrated assessment."
   for t in topics do
     let ids := String.intercalate ", " ((forTopic t).map Record.id)
     IO.println s!"{t.title}\n  {ids}"
@@ -781,12 +783,19 @@ def main (args : List String) : IO UInt32 := do
     keto l t a b
   | ["macros"] => IO.println Macros.summary; return 0
   | ["claims"] => listTopics; return 0
-  | ["claims", index] =>
+  | "claims" :: verb :: opts =>
+    if ["evaluate","judge","absolute","validate","export","--help"].contains verb then
+      if verb == "--help" then
+        IO.println Claims.help
+        return 0
+      return ← Claims.run (verb :: opts)
+    let [index] := [verb] ++ opts | invalid
     let some n := index.toNat? | invalid
     if n == 0 then return ← invalid
     let some topic := Evidence.topics[n-1]? | invalid
     IO.println "Draft evidence. CIs describe statistical uncertainty and are not guarantees."
     IO.println (review topic)
+    IO.println s!"See claims evaluate {n} for the expanded evaluation and validation."
     return 0
   | ["check", id, mode, threshold] =>
     let some t := parseRat threshold | invalid
