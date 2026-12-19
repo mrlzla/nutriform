@@ -47,3 +47,25 @@ theorem oral_kernel_exchange (appearance recovery expA expR : Rat) :
   rw [← neg_sub expA expR, ← neg_sub recovery appearance, neg_div_neg_eq]
 
 end NutriForm.Insulin
+
+namespace NutriForm.Insulin
+
+/-- A nonbinding capacity cannot be recovered from realized deposition.
+    This remains true if daily throughput, rather than surplus, is binding. -/
+public theorem nonbinding_capacity_tie (a b : Storage) (s : Stores) (net limit : Rat)
+    (ha : min net limit ≤ a.capacity - s.adipose)
+    (hb : min net limit ≤ b.capacity - s.adipose) :
+    allocate a s net limit = allocate b s net limit := by
+  unfold allocate
+  split
+  · rw [← min_assoc, ← min_assoc, min_eq_left ha, min_eq_left hb]
+  · rfl
+
+/-- A nonnegative increase in the adipose store in this ledger bounds
+    available capacity from below, even when actual energy overflow is unknown. -/
+public theorem observed_deposit_bound (m : Storage) (s : Stores) {net limit : Rat} (h : 0 ≤ net) :
+    (allocate m s net limit).adipose - s.adipose ≤ m.capacity - s.adipose := by
+  simp only [allocate, h, ↓reduceIte, add_sub_cancel_left]
+  exact (min_le_right _ _).trans (min_le_right _ _)
+
+end NutriForm.Insulin
