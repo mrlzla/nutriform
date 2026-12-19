@@ -968,3 +968,21 @@ open Validation
   InflammatoryFeedback.advance p ⟨0,0⟩) == some ⟨0,0⟩
 
 end AdaptiveProcessingTests
+
+namespace PanelTests
+open Validation
+
+#guard CLI.LongitudinalPanel.pooled.any (fun ss => ss.length == 5 && ss.all Benchmark.Suite.valid)
+#guard FeedingPanel.comparisons.length == 31
+#guard !CLI.FeedingPanel.complete #[]
+#guard (CLI.FeedingPanel.parse "0\t1").isNone
+#guard (FeedingPanel.bounds [] default).isNone
+#guard (GenotypeTransfer.rows.bind Benchmark.score).any fun s =>
+  s.nStudies == 8 && s.model > s.baseline
+#guard TrainingResponse.transfers.all (fun r => r.train != r.test)
+#guard (FluidPanel.forecast default 1.5).isNone
+#guard (IntegratedAppetite.ablation .joint).any fun (_,outcome) => outcome.model > outcome.baseline
+#guard (FeedingPanel.bounds (List.replicate 9 ⟨fun _ => 1,2⟩) default) == some (-1,3)
+#guard (FeedingPanel.measures #[default] #[default] ⟨.weight,.diet,.staged,10,false⟩ .staged).isNone
+
+end PanelTests
