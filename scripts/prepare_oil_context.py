@@ -80,7 +80,7 @@ def lookups(folder):
     return amounts,labels.set_index("Food_code")
 
 
-def cycle(folder,year,letter,amounts,labels,two):
+def cycle(folder,year,letter,amounts,labels,two,matched=False):
     def read(name,columns,lines=False):
         frame = pd.read_sas(folder/f"{name}_{letter}.xpt")[["SEQN"]+columns.split()]
         # SAS transport zeros may be decoded as very small positive numbers.
@@ -97,13 +97,14 @@ def cycle(folder,year,letter,amounts,labels,two):
     for name,cols in [("MCQ"," ".join(prev)),("BMX","BMXBMI"),("SMQ","SMQ020 SMQ040"),
                       ("DIQ","DIQ010"),("DR1TOT","WTDRD1 DR1DRSTZ DR1TKCAL DR1TSFAT DR1TFIBE DR1TSODI DR1TSUGR DR1TP182")]:
         d = d.join(read(name,cols))
-    if two:
+    if two or matched:
         daily = ["TKCAL","TSFAT","TFIBE","TSODI","TSUGR","TP182"]
         d = d.join(read("DR2TOT","WTDR2D DR2DRSTZ "+" ".join("DR2"+c for c in daily)))
         valid2 = d.DR2DRSTZ.eq(1) & d.DR2TKCAL.gt(0) & d.DR1TKCAL.gt(0)
         d["WTDRD1"] = d.WTDR2D.where(valid2)
-        for c in daily:
-            d["DR1"+c] = (d["DR1"+c]+d["DR2"+c])/2
+        if two:
+            for c in daily:
+                d["DR1"+c] = (d["DR1"+c]+d["DR2"+c])/2
     mort = pd.read_fwf(folder/MORT.format(year,year+1).split("/")[-1],
         colspecs=[(0,6),(14,15),(15,16),(16,19),(45,48)],
         names=["SEQN","eligible","dead","cause","months"],na_values=["."])
@@ -159,22 +160,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",type=Path,default=ROOT/"sources")
     parser.add_argument("--out",type=Path)
-    parser.add_argument("--two-days",action="store_true",help="Require both recalls, average intakes and use WTDR2D.")
+    sample = parser.add_mutually_exclusive_group()
+    sample.add_argument("--matched-day-one",action="store_true",help="Day one in the two-day sample with WTDR2D.")
+    sample.add_argument("--two-days",action="store_true",help="Require both recalls, average intakes and use WTDR2D.")
     args = parser.parse_args()
     if args.out is None:
-        args.out = ROOT/("two.tsv" if args.two_days else "cohort.tsv")
+        args.out = ROOT/("matched.tsv" if args.matched_day_one else "two.tsv" if args.two_days else "cohort.tsv")
     args.source.mkdir(parents=True,exist_ok=True)
     jobs = [(args.source/k,u,h) for k,(u,h) in OTHER.items()]
     names = ["DEMO","SMQ","BMX","MCQ","DIQ","DR1TOT","DR1IFF"]
+    if args.matched_day_one or args.two_days:
+        names.append("DR2TOT")
     if args.two_days:
-        names += ["DR2TOT","DR2IFF"]
+        names.append("DR2IFF")
     for y,l in CYCLES:
         for u in [CDC.format(y,n,l) for n in names] + [MORT.format(y,y+1)]:
             jobs.append((args.source/u.split("/")[-1],u,None))
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(fetch,jobs))
     tables = lookups(args.source)
-    data = pd.concat([cycle(args.source,y,l,*tables,args.two_days) for y,l in CYCLES])
+    data = pd.concat([cycle(args.source,y,l,*tables,args.two_days,args.matched_day_one) for y,l in CYCLES])
     args.out.parent.mkdir(parents=True,exist_ok=True)
     data.sort_values(list(data.columns)).to_csv(args.out,sep="\t",index=False,float_format="%.8f")
 
