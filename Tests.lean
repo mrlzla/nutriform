@@ -926,3 +926,21 @@ open Food.Processing Validation
 #guard (Benchmark.assess ProcessingMeals.preloadSuite).any fun (_,s) => s.model > s.baseline
 
 end ProcessingTests
+
+namespace ProcessingHealthTests
+open Validation
+
+#guard ProcessingHealth.suites.any fun ss => ss.length == 19 && ss.all Benchmark.Suite.valid
+#guard (ProcessingHealth.project ⟨.unchanged,1.5,1.5⟩ 700 14).any fun r =>
+  r.netDelta == 0 && r.mass.weightKg == 0 && r.apo == 0 && r.homa == 0 && r.crp == 0
+#guard (ProcessingHealth.project ⟨.harder,1.5,1.5⟩ 700 14).any fun r =>
+  r.netDelta < 0 && r.mass.fatKg < 0 && r.apo < 0
+#guard (ProcessingHealth.project ⟨.unchanged,1,1⟩ 50 7 (some ⟨.solid,200,15⟩)).any fun r =>
+  r.displaced == 50 && r.netDelta == 150
+#guard (ProcessingHealth.project ⟨.unchanged,1,1⟩ 800 0).isNone
+#guard (ProcessingHealth.project ⟨.unchanged,1,1⟩ 800 57).isNone
+#guard (ProcessingHealth.project ⟨.unchanged,1,1⟩ 800 7 (some ⟨.drink,111,200⟩)).isNone
+#guard (ProcessingCohort.linear #[] 10).isNone
+#guard (ProcessingCohort.predict #[] #[] ProcessingCohort.core ProcessingCohort.heart true 10).isNone
+
+end ProcessingHealthTests
