@@ -1,0 +1,59 @@
+Okabe six-month OCT forecasts. Each fold excludes all lesions from one participant.
+Each starting state uses a Jeffreys Beta(0.5, 0.5) prior. Each training participant contributes one effective trial, split by their fraction positive at follow-up.
+Jeffreys predicts one lesion with the posterior mean. Risk SD describes parameter uncertainty under the fractional likelihood. The model supplies marginal risks only.
+Baseline risk averages training participant fractions positive across both starting states. Observed transition averages these fractions within the starting state and uses baseline risk for an empty state. Jeffreys uses the prior in that state.
+Brier and calibration means average over lesions within participants, then equally over participants in each reported group.
+Macrophage presence
+  Full data baseline negative (onset), people=6, Jeffreys six-month presence risk 0.357143, posterior risk SD 0.169408
+  Full data baseline positive, people=20, Jeffreys six-month presence risk 0.944444, posterior risk SD 0.048836
+  All held out, 39 lesions/23 people, observed positive 33/39, participant mean 0.840580, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.088492, mean predicted 0.829529
+    observed transition Brier 0.091487, mean predicted 0.842868
+    baseline risk Brier 0.142647, mean predicted 0.840580
+    persistence Brier 0.094203, mean predicted 0.804348
+  Held out baseline negative (onset), 6 lesions/6 people, observed positive 2/6, participant mean 0.333333, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.303241, mean predicted 0.361111
+    observed transition Brier 0.320000, mean predicted 0.333333
+    baseline risk Brier 0.510962, mean predicted 0.856061
+    persistence Brier 0.333333, mean predicted 0.000000
+  Held out baseline positive, 33 lesions/20 people, observed positive 31/33, participant mean 0.966667, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.033792, mean predicted 0.943333
+    observed transition Brier 0.033303, mean predicted 0.966667
+    baseline risk Brier 0.049822, mean predicted 0.837121
+    persistence Brier 0.033333, mean predicted 1.000000
+Visible rupture
+  Full data baseline negative (onset), people=23, Jeffreys six-month presence risk 0.069444, posterior risk SD 0.050842
+  Full data baseline positive, people=1, Jeffreys six-month presence risk 0.750000, posterior risk SD 0.250000
+  All held out, 39 lesions/23 people, observed positive 4/39, participant mean 0.065217, transition fallback 1 lesions/1 people
+    Jeffreys Brier 0.054534, mean predicted 0.076455
+    observed transition Brier 0.063675, mean predicted 0.050725
+    baseline risk Brier 0.063825, mean predicted 0.065217
+    persistence Brier 0.050725, mean predicted 0.014493
+  Held out baseline negative (onset), 38 lesions/23 people, observed positive 3/38, participant mean 0.050725, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.050987, mean predicted 0.070258
+    observed transition Brier 0.050720, mean predicted 0.050725
+    baseline risk Brier 0.050869, mean predicted 0.065217
+    persistence Brier 0.050725, mean predicted 0.000000
+  Held out baseline positive, 1 lesions/1 people, observed positive 1/1, participant mean 1.000000, transition fallback 1 lesions/1 people
+    Jeffreys Brier 0.250000, mean predicted 0.500000
+    observed transition Brier 0.896752, mean predicted 0.053030
+    baseline risk Brier 0.896752, mean predicted 0.053030
+    persistence Brier 0.000000, mean predicted 1.000000
+Visible thrombus
+  Full data baseline negative (onset), people=19, Jeffreys six-month presence risk 0.066667, posterior risk SD 0.054433
+  Full data baseline positive, people=7, Jeffreys six-month presence risk 0.437500, posterior risk SD 0.165359
+  All held out, 39 lesions/23 people, observed positive 5/39, participant mean 0.108696, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.102608, mean predicted 0.151357
+    observed transition Brier 0.104599, mean predicted 0.130837
+    baseline risk Brier 0.102183, mean predicted 0.108696
+    persistence Brier 0.181159, mean predicted 0.217391
+  Held out baseline negative (onset), 32 lesions/19 people, observed positive 2/32, participant mean 0.043860, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.044358, mean predicted 0.067867
+    observed transition Brier 0.043887, mean predicted 0.043860
+    baseline risk Brier 0.047780, mean predicted 0.110048
+    persistence Brier 0.043860, mean predicted 0.000000
+  Held out baseline positive, 7 lesions/7 people, observed positive 3/7, participant mean 0.428571, transition fallback 0 lesions/0 people
+    Jeffreys Brier 0.319971, mean predicted 0.438776
+    observed transition Brier 0.333333, mean predicted 0.428571
+    baseline risk Brier 0.363628, mean predicted 0.102814
+    persistence Brier 0.571429, mean predicted 1.000000
