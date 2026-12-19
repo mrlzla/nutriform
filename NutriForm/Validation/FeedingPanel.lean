@@ -32,10 +32,14 @@ structure Period where
   w14 : Float
   fatChange : Option Float
   matsuda : Float
+  baseHoma : Option Float
+  baseCRP : Option Float
+  homa : Option Float
+  crp : Option Float
   deriving Inhabited
 
 inductive Outcome where
-  | intake | weight | fat | sensitivity | late
+  | intake | weight | fat | sensitivity | late | resistance | inflammation
   deriving BEq, Repr
 
 def Outcome.label : Outcome → String
@@ -44,6 +48,8 @@ def Outcome.label : Outcome → String
   | .fat => "period_fat_kg"
   | .sensitivity => "Matsuda"
   | .late => "days12_14_kcal_day"
+  | .resistance => "fasting_HOMA"
+  | .inflammation => "hsCRP_mg_L"
 
 def actual (o : Outcome) (r : Period) : Float :=
   match o with
@@ -52,9 +58,11 @@ def actual (o : Outcome) (r : Period) : Float :=
   | .fat => r.fatChange.getD 0
   | .sensitivity => r.matsuda
   | .late => r.last3
+  | .resistance => r.homa.getD 0
+  | .inflammation => r.crp.getD 0
 
 inductive Model where
-  | naive | history | person | diet | measured | ratings | staged
+  | naive | history | person | diet | measured | ratings | staged | fasting | crossMarker
   deriving BEq, Repr
 
 def Model.label : Model → String
@@ -65,6 +73,8 @@ def Model.label : Model → String
   | .measured => "activity_RQ"
   | .ratings => "appetite"
   | .staged => "intake_to_weight"
+  | .fasting => "entry_assay"
+  | .crossMarker => "both_assays"
 
 structure Comparison where
   y : Outcome
@@ -75,7 +85,11 @@ structure Comparison where
 
 def comparisons : List Comparison :=
   let targets := [Outcome.intake,.weight,.fat,.sensitivity]
+  [Outcome.resistance,.inflammation].flatMap (fun y => [
+    ⟨y,.naive,.fasting,10,false⟩, ⟨y,.person,.fasting,10,false⟩,
+    ⟨y,.fasting,.crossMarker,10,false⟩]) ++
   targets.flatMap (fun y => [
+    ⟨y,.person,.fasting,10,false⟩,
     ⟨y,.naive,.history,10,false⟩, ⟨y,.history,.person,10,false⟩,
     ⟨y,.person,.diet,10,false⟩, ⟨y,.diet,.measured,10,false⟩,
     ⟨y,.history,.person,1,false⟩, ⟨y,.history,.person,100,false⟩,
@@ -84,6 +98,10 @@ def comparisons : List Comparison :=
      ⟨.weight,.diet,.staged,10,false⟩]
 
 def eligible (c : Comparison) (p : Period) : Bool :=
+  (c.y != .inflammation || (p.baseCRP.isSome && p.crp.isSome)) &&
+  (c.y != .resistance || p.homa.isSome) &&
+  (c.added != .fasting || c.y == .inflammation || p.baseHoma.isSome) &&
+  (c.added != .crossMarker || (p.baseCRP.isSome && p.baseHoma.isSome)) &&
   (!c.phaseOne || p.phase == 1) && (c.y != .fat || p.fatChange.isSome) &&
     (c.added != .measured || (p.activity.isSome && p.rq.isSome)) &&
     (c.added != .ratings || (p.hunger.isSome && p.fullness.isSome))
@@ -95,6 +113,11 @@ def features (y : Outcome) (m : Model) (r : Period) : Vec := Id.run do
   if m == .history then return hist
   let personal := hist ++ #[(r.age-30)/10,r.male-0.5,(r.weight-80)/15,(r.fat-25)/10,(r.ree-1500)/250]
   if m == .person then return personal
+  if m == .fasting || m == .crossMarker then
+    let insulin := (r.baseHoma.getD 1).log
+    let inflammation := (1 + r.baseCRP.getD 0).log
+    if m == .crossMarker then return personal ++ #[insulin,inflammation]
+    return personal.push (if y == .inflammation then inflammation else insulin)
   let food := personal ++ #[(r.sodium-4500)/1000,(r.protein/r.early-0.15)/0.05,
     (r.carb/r.early-0.45)/0.2]
   if m == .measured then return food ++ #[((r.activity.getD 1.5)-1.5)/0.05,((r.rq.getD 0.85)-0.85)/0.1]
@@ -129,6 +152,8 @@ def fit (train : Panel) (c : Comparison) (m : Model) : Option Predictor := do
       | .intake => Period.early
       | .late => Period.to11
       | .sensitivity => fun _ => avg
+      | .resistance => fun r => r.baseHoma.getD 0
+      | .inflammation => fun r => r.baseCRP.getD 0
       | _ => fun _ => 0
   let x := features c.y m
   if m == .staged then

@@ -33,10 +33,20 @@ def evaluate(df, spec, model):
     if spec.outcome == "period_fat_kg":
         d = d.dropna(subset=["fat"])
     outcome = spec.outcome
+    if outcome == "fasting_HOMA":
+        d = d.dropna(subset=["insulin", "glucose", "base_insulin", "base_glucose"])
+    if outcome == "hsCRP_mg_L":
+        d = d.dropna(subset=["base_crp", "crp"])
+    if spec.model == "entry_assay" and outcome != "hsCRP_mg_L" or spec.model == "both_assays":
+        d = d.dropna(subset=["base_insulin", "base_glucose"])
+    if spec.model == "both_assays":
+        d = d.dropna(subset=["base_crp"])
+    insulin = d.base_insulin*d.base_glucose/405
     start = d.ei11 if outcome == "days12_14_kcal_day" else d.ei
     y = {"period_fat_kg": d.fat, "week2_kcal_day": d.week2,
          "weight_d14_minus_d7_kg": d.w14-d.w7, "Matsuda": d.matsuda,
-         "days12_14_kcal_day": d.later}[outcome].to_numpy()
+         "days12_14_kcal_day": d.later, "hsCRP_mg_L": d.crp,
+         "fasting_HOMA": d.glucose*d.insulin/405}[outcome].to_numpy()
     idx = d.person.to_numpy()
     source = d.study.eq(spec.train).to_numpy()
     test = np.logical_not(source)
@@ -51,10 +61,16 @@ def evaluate(df, spec, model):
         if model == "simple":
             if outcome in ["week2_kcal_day", "days12_14_kcal_day"]:
                 return start.to_numpy()
+            if outcome == "fasting_HOMA":
+                return insulin.to_numpy()
+            if outcome == "hsCRP_mg_L":
+                return d.base_crp.to_numpy()
             if outcome == "Matsuda":
                 return np.full(len(d), np.mean([y[use & (idx == i)].mean() for i in np.unique(idx[use])]))
             return np.zeros(len(d))
         x = {"history": hist, "person": individual, "composition": food,
+             "entry_assay": np.c_[individual, np.log1p(d.base_crp) if outcome == "hsCRP_mg_L" else np.log(insulin)],
+             "both_assays": np.c_[individual, np.log(insulin), np.log1p(d.base_crp)],
              "appetite": np.c_[food, (d.hunger-40)/20, (d.fullness-60)/20],
              "activity_RQ": np.c_[food, (d.met-1.5)/.05, (d.rq-.85)/.1]}.get(model, food)
         if model == "intake_to_weight":
@@ -90,7 +106,7 @@ class FeedingPanelTests(unittest.TestCase):
         self.assertEqual(data.groupby(["study","person"]).size().tolist(), [2]*36)
         self.assertEqual(data.groupby("study").fat.count().to_dict(), {"UPF":39, "LCLF":32})
         out = pd.read_csv(DOC/"feeding-panel.csv")
-        self.assertEqual(len(out), 62)
+        self.assertEqual(len(out), 82)
         for s in out.itertuples():
             self.assertNotEqual(s.train, s.test)
             a, b = [evaluate(data, s, label) for label in [s.reference, s.model]]
