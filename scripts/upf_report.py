@@ -9,9 +9,11 @@ OUT = ROOT / "data/build/upf.html"
 
 def main():
     exports = {}
-    for key in ["scores","rows"]:
-        with (ROOT / f"docs/upf-{key}.csv").open() as f:
-            exports[key] = list(csv.DictReader(f))
+    for key in ["scores", "rows", "cohort"]:
+        exports[key] = []
+        for source in (["upf-health"] if key == "cohort" else ["upf", "upf-health"]):
+            with (ROOT / f"docs/{source}-{key}.csv").open() as f:
+                exports[key].extend(csv.DictReader(f))
     exports["details"] = (ROOT / "docs/upf-exposures.txt").read_text()
     html = Path(__file__).with_name("upf.html").read_text()
     data = json.dumps(exports,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")

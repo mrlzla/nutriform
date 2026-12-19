@@ -22,8 +22,8 @@ summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:an
 @media(max-width:630px){body{padding:24px 4%}.grid{grid-template-columns:1fr;gap:0}.bar{font-size:13px;grid-template-columns:114px 1fr 69px;gap:6px}table{font-size:13px}}
 </style>
 <main><small>NUTRIFORM &nbsp; / &nbsp; EXCLUDED STUDIES</small>
-<h1>Food processing and intake</h1>
-<p>Explore which changes in food structure, eating speed and composition helped predict other experiments. Separate panels cover chemical exposures and intestinal markers.</p>
+<h1>Food processing and health</h1>
+<p>Explore which changes in food structure, eating speed and composition helped predict other experiments. Explore satiety, body composition, blood markers and cardiovascular events, then check the linked NHANES results below.</p>
 <nav><label>Question<select id="group"></select></label><label>Comparison<select id="test"></select></label></nav>
 <section aria-live="polite">
 <small id="kind"></small><h2 id="title"></h2>
@@ -38,6 +38,16 @@ summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:an
 <p id="scale"></p>
 <div class="scroller"><table><thead><tr><th>Study group</th><th>Contrast</th><th>Observed</th><th>Reference</th><th>Model</th></tr></thead><tbody></tbody></table></div>
 </section>
+<section>
+<small>LINKED NHANES COHORT &nbsp; / &nbsp; 2005–10</small>
+<h2>Did food records improve predictions?</h2>
+<p>Fit on 1,927 adults and tested on 1,230 others. The clinical model adds BMI, waist, systolic pressure and HbA1c to the core controls. Blood adds ApoB, HOMA-IR and CRP. Food includes processing labels and composition.</p>
+<nav><label>Outcome<select id="outcome"><option>Eight-year heart mortality</option><option>Baseline measurements</option></select></label>
+<label>Comparison<select id="variant"></select></label></nav>
+<p id="panelNote"></p>
+<div class="scroller"><table><thead><tr><th>Measure</th><th>Comparison</th><th>Initial error</th><th>New error</th><th>Gain</th><th>Paired SE</th></tr></thead><tbody id="panelRows"></tbody></table></div>
+<p>Positive gain means lower error. The paired standard error measures test-sample uncertainty with the fitted model held fixed. Compare values within a row.</p>
+</section>
 <section><details><summary>Portion calculations and assay limitations</summary><pre id="details"></pre></details></section>
 <p>These are retrospective group comparisons. Repeated rows and alternate comparators can use the same participants. An estimate of chemical intake does not determine absorbed dose or disease risk.</p>
 </main>
@@ -50,6 +60,11 @@ const groups=[
  ['Energy density',['Density','Density vs fixed mass','Daily density'],'The first two tests increase offered energy density. The last reduces it by 25% over two days.'],
  ['Daily intake',['Daily','Food processing'],'The texture comparison measures a percentage change. The complete-diet comparison measures excess kcal per day.'],
  ['Satiety',['Satiety','Satiety vs none'],'Positive values indicate fewer calories consumed in the main course after eating a first course.'],
+ ['Satiety by food and time',['Preload form','Preload timing','Preload timing vs full compensation'],'Main-course kcal displaced. Subtract this value from snack calories to find the net change. The uncapped form rule can exceed the energy available in the next course.'],
+ ['Weight and fat mass',['Weight from reported intake','Fat mass from reported intake','Weight from Hall intake','Fat mass from Hall intake'],'Differences in change, UPF minus comparison diet. Reported intake uses the excluded study’s intake. Hall intake fixes the contrast at 508 kcal/day.'],
+ ['Weight and blood markers',['ApoB by weight','HOMA by weight','CRP by weight','UPF HOMA check','UPF CRP check','UPF Matsuda check'],'These tests use achieved weight change. Hall supplies the UPF test after two weeks. Its estimates are imprecise. Higher HOMA-IR and lower Matsuda indicate greater insulin resistance.'],
+ ['Cardiovascular incidence',['UK CVD','UK CHD','US CVD','US CHD','US stroke'],'Adjusted hazard ratios comparing highest with lowest ultra-processed calorie share. HR 1 indicates no association. These studies measured incident disease, independently of the mortality analysis below.'],
+ ['Mitochondrial respiration',['Exercise and muscle mitochondrial respiration'],'Oxygen flux in muscle fibers after training. The feeding studies did not measure this outcome.'],
  ['Frying products',['Edible polar material','TPC vs mixing'],'Total polar compounds as a percentage of the finished food’s lipid. The prepared foods share one group weight. This assay cannot quantify individual aldehydes.'],
  ['Carrageenan and stool marker',data.scores.filter(x=>x.module.startsWith('UC ')).map(x=>x.module),'Fecal calprotectin in ulcerative colitis. Different doses and study lengths. The 2023 study found no significant difference.'],
  ['Carrageenan and urinary marker',data.scores.filter(x=>x.module.startsWith('Urine ')).map(x=>x.module),'Exploratory comparison of means with approximate medians. A figure-reading range of 1.18 to 1.53 includes all three model values.']
@@ -86,4 +101,26 @@ function tests(){
 }
 for(const g of groups)el('group').add(new Option(g[0]));
 el('details').textContent=data.details;el('test').onchange=render;el('group').onchange=tests;tests()
+function survey(){
+ const heart=el("outcome").selectedIndex===0;
+ const j=el("variant").selectedIndex;
+ const table=el("panelRows");
+ table.replaceChildren();
+ el("panelNote").textContent=heart?"Brier score × 1,000. Only 21 heart deaths occurred in the test group. The result is uncertain.":"Mean absolute errors in the units shown. These are simultaneous measurements. The study did not repeat the blood tests during follow-up.";
+ const labels={BMI:"BMI",waist_cm:"Waist (cm)",ApoB_mg_dL:"ApoB (mg/dL)",HOMA_IR:"HOMA-IR",CRP_mg_L:"CRP (mg/L)",heart_96m:"Heart death"};
+ for (const x of data.cohort){
+   if(heart !== (x.endpoint==="heart_96m"))continue;
+   if(heart ? (+x.ridge!==[10,100,1,10][j] || x.reference.startsWith("all-except-")!==(j===3)) : x.reference!==["core","composition","coded"][j])continue;
+   const desc=heart?(j===3?"Add "+x.reference.slice(11):x.reference+" → "+x.model):["Add food","Add processing labels","Add composition"][j];
+   const r=table.insertRow();
+   for(const v of [labels[x.endpoint],desc,...[x.baseline_loss,x.model_loss,x.gain,x.paired_se].map(n=>Number(n).toFixed(4))])r.insertCell().textContent=v;
+ }
+}
+function variants(){
+ const menu=el("variant");
+ menu.replaceChildren();
+ for(const x of (el("outcome").selectedIndex===0?["Main model","Stronger penalty","Weaker penalty","One component at a time"]:["Add all food variables","Add labels to composition","Add composition to labels"]))menu.add(new Option(x));
+ survey()
+}
+el("outcome").onchange=variants;el("variant").onchange=survey;variants()
 </script></html>
