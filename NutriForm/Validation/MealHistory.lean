@@ -1,0 +1,165 @@
+module
+public import NutriForm.Validation.ProcessingCohort
+public import NutriForm.Numbers
+
+/-! Test personal updates under strict time ordering. Hold out one study
+    for evaluation. Tune shrinkage with nested study exclusions in the rest. -/
+@[expose] public section
+namespace NutriForm.Validation.MealHistory
+open VascularRisk (Vec)
+
+structure Meal where
+  study : String
+  person : Nat
+  session : Nat
+  minute : Nat
+  pre : Float
+  trend : Float
+  carbs : Float
+  delta : Float
+  deriving Inhabited
+
+def studies := ["AZT1D","BUT-CGM","CGMacros","HUPA-UCM"]
+
+def scalar (s : String) : Option Float := do
+  let r ← CLI.parseRat s
+  let v := Float.ofInt r.num / Float.ofNat r.den
+  guard v.isFinite
+  return v
+
+def parse (s : String) : Option Meal := do
+  let [study,id,j,m,a,b,c,d] := s.splitOn "\t" | none
+  let [person,session,minute] ← [id,j,m].mapM String.toNat? | none
+  let [pre,trend,carbs,delta] ← [a,b,c,d].mapM scalar | none
+  guard (studies.contains study && person > 0 && session > 0 && pre > 0 && carbs > 0)
+  return ⟨study,person,session,minute,pre,trend,carbs,delta⟩
+
+abbrev Panel := Array Meal
+abbrev Key := String × Nat
+
+def key (r : Meal) : Key := (r.study,r.person)
+
+def features (r : Meal) : Vec :=
+  #[1,(r.pre-120)/40,r.trend/25,Float.log (1+r.carbs/30)]
+
+def fit (src : Panel) (excluded : String) : Option Vec := do
+  guard (!src.isEmpty && src.all (·.study != excluded))
+  let mut sizes : Std.HashMap Key Nat := {}
+  let mut counts : Std.HashMap String Nat := {}
+  for r in src do
+    let k := key r
+    if !sizes.contains k then counts := counts.insert r.study (1+counts.getD r.study 0)
+    sizes := sizes.insert k (1+sizes.getD k 0)
+  let rows := src.map fun r =>
+    let w := 1 / Float.ofNat (sizes[key r]! * counts[r.study]!)
+    VascularRisk.Row.mk (features r) r.delta w
+  ProcessingCohort.linear rows 10
+
+structure Memory where
+  n : Nat := 0
+  response : Float := 0
+  residual : Float := 0
+  deriving Inhabited
+
+def update (s : Memory) (expected observed : Float) : Memory :=
+  ⟨s.n+1,s.response+observed,s.residual+(observed-expected)⟩
+
+/-- None is the frozen model. Zero prior count gives an unshrunk residual mean. -/
+def forecast (s : Memory) (expected : Float) (prior : Option Nat) : Float :=
+  if s.n == 0 then expected else
+  match prior with
+  | none => expected
+  | some k => expected + s.residual/Float.ofNat (s.n+k)
+
+structure Event where
+  id : Key
+  memory : Memory
+  expected : Float
+  observed : Float
+
+def sequence (data : Panel) (b : Vec) : Option (Array Event) := do
+  guard (!data.isEmpty && b.size == 4)
+  let mut states : Std.HashMap (Key × Nat) (Nat × Memory) := {}
+  let mut events := #[]
+  for r in data do
+    let k := (key r,r.session)
+    let (endTime,mem) := states.getD k (0,{})
+    guard (r.minute ≥ endTime)
+    let expected := (b.zipWith (· * ·) (features r)).sum
+    guard expected.isFinite
+    events := events.push ⟨key r,mem,expected,r.delta⟩
+    states := states.insert k (r.minute+120,update mem expected r.delta)
+  return events
+
+def mean (v : Vec) := v.sum / Float.ofNat v.size
+
+/-- Cluster by person even when an independent recording starts a fresh history. -/
+def aggregate (data : Array Event) (loss : Event → Float) : Vec := Id.run do
+  let mut sums : Std.HashMap Key (Float × Nat) := {}
+  for p in data do
+    let (s,n) := sums.getD p.id (0,0)
+    sums := sums.insert p.id (s+loss p,n+1)
+  return sums.toArray.map fun (_,s,n) => s/Float.ofNat n
+
+def error (k : Option Nat) (e : Event) :=
+  (forecast e.memory e.expected k - e.observed).abs
+
+def tune (train : Panel) (excluded : String) : Option (Option Nat) := do
+  guard (train.all (·.study != excluded))
+  let mut residuals := []
+  for inner in studies.filter (· != excluded) do
+    let b ← fit (train.filter (·.study != inner)) inner
+    let preds ← sequence (train.filter (·.study == inner)) b
+    let eligible := preds.filter (·.memory.n > 0)
+    guard (!eligible.isEmpty)
+    residuals := eligible :: residuals
+  let mut best := none
+  let mut bestLoss := 1.0e12
+  for k in [none,some 50,some 15,some 7,some 3,some 1,some 0] do
+    let value := mean ((residuals.map fun xs => mean (aggregate xs (error k))).toArray)
+    if value < bestLoss then
+      best := k
+      bestLoss := value
+  return best
+
+def report (data : Panel) : Option (List String) := do
+  let mut lines := ["test,prior_meals,history,people,meals,frozen_mae,personal_mae,history_mean_mae,gain,gain_se,people_better"]
+  for mode in ["all","1_to_200g"] do
+    let rows := if mode == "all" then data else data.filter (fun r => 1 ≤ r.carbs && r.carbs ≤ 200)
+    for excluded in studies do
+      let train := rows.filter (·.study != excluded)
+      let k ← tune train excluded
+      let b ← fit train excluded
+      let test ← sequence (rows.filter (·.study == excluded)) b
+      for (label,lo,hi) in [("first",0,0),("updated",1,1000000),("one_to_three",1,3),
+                             ("four_to_nine",4,9),("ten_plus",10,1000000)] do
+        let a := test.filter (fun r => lo ≤ r.memory.n && r.memory.n ≤ hi)
+        let gains := aggregate a (fun e => error none e - error k e)
+        if gains.size < 2 then continue
+        let gain := mean gains
+        let n := Float.ofNat gains.size
+        let se := ((gains.map fun x => (x-gain)*(x-gain)).sum/(n*(n-1))).sqrt
+        let ma := mean (aggregate a (error none))
+        let mb := mean (aggregate a (error k))
+        let past := if lo == 0 then "" else toString (mean (aggregate a fun e =>
+          (e.memory.response/Float.ofNat e.memory.n-e.observed).abs))
+        let name := (k.map toString).getD "frozen"
+        lines := lines ++ [s!"{excluded},{name},{mode}_{label},{gains.size},{a.size},{ma},{mb},{past},{gain},{se},{(gains.filter (· > 0)).size}"]
+  return lines
+
+def run : IO UInt32 := do
+  let file := "data/build/sensor-panel/history.tsv"
+  unless ← System.FilePath.pathExists file do
+    IO.eprintln "Run python3 -B scripts/prepare_meal_history.py"
+    return 2
+  let h :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
+  unless h == "study\tperson\tsession\tminute\tpre\ttrend\tcarbs\tchange" do return 2
+  let mut data := #[]
+  for line in rows do
+    let some r := parse line | return 2
+    data := data.push r
+  let some lines := report data | return 1
+  for line in lines do IO.println line
+  return 0
+
+end NutriForm.Validation.MealHistory
