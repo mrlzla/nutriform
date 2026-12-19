@@ -160,4 +160,36 @@ def splitRows (trainId testId : Study) (assay panel : String) (train test : Arra
         s!"{score.width},{score.intervalScore},{mae}") :: out
   return out.reverse
 
+def adaptationHeader := "train,target,assay,seed,nFit,nSourceCalibration,nLocalCalibration,nTest,rule,style,sourceCoverage,localCoverage,sourceWidth,localWidth,sourceScore,localScore,localBelow,localAbove,gain,pairedSE"
+
+/-- Secondary adaptation experiment. Reuse the identical fitted source model
+    twice, changing only the cutoff. Evaluate both on the same local test rows.
+    The local calibration people are excluded from both scores. -/
+def adaptationRows (trainId testId : Study) (assay : String) (train target : Array CT)
+    (seed : Nat) : Option (List String) := do
+  guard (trainId != testId && valid train && valid target)
+  let (f,c) ← Prediction.partition train.size seed
+  let (hold,localCal) ← Prediction.partition target.size (seed+10000)
+  let m ← fit trainId (← f.mapM fun i => train[i]?)
+  let old ← c.mapM fun i => train[i]?
+  let fresh ← localCal.mapM fun i => target[i]?
+  let test ← hold.mapM fun i => target[i]?
+  let y := test.map (·.finish)
+  let mut out := []
+  for r in rules do
+    for style in [Style.constant,.scaled,.envelope] do
+      if style == .envelope && r != .near then continue
+      let a ← calibrate m r style old
+      let b ← calibrate m r style fresh
+      let sourceBands := test.map fun row => a.predict row.start
+      let localBands := test.map fun row => b.predict row.start
+      let src ← Prediction.evaluate90 sourceBands y
+      let dst ← Prediction.evaluate90 localBands y
+      let diff := (sourceBands.zipWith Band.score90 y).zipWith (· - ·)
+        (localBands.zipWith Band.score90 y)
+      out := (s!"{trainId.label},{testId.label},{assay},{seed},{f.size},{old.size},{fresh.size},{test.size}," ++
+        s!"{r.label},{style.label},{src.coverage},{dst.coverage},{src.width},{dst.width}," ++
+        s!"{src.intervalScore},{dst.intervalScore},{dst.below},{dst.above},{mean diff},{se diff}") :: out
+  return out.reverse
+
 end NutriForm.Validation.CalciumUncertainty

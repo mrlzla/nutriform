@@ -10,7 +10,7 @@ open NutriForm.Validation
 open CalciumUncertainty
 open CLI.Artery (loadTable readCT checked)
 
-def help := "nutriform diet validate uncertainty [points|intervals|tissue|tissue-csv|lesions]"
+def help := "nutriform diet validate uncertainty [points|intervals|adapt|tissue|tissue-csv|lesions]"
 
 abbrev Pairs := Array (Artery.CT × Artery.CT)
 
@@ -48,27 +48,33 @@ def points : IO (List String) := do
           ((pick noctx).filter (·.start == 0))) assay)
   return out
 
-def intervals : IO (List String) := do
+def intervals (adapt : Bool) : IO (List String) := do
   let noctx ← loadTable "noctx" readCT
   let gong ← loadTable "gong" readCT
-  let mut out := [intervalHeader]
+  let mut out := [if adapt then adaptationHeader else intervalHeader]
   for volume in [true,false] do
     let assay := if volume then "volume" else "Agatston"
     for positive in [false,true] do
+      if adapt && positive then continue
       let panel := if positive then "positive" else "all"
       let n := select volume positive noctx
       let g := select volume positive gong
       -- First seed defines the reported split. Others quantify split sensitivity.
       for seed in [624,1031,2027,3041,4001,5021,6011,7043,8039,9059] do
-        out := out ++ (← checked (splitRows .noctx .gong assay panel n g seed) assay)
-        out := out ++ (← checked (splitRows .gong .noctx assay panel g n seed) assay)
+        if adapt then
+          out := out ++ (← checked (adaptationRows .noctx .gong assay n g seed) assay)
+          out := out ++ (← checked (adaptationRows .gong .noctx assay g n seed) assay)
+        else
+          out := out ++ (← checked (splitRows .noctx .gong assay panel n g seed) assay)
+          out := out ++ (← checked (splitRows .gong .noctx assay panel g n seed) assay)
   return out
 
 def report (args : List String) : IO UInt32 := do
   try
     let rows ← match args with
       | ["points"] => points
-      | ["intervals"] => intervals
+      | ["intervals"] => intervals false
+      | ["adapt"] => intervals true
       | ["tissue"] => checked TissueUncertainty.report "tissue"
       | ["tissue-csv"] => checked TissueUncertainty.csv "tissue"
       | ["lesions"] => checked (LesionUncertainty.report
