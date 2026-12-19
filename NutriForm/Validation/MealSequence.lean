@@ -61,38 +61,40 @@ structure Study where
   minutes : Nat
   reference : Arm
   candidates : List Arm
+  exactOrderKnown : Bool
   deriving Repr
 
 /-- All values are published arm means in the source's native unit.
     Ratios cancel the unit within each study. -/
 def studies : List Study :=
   -- Imai 2023 Table 2, both meals consumed over 20 minutes.
-  [⟨"imai_2023", "kyoto", 120, ⟨.cThenPThenV, 140⟩, [⟨.vThenPThenC, 68⟩]⟩,
+  [⟨"imai_2023", "kyoto", 120, ⟨.cThenPThenV, 140⟩, [⟨.vThenPThenC, 68⟩], true⟩,
    -- Lee 2021 Table 3. Combine the two BMI strata using their sample counts.
    ⟨"lee_2021", "imu", 120, ⟨.cThenVP, (14*272.4 + 17*193.2)/31⟩,
      [⟨.vpThenC, (14*122.0 + 17*113.6)/31⟩,
-      ⟨.together, (14*206.2 + 17*160.1)/31⟩]⟩,
+      ⟨.together, (14*206.2 + 17*160.1)/31⟩], true⟩,
    -- Sun et al. PATTERN manuscript Table 1, same design at both windows.
    ⟨"pattern_2020", "singapore", 120, ⟨.cThenVP, 238.37⟩,
-     [⟨.vThenPC, 150.74⟩, ⟨.pThenVC, 127.08⟩, ⟨.vThenPThenC, 127.38⟩, ⟨.together, 168.46⟩]⟩,
+     [⟨.vThenPC, 150.74⟩, ⟨.pThenVC, 127.08⟩, ⟨.vThenPThenC, 127.38⟩, ⟨.together, 168.46⟩], true⟩,
    ⟨"pattern_2020", "singapore", 180, ⟨.cThenVP, 260.76⟩,
-     [⟨.vThenPC, 190.58⟩, ⟨.pThenVC, 178.11⟩, ⟨.vThenPThenC, 178.42⟩, ⟨.together, 198.83⟩]⟩,
+     [⟨.vThenPC, 190.58⟩, ⟨.pThenVC, 178.11⟩, ⟨.vThenPThenC, 178.42⟩, ⟨.together, 198.83⟩], true⟩,
    -- Shukla 2017 Table 2. The together condition was a divided sandwich meal.
-   ⟨"shukla_2017", "cornell", 180, ⟨.cThenVP, 6703.5⟩, [⟨.vpThenC, 3124.7⟩, ⟨.together, 5587.1⟩]⟩,
+   ⟨"shukla_2017", "cornell", 180, ⟨.cThenVP, 6703.5⟩, [⟨.vpThenC, 3124.7⟩, ⟨.together, 5587.1⟩], true⟩,
    -- Shukla 2019 Results. One participant missed the vegetable-first arm.
-   ⟨"shukla_2019", "cornell", 180, ⟨.cThenVP, 187.8⟩, [⟨.vpThenC, 114.9⟩, ⟨.vThenPC, 143.8⟩]⟩,
-   -- Touhamy et al. controlled breakfast, without an inter-course rest interval.
-   ⟨"touhamy_2025", "cornell", 180, ⟨.cThenVP, 8112.0⟩, [⟨.vpThenC, 4053.8⟩]⟩]
+   ⟨"shukla_2019", "cornell", 180, ⟨.cThenVP, 187.8⟩, [⟨.vpThenC, 114.9⟩, ⟨.vThenPC, 143.8⟩], true⟩,
+   -- Touhamy et al. establish carbohydrate first or last at breakfast, but do
+   -- not give the internal vegetable/protein order. Use equivalent features.
+   ⟨"touhamy_2025", "cornell", 180, ⟨.cThenVP, 8112.0⟩, [⟨.vpThenC, 4053.8⟩], false⟩]
 
 /-- Independent transfer checks for a fixed-period crossover and from blood
     sampling to interstitial CGM. Neither source contributes to fitting. -/
 def external : List (String × Study) :=
   [("fixed_period_check",
-     ⟨"shukla_2015", "cornell", 120, ⟨.cThenVP, 7545.0⟩, [⟨.vpThenC, 2001.5⟩]⟩),
+     ⟨"shukla_2015", "cornell", 120, ⟨.cThenVP, 7545.0⟩, [⟨.vpThenC, 2001.5⟩], true⟩),
    ("cgm_transfer", ⟨"choi_2026", "ewha", 120, ⟨.cThenPThenV, 149.28⟩,
-     [⟨.vThenPThenC, 82.53⟩, ⟨.together, 102.65⟩]⟩),
+     [⟨.vThenPThenC, 82.53⟩, ⟨.together, 102.65⟩], true⟩),
    ("cgm_transfer", ⟨"choi_2026", "ewha", 180, ⟨.cThenPThenV, 185.16⟩,
-     [⟨.vThenPThenC, 146.63⟩, ⟨.together, 148.59⟩]⟩)]
+     [⟨.vThenPThenC, 146.63⟩, ⟨.together, 148.59⟩], true⟩)]
 
 structure Model where
   vegetable : Rat
@@ -152,8 +154,9 @@ private def decimal (r : Rat) : String := toString (Float.ofInt r.num / Float.of
 
 private def record (analysis : String) (s : Study) (c : Arm) (name : String) (y : Rat) : String :=
   let actual := observed s.reference c
-  String.intercalate "," [analysis, s.id, toString s.minutes, s.reference.order.label, c.order.label,
-    name, decimal actual, decimal y, decimal (y - actual).abs]
+  let reference := if s.exactOrderKnown then s.reference.order.label else "carb-first"
+  let candidate := if s.exactOrderKnown then c.order.label else "carb-last"
+  String.intercalate "," [analysis, s.id, toString s.minutes, reference, candidate, name, decimal actual, decimal y, decimal (y - actual).abs]
 
 private def scoreStudy (analysis : String) (s : Study) (train : List Study) :
     Option (List String × List Rat) := do
@@ -222,6 +225,7 @@ def predict (minutes : Nat) (reference candidate : Order) : Option Scenario := d
   guard (reference != candidate)
   let source := studies.filter (·.minutes == minutes)
   let support := source.filterMap fun s => do
+    guard s.exactOrderKnown
     let arms := s.reference :: s.candidates
     let r ← arms.find? (·.order == reference)
     let c ← arms.find? (·.order == candidate)
