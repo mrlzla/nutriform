@@ -12,6 +12,7 @@ public import NutriForm.Validation.PlaqueProofs
 public import NutriForm.Validation.DairyMatrixProofs
 public import NutriForm.Validation.OxidationProofs
 public import NutriForm.Validation.ProcessingProofs
+public import NutriForm.Validation.AdaptiveProofs
 public import NutriForm.Food.PlanProofs
 public import NutriForm.Validation.WholeDietProofs
 public import NutriForm.Food.Proofs
