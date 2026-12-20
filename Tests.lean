@@ -1460,3 +1460,13 @@ open NutriForm.Validation
 #guard (AdaptiveIntake.certifiedPredict ⟨10,20,0⟩ {} 1 2000).isNone
 #guard (AdaptiveIntake.certifyPrediction ⟨10,20,30⟩ {} 1 2000 ⟨1999,60⟩).isNone
 end IntakeCertificates
+
+namespace TissueChecks
+open NutriForm.Validation.TissueKinetics
+private def obs : Obs := ⟨"synthetic","one",⟨1,1,[]⟩,2⟩
+#guard (checkFit [((obs,2),1)] 1 1 0).isSome
+#guard (checkFit [((obs,2),1)] 1 1.01 0).isNone
+#guard (checkFit [((obs,2),1)] 1 1 0.1).isNone
+#guard (checkFit [((obs,0),1)] 1 0 4).isNone
+#guard (checkFit [(({obs with change := -2},2),1)] 1 0 4).isSome
+end TissueChecks

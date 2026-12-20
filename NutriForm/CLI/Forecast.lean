@@ -88,8 +88,8 @@ def report (args : List String) : IO UInt32 := do
       | ["intervals"] => intervals false
       | ["adapt"] => intervals true
       | ["turnover"] => checked TurnoverUncertainty.report "turnover"
-      | ["tissue"] => checked TissueUncertainty.report "tissue"
-      | ["tissue-csv"] => checked TissueUncertainty.csv "tissue"
+      | ["tissue"] => checked TissueUncertainty.report.get "tissue"
+      | ["tissue-csv"] => checked TissueUncertainty.csv.get "tissue"
       | ["lesions"] => checked (LesionUncertainty.report
           (← loadTable "lesions" CLI.Artery.readLesion)) "lesions"
       | _ => do IO.eprintln help; return 2

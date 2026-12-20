@@ -8,7 +8,7 @@ public section
 namespace NutriForm.Validation.PancreasTransfer
 
 /-- The part of the weighted sum of squares that depends on the slope. -/
-noncomputable def objective (gg gy slope : ℝ) := gg*slope^2-2*gy*slope
+@[expose] noncomputable def objective (gg gy slope : ℝ) := gg*slope^2-2*gy*slope
 
 private theorem unconstrained (gg gy : ℝ) (positive : 0 < gg) (t : ℝ) :
     objective gg gy (gy/gg) ≤ objective gg gy t := by
@@ -18,7 +18,7 @@ private theorem unconstrained (gg gy : ℝ) (positive : 0 < gg) (t : ℝ) :
     linear_combination 2 * (t - gy/gg) * stationary
   exact sub_nonneg.mp (gap.symm ▸ mul_nonneg positive.le (sq_nonneg _))
 
-private theorem nonnegative (gg gy : ℝ) (positive : 0 < gg) (t : ℝ) (ht : 0 ≤ t) :
+theorem nonnegative (gg gy : ℝ) (positive : 0 < gg) (t : ℝ) (ht : 0 ≤ t) :
     objective gg gy (max 0 (gy/gg)) ≤ objective gg gy t := by
   by_cases h : gy ≤ 0
   · rw [max_eq_left (div_nonpos_of_nonpos_of_nonneg h positive.le)]

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.Sensitivity
 public import NutriForm.Validation.ArteryTransfer
 
 /-! Bounded profile search for effective clocks, with a separate observation
@@ -113,7 +114,38 @@ structure Fit where
   speed : Float
   scale : Float
   mse : Float
+  minimum : Rat
   deriving Repr, Inhabited
+
+/-- Study-weighted moments conditional on the computed tissue signal.
+    The weights, predictions and observed changes are decoded exactly. -/
+structure Moments where
+  xx : Rat
+  xy : Rat
+  yy : Rat
+
+def moments (v : List ((Obs × Float) × Float)) : Option Moments := do
+  let terms ← v.mapM fun ((r,x),w) => do
+    let a ← Sensitivity.binary64 x
+    let b ← Sensitivity.binary64 r.change
+    let weight ← Sensitivity.binary64 w
+    guard (0 < weight)
+    return Moments.mk (weight*a*a) (weight*a*b) (weight*b*b)
+  return ⟨(terms.map Moments.xx).sum,(terms.map Moments.xy).sum,(terms.map Moments.yy).sum⟩
+
+def Moments.optimum (m : Moments) : Rat := max 0 (m.xy/m.xx)
+def Moments.loss (m : Moments) (s : Rat) : Rat := m.xx*s^2 - 2*m.xy*s + m.yy
+
+def checkFit (v : List ((Obs × Float) × Float)) (speed beta mse : Float) : Option Fit := do
+  let m ← moments v
+  let b ← Sensitivity.binary64 beta
+  let e ← Sensitivity.binary64 mse
+  let optimum := m.optimum
+  let loss := m.loss optimum
+  let tol : Rat := 1 / 100000000
+  guard (0 < m.xx ∧ 0 ≤ loss ∧ 0 ≤ b ∧ 0 ≤ e ∧
+    -tol ≤ b-optimum ∧ b-optimum ≤ tol ∧ -tol ≤ e-loss ∧ e-loss ≤ tol)
+  return ⟨speed,beta,mse,loss⟩
 
 def fitAt (t : Target) (rows : List Obs) (speed : Float) (steps := 24) : Option Fit := do
   guard (!rows.isEmpty && rows.all Obs.valid)
@@ -124,13 +156,12 @@ def fitAt (t : Target) (rows : List Obs) (speed : Float) (steps := 24) : Option 
   let beta := max 0 ((v.map fun ((r,x),w) => w*x*r.change).sum / xx)
   let mse := (v.map fun ((r,x),w) => w*sq (r.change-beta*x)).sum
   guard (beta.isFinite && mse.isFinite)
-  return ⟨speed,beta,mse⟩
+  checkFit v speed beta mse
 
 def grid : List Float := [0.0625,0.125,0.25,0.5,1,2,4,8,16]
 
-def bestFit (fits : List Fit) : Option Fit := do
-  let first ← fits.head?
-  return fits.foldl (fun b f => if f.mse < b.mse then f else b) first
+/-- Break exact ties in the original order of the candidate speeds. -/
+def bestFit (fits : List Fit) : Option Fit := fits.minOn? Fit.minimum
 
 def validate (name : String) (t : Target) (train test : List Obs)
     (steps := 24) (wide := false) : Option (List String) := do
@@ -159,7 +190,7 @@ def validate (name : String) (t : Target) (train test : List Obs)
       out := out ++ [s!"  {r.study} {r.arm} visit={r.x.periods.length} observed={r.change} fixed={← predict base r} fit={← predict best r}"]
   return out
 
-def report : Option (List String) := do
+def report : Thunk (Option (List String)) := Thunk.mk fun _ => do
   let mut out := []
   for (steps,wide) in [(24,false),(96,false),(96,true)] do
     for t in [Target.lipid,.cap] do

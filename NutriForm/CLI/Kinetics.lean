@@ -39,7 +39,7 @@ def report (args : List String) : IO UInt32 := do
   try
     let rows ← match args with
       | ["lesions"] => checked (LesionTransitions.report (← loadTable "lesions" CLI.Artery.readLesion)) "lesions"
-      | ["tissue"] => checked TissueKinetics.report "tissue"
+      | ["tissue"] => checked TissueKinetics.report.get "tissue"
       | ["turnover"] => checked TracerKinetics.report "turnover"
       | ["calcium"] => calcium
       | _ => do IO.eprintln help; return 2

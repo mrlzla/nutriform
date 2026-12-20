@@ -9,6 +9,7 @@ public import NutriForm.Validation.SensitivityProofs
 public import NutriForm.Validation.ReplayProofs
 public import NutriForm.Validation.BandProofs
 public import NutriForm.Validation.PredictionProofs
+public import NutriForm.Validation.TissueFitProofs
 public import NutriForm.Validation.MealSequenceProofs
 public import NutriForm.Validation.LesionTransitionProofs
 public import NutriForm.Validation.LongRiskProofs

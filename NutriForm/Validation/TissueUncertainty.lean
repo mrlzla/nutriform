@@ -158,7 +158,7 @@ private def describeStudy (a : Trial) (study : String) : String := Id.run do
     s!"gridAdverseAll={gridAll} gridAdverseAny={gridAny} gridUnanimousMisses={missed} " ++
     s!"gridUnanimousFalseAlarms={falseAlarms} envelopeCoveredRows={envelope}"
 
-public def report : Option (List String) := do
+public def report : Thunk (Option (List String)) := Thunk.mk fun _ => do
   let runs ← trials
   let mut out := [
     "Tissue change conditional on measured exposure. Outer tests are retrospective and held out by study. Observations are published arm-visit summaries.",
@@ -203,7 +203,7 @@ private def csvRow (a : Trial) (r : Row) : String :=
     [if r.deleted.isEmpty then "NA" else toString r.looAdverse,toString r.deleted.length] ++
     rangeColumns r.residualEnvelope)
 
-public def csv : Option (List String) := do
+public def csv : Thunk (Option (List String)) := Thunk.mk fun _ => do
   let runs ← trials
   let header := "grid,target,split,study,arm,visit,years,observed,observed_adverse,training_mean," ++
     "fixed,best,plausible_mean,ensemble_mean,plausible_adverse,plausible_count,grid_adverse,grid_count," ++
