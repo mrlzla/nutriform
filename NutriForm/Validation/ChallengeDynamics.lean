@@ -1,6 +1,7 @@
 module
 public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
+import NutriForm.Validation.ChallengeCheck
 
 /-! Whole-cohort transfer of a glucose-driven C-peptide response during oral challenges. -/
 public section
@@ -104,8 +105,7 @@ private def slope (rows : List Example) (f : Example → Float) : Float :=
   let ss := sumBy rows fun r => f r * f r
   if ss > 0 then max 0 (sumBy rows (fun r => f r * r.observed) / ss) else 0
 
-/-- Exact two-column nonnegative least squares. The optimum is the unconstrained
-    stationary point when feasible, or one of the two single-driver fits. -/
+/-- Numerical two-column NNLS candidate from the unconstrained system and the two boundary fits. -/
 private def fit (rows : List Example) : Fit :=
   let ll := sumBy rows fun r => r.basis.level * r.basis.level
   let dd := sumBy rows fun r => r.basis.rate * r.basis.rate
@@ -122,6 +122,19 @@ private def fit (rows : List Example) : Fit :=
     if f.level ≥ 0 && f.rate ≥ 0 then f else boundary
   else boundary
 
+/-- Check the fit on the actual binary64 basis and response used by this report. -/
+private def verifiedFit (rows : List Example) : Option Fit := do
+  let f := fit rows
+  let inputs := rows.map fun r => (⟨r.basis.level, r.basis.rate, r.observed⟩ : ChallengeNNLS.Row Float)
+  let _ ← ChallengeNNLS.verify inputs ⟨f.level, f.rate⟩
+  return f
+
+private def verifiedSlope (rows : List Example) (feature : Example → Float) : Option Float := do
+  let a := slope rows feature
+  let inputs := rows.map fun r => (⟨feature r, 0, r.observed⟩ : ChallengeNNLS.Row Float)
+  let _ ← ChallengeNNLS.verify inputs ⟨a, 0⟩
+  return a
+
 private def cosine (rows : List Example) : Float :=
   (sumBy rows fun r => r.basis.level * r.basis.rate) /
     ((sumBy rows fun r => r.basis.level^2) * (sumBy rows fun r => r.basis.rate^2)).sqrt
@@ -129,21 +142,20 @@ private def cosine (rows : List Example) : Float :=
 private def mean (rows : List Example) (f : Example → Float) : Float :=
   sumBy rows f / Float.ofNat rows.length
 
-private def calibrationLine (train : String) (scale : Float) (rows : List Example) : String :=
-  let f := fit rows
+private def calibrationLine (train : String) (scale : Float) (rows : List Example)
+    (f : Fit) : Option String := do
   let ids := (rows.map (·.person)).eraseDups
-  let leaveOne := ids.map fun person => fit (rows.filter (·.person != person))
+  let leaveOne ← ids.mapM fun person => verifiedFit (rows.filter (·.person != person))
   let bounds := fun (select : Fit → Float) =>
     leaveOne.foldl (fun (lo, hi) x => (min lo (select x), max hi (select x))) (select f, select f)
   let (levelMin, levelMax) := bounds (·.level)
   let (rateMin, rateMax) := bounds (·.rate)
-  s!"{train},{scale},{ids.length},{f.level},{f.rate},{cosine rows},{levelMin},{levelMax},{rateMin},{rateMax}"
+  return s!"{train},{scale},{ids.length},{f.level},{f.rate},{cosine rows},{levelMin},{levelMax},{rateMin},{rateMax}"
 
 private def scoreLines (train test schedule : String) (scale : Float) (source target : List Example)
-    (pooled : Bool := true) : Array String := Id.run do
-  let f := fit source
-  let levelOnly : Fit := ⟨slope source (·.basis.level), 0⟩
-  let currentSlope := slope source (·.currentGlucose)
+    (f : Fit) (pooled : Bool := true) : Option (Array String) := do
+  let levelOnly : Fit := ⟨← verifiedSlope source (·.basis.level), 0⟩
+  let currentSlope ← verifiedSlope source (·.currentGlucose)
   let sourceMean := fun row : Example => mean (source.filter (·.minute == row.minute)) (·.observed)
   let models : List (String × (Example → Float)) := [
     ("fasting", fun _ => 0), ("source-time-mean", sourceMean),
@@ -175,15 +187,15 @@ structure TimeHoldout where
 
 /-- Fit individual gains at 30 and 60 min, then assess the unseen 120 min
     measurement. Each person's later measured glucose still drives the model. -/
-private def bathTimeHoldout (dense : List Example) (scale : Float) : Array String := Id.run do
+private def bathTimeHoldout (dense : List Example) (scale : Float) : Option (Array String) := do
   let mut results := #[]
   for person in (dense.map (·.person)).eraseDups do
     let rows := dense.filter (·.person == person)
     let [early, previous, target] := rows | continue
     unless early.minute == 30 && previous.minute == 60 && target.minute == 120 do continue
     let training := [early, previous]
-    let f := fit training
-    let levelOnly : Fit := ⟨slope training (·.basis.level), 0⟩
+    let f ← verifiedFit training
+    let levelOnly : Fit := ⟨← verifiedSlope training (·.basis.level), 0⟩
     results := results.push (⟨target.observed, previous.observed, levelOnly.predict target,
       f.predict target, f⟩ : TimeHoldout)
   if results.isEmpty then return #[]
@@ -204,6 +216,10 @@ private def bathTimeHoldout (dense : List Example) (scale : Float) : Array Strin
 
 private def scheduleError : IO UInt32 := do
   IO.eprintln "Expected complete 0/30/120 min profiles in both cohorts"
+  return 2
+
+private def fitError : IO UInt32 := do
+  IO.eprintln "C-peptide nonnegative least-squares certificate failed"
   return 2
 
 def run : IO UInt32 := do
@@ -232,19 +248,30 @@ def run : IO UInt32 := do
     unless hallExamples.length == 2 * (hall.toList.map (·.person)).eraseDups.length &&
         bathExamples.length == 2 * (bath.toList.map (·.person)).eraseDups.length &&
         hallExamples.length ≥ 4 && bathExamples.length ≥ 4 do return ← scheduleError
-    fits := fits.push (calibrationLine "hall-ogtt" scale hallExamples)
-    fits := fits.push (calibrationLine "bath-meal" scale bathExamples)
-    scores := scores ++ scoreLines "hall-ogtt" "bath-meal" "common" scale hallExamples bathExamples
-    scores := scores ++ scoreLines "bath-meal" "hall-ogtt" "common" scale bathExamples hallExamples
+    let some hallFit := verifiedFit hallExamples | return ← fitError
+    let some bathFit := verifiedFit bathExamples | return ← fitError
+    let some hallCalibration := calibrationLine "hall-ogtt" scale hallExamples hallFit | return ← fitError
+    let some bathCalibration := calibrationLine "bath-meal" scale bathExamples bathFit | return ← fitError
+    fits := (fits.push hallCalibration).push bathCalibration
+    let some hallScores := scoreLines "hall-ogtt" "bath-meal" "common" scale
+      hallExamples bathExamples hallFit | return ← fitError
+    let some bathScores := scoreLines "bath-meal" "hall-ogtt" "common" scale
+      bathExamples hallExamples bathFit | return ← fitError
+    scores := scores ++ hallScores ++ bathScores
     let some denseExamples := examples dense denseTimes scale | return ← scheduleError
-    future := future ++ bathTimeHoldout denseExamples scale
+    let some timeScores := bathTimeHoldout denseExamples scale | return ← fitError
+    future := future ++ timeScores
     if scale == 1 then
       let pairedSparse := bathExamples.filter (fun r => complete.contains r.person)
       let pairedDense := denseExamples.filter (·.minute != 60)
-      scores := scores ++ scoreLines "hall-ogtt" "bath-meal" "paired-common" scale hallExamples pairedSparse
-      scores := scores ++ scoreLines "hall-ogtt" "bath-meal" "paired-dense" scale hallExamples pairedDense
       let minute60 := denseExamples.filter (·.minute == 60)
-      scores := scores ++ scoreLines "hall-ogtt" "bath-meal" "dense-60" scale hallExamples minute60 false
+      let some sparseScores := scoreLines "hall-ogtt" "bath-meal" "paired-common" scale
+        hallExamples pairedSparse hallFit | return ← fitError
+      let some denseScores := scoreLines "hall-ogtt" "bath-meal" "paired-dense" scale
+        hallExamples pairedDense hallFit | return ← fitError
+      let some minute60Scores := scoreLines "hall-ogtt" "bath-meal" "dense-60" scale
+        hallExamples minute60 hallFit false | return ← fitError
+      scores := scores ++ sparseScores ++ denseScores ++ minute60Scores
   unless future.size > 1 do
     IO.eprintln "Expected dense Bath profiles with measured C-peptide at 30, 60 and 120 min"
     return 2

@@ -12,6 +12,8 @@ public import NutriForm.Validation.MediationRegressionProofs
 public import NutriForm.Validation.RidgeProofs
 public import NutriForm.Validation.LogisticProofs
 public import NutriForm.Validation.TracerProofs
+public import NutriForm.Validation.ChallengeProofs
+public import NutriForm.Validation.DisposalProofs
 public import NutriForm.Validation.AdiposeGridProofs
 public import NutriForm.Validation.PersonalMassProofs
 public import NutriForm.Validation.VerifiedLinearProofs

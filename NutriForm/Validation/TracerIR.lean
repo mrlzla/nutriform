@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.DisposalCheck
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 public import NutriForm.Validation.Sensitivity
@@ -214,15 +215,26 @@ def profile (day : Session) : Parameters := Id.run do
     if p.loss < best.loss then best := p
   return best
 
+/-- All selection and checks use only the day session. -/
+def certifiedProfiles (day : Session) : Option (Parameters × Parameters) := do
+  let rows ← Disposal.decode day.level day.rd
+  let fixed := conditional day 330
+  let best := profile day
+  let _ ← Disposal.verify rows [330] fixed.k fixed.basal fixed.reserve
+  let _ ← Disposal.verify rows Disposal.grid best.k best.basal best.reserve
+  return (fixed,best)
+
 def nightReport (data : Array Pair) : Option (Array String) := do
   guard (data.size == 24 && (data.map (·.id)).toList.eraseDups.length == 24 &&
     (data.filter (·.group == "MASLD")).size == 12)
   let mut out := #["group,stage,n,at_grid_limit,zero_reserve,zero_basal,median_k_pmol_l,copy_day_mae,fixed_k_mae,personal_mae,personal_bias,gain_vs_fixed,paired_se"]
+  let profiles ← data.mapM fun p => do
+    let (fixed,best) ← certifiedProfiles p.day
+    return (p,fixed,best)
   for label in ["all","MASLD","control"] do
-    let rows := data.filter fun p => label == "all" || p.group == label
-    let fitRows := rows.map fun p => (p,conditional p.day 330,profile p.day)
+    let fitRows := profiles.filter fun (p,_,_) => label == "all" || p.group == label
     let ks := (fitRows.map fun (_,_,p) => p.k).qsort (· < ·)
-    let n := rows.size
+    let n := fitRows.size
     let median := (ks[n/2-1]! + ks[n/2]!)/2
     let edges := (ks.filter fun x => x == 10 || x == 2000).size
     let flat := (fitRows.filter fun (_,_,p) => p.reserve == 0).size

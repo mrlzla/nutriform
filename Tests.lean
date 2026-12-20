@@ -1397,3 +1397,18 @@ open NutriForm.Validation.Logistic
 #guard (predict ⟨#[0,0],⟨1,1,1,1⟩⟩ #[1,1]).isNone
 #guard (predict ⟨#[0,0],⟨1,1,1,1⟩⟩ #[1]).isNone
 end LogisticTests
+
+namespace NonnegativeTests
+open NutriForm.Validation
+private def sample : List (ChallengeNNLS.Row Float) := [⟨1,0,2⟩,⟨0,1,-1⟩]
+#guard (ChallengeNNLS.verify sample ⟨2,0⟩).isSome
+#guard (ChallengeNNLS.verify sample ⟨2,1⟩).isNone
+#guard (ChallengeNNLS.verify sample ⟨2.00001,0⟩).isNone
+#guard (ChallengeNNLS.verify sample ⟨1/0,0⟩).isNone
+#guard (Disposal.verify [(10,3),(20,18/5),(30,19/5)] [10,20] 10 2 2).isSome
+#guard (Disposal.verify [(10,3),(20,18/5),(30,19/5)] [20] 10 2 2).isNone
+#guard (Disposal.verify [(10,3),(20,18/5),(30,19/5)] [10] 10 2 2.001).isNone
+#guard (Disposal.decode #[1,2,3] #[1,2]).isNone
+#guard (PersonalMass.fit []).isNone
+#guard (AdiposeLong.fit #[] "Bath").isNone
+end NonnegativeTests
