@@ -1,0 +1,17 @@
+study	phase	interval	people	frozen_source	person_holdout
+Bath	fasting	entry-first	50	1	1
+Bath	fasting	entry-second	43	0	1
+Bath	fasting	first-second	41	0	1
+Bath	meal-0-30	entry-first	47	0	1
+Bath	meal-0-30	entry-second	41	0	1
+Bath	meal-0-30	first-second	40	0	1
+Bath	meal-0-120	entry-first	47	0	1
+Bath	meal-0-120	entry-second	41	0	1
+Bath	meal-0-120	first-second	40	0	1
+UPF	fasting	entry-first	18	1	0
+UPF	fasting	entry-second	19	0	0
+UPF	fasting	first-second	18	0	0
+LCLF	fasting	entry-first	15	1	0
+LCLF	fasting	entry-second	15	0	0
+LCLF	fasting	first-second	14	0	0
+Luukkonen	fasting	entry-first	10	1	0

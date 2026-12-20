@@ -5,9 +5,9 @@ import pandas as pd
 from prepare_challenge_dynamics import bath_source, CACHE
 from prepare_feeding_panel import archive, read, require
 from prepare_tracer_ir import book, BUILD
+from study_registry import adipose_meals, validate_counts
 
 ROOT = Path(__file__).resolve().parents[1] / "data/build/intervention-ir"
-MINUTES = [0, 15, 30, 45, 60, 90, 120]
 COLUMNS = ["study","person","base_g","base_i","base_f","base_c","prior_g","prior_i","prior_f","prior_c",
            "prior_g120","fat_kg","fat_change_kg","weight_change_kg","carb_share","liver","later_g",
            "later_i","later_g120","later_f"]
@@ -100,22 +100,33 @@ def bath(d):
                r[524]*18,r[493]/6,r[530]*18,r[652]]
 
 
-def meal_panel(d):
+def meal_panel(d, minutes):
     # Absolute FFA values are used only as within-visit ratios in Lean.
     for j,(_,r) in enumerate(d.iterrows(),1):
         for visit,start,fa in [(0,475,634),(1,493,652)]:
-            for k,t in enumerate(MINUTES):
+            for k,t in enumerate(minutes):
                 yield ["Bath",j,visit,t,r[start+k]/6,r[fa+k],r[(568 if visit==0 else 590)+k]]
     BUILD.mkdir(parents=True,exist_ok=True)
     w = book("cold.xlsx")["Figure 2"]
     for visit,base in [(0,7),(1,24)]:
         for j in range(1,10):
             require(w.cell(base+j-1,1).value==j,"Cold visit ID mismatch")
-            for k,t in enumerate(MINUTES):
+            for k,t in enumerate(minutes):
                 for i in (15,41):
                     require(w.cell(base-1,i+k).value==f"T{t}","Cold timing mismatch")
                 yield ["Cold",j,visit,t,w.cell(base+j-1,15+k).value,
                        w.cell(base+j-1,41+k).value,None]
+
+
+def validate_meal_panel(meal, studies):
+    require(not meal.duplicated(["study", "person", "visit", "minute"]).any(), "Nonunique meals")
+    validate_counts(studies, ("study",), meal[["study", "person"]]
+                    .drop_duplicates().to_dict("records"), "Adipose meal panel")
+    minutes = studies[0]["minutes"]
+    expected = {(visit, minute) for visit in (0, 1) for minute in minutes}
+    for key, group in meal.groupby(["study", "person"]):
+        observed = set(group[["visit", "minute"]].itertuples(index=False, name=None))
+        require(observed == expected, f"{key}: incomplete visits or unexpected meal minutes")
 
 
 def main():
@@ -126,13 +137,13 @@ def main():
     require(not panel.duplicated(["study","person"]).any(),"Nonunique people")
     require(panel.groupby("study").size().to_dict()=={"Bath":39,"UPF":18,"LCLF":14},"Unexpected visit counts")
     panel.to_csv(ROOT/"panel.tsv",sep="\t",index=False,na_rep="NA",float_format="%.9f")
-    meal = pd.DataFrame(meal_panel(d),columns=["study","person","visit","minute","insulin","ffa","glycerol"])
+    studies = adipose_meals()
+    meal = pd.DataFrame(meal_panel(d, studies[0]["minutes"]),columns=["study","person","visit","minute","insulin","ffa","glycerol"])
     for col in ["insulin","ffa","glycerol"]:
         meal[col] = pd.to_numeric(meal[col],errors="coerce")
     good = (meal.insulin.gt(0)&meal.ffa.gt(0)).groupby([meal.study,meal.person]).transform("all")
     meal = meal[good]
-    require(not meal.duplicated(["study","person","visit","minute"]).any(), "Nonunique meals")
-    require(meal.groupby("study").size().to_dict()=={"Bath":574,"Cold":112},"Unexpected meal grid")
+    validate_meal_panel(meal, studies)
     meal.to_csv(ROOT/"meals.tsv",sep="\t",index=False,na_rep="NA",float_format="%.9f")
     print("Sequential complete cases",panel.groupby("study").person.count().to_dict())
     print("Complete FFA challenges",meal.groupby("study").person.nunique().to_dict())

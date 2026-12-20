@@ -1,5 +1,8 @@
 module
 public import NutriForm.Validation.SequentialMediation
+meta import NutriForm.Validation.SequentialMediation
+public import NutriForm.Validation.StudyRegistry
+meta import NutriForm.Validation.StudyRegistry
 
 /-! Standardize a shift of an entire intermediate panel. Do not assign a
     causal order to markers measured together. With an outcome linear in
@@ -14,20 +17,24 @@ structure Design where
   key : Path
   markers : List String
 
-def plans : List Design := [
-  ⟨⟨"Bath","lower_carb",28,84,"","homa"⟩,["nefa","peptide","insulin"]⟩,
-  ⟨⟨"Bath","lower_sugar",28,84,"","homa"⟩,["nefa","peptide","insulin"]⟩,
-  ⟨⟨"Bath","lower_carb",28,84,"","homa"⟩,["weight","nefa"]⟩,
-  ⟨⟨"Bath","lower_sugar",28,84,"","homa"⟩,["weight","nefa"]⟩,
-  ⟨⟨"Bath","lower_carb",28,84,"","homa"⟩,["cgm_mean","cgm_cv"]⟩,
-  ⟨⟨"Hall","lower_carb",7,14,"","homa"⟩,["cgm_mean","cgm_cv"]⟩,
-  ⟨⟨"Breakfast","fasting",7,42,"","homa"⟩,["cgm_mean","cgm_peak"]⟩,
-  ⟨⟨"Breakfast","fasting",7,42,"","adipose_si"⟩,["cgm_mean","cgm_peak"]⟩,
-  ⟨⟨"Framingham","lower_carb",70,140,"","lpir"⟩,["weight","leptin","tg"]⟩,
-  ⟨⟨"Edinburgh","exercise_first",7,42,"","ogis"⟩,["session_fat"]⟩,
-  ⟨⟨"Edinburgh","exercise_first",21,42,"","ogis"⟩,["weight","peak_fat"]⟩,
-  ⟨⟨"Hall","lower_carb",7,14,"","homa"⟩,["weight"]⟩,
-  ⟨⟨"Bath","lower_carb",7,28,"","homa"⟩,["weight"]⟩]
+def jointRegistry : Except String (List Design) := do
+  let name := "joint-mediation.tsv"
+  let plans ← StudyRegistry.read name (include_str "../../data/curated/studies/joint-mediation.tsv")
+    ["study","contrast","day_m","day_y","mediators","outcome"] fun fields => do
+      let [s,c,m,y,ks,o] := fields | none
+      let [early,horizon] ← [m,y].mapM String.toNat? | none
+      let markers := ks.splitOn "+"
+      let key := Path.mk s c early horizon "" o
+      guard ([s,c,o].all StudyRegistry.token && markers.all StudyRegistry.token &&
+        StudyRegistry.unique markers id && markers.all (fun k => {key with marker := k}.valid))
+      return ⟨key,markers⟩
+  unless StudyRegistry.unique plans (fun p => (p.key,p.markers.mergeSort)) do
+    throw s!"{name}: repeated joint pathway"
+  return plans
+
+#guard jointRegistry.isOk
+
+def plans : List Design := jointRegistry.toOption.getD []
 
 structure Person where
   active : Bool

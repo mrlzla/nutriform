@@ -6,6 +6,7 @@ import pandas as pd
 from prepare_challenge_dynamics import bath_source, CACHE
 from prepare_feeding_panel import archive, read, require
 from prepare_causal_diet import framingham
+from study_registry import TRIAL_ARM, trial_design, validate_counts
 
 OUT = Path(__file__).resolve().parents[1] / "data/build/causal"
 META = ["study", "person", "arm", "week", "same_draw"]
@@ -30,7 +31,11 @@ def hall():
         fat = read(z,"deltabc")
         liver = read(z,"liver")
         menu = read(z,"foodsnackday")
-    require(roster.index.is_unique and roster.firstdiet.value_counts().to_dict()=={"LC":10,"LF":6},
+    arms, _ = trial_design()
+    labels = {"low": "LC", "high": "LF"}
+    first_counts = {labels[arm["arm"]]: arm["people"]
+                    for arm in arms if arm["study"] == "Hall" and arm["week"] == 2}
+    require(roster.index.is_unique and roster.firstdiet.value_counts().to_dict() == first_counts,
             "Unexpected first assignments")
     first = menu[menu.day.eq(1)].set_index("id").diet
     require(first.reindex(roster.index).eq(roster.firstdiet).all(),"First diet mismatch")
@@ -71,8 +76,7 @@ def bath():
     CACHE.mkdir(exist_ok=True,parents=True)
     raw = pd.read_excel(bath_source(),sheet_name="Sheet1",header=None)
     arms = raw.iloc[7:,2].map({"LOWCHO":"low","MODSUG":"high","LOWSUG":"sugar"})
-    require(arms.value_counts().to_dict()=={"low":22,"high":20,"sugar":18} and
-            raw.iloc[7:,1].is_unique,"Bath roster")
+    require(arms.notna().all() and raw.iloc[7:,1].is_unique,"Bath roster")
     # Column numbers are zero-based. Check visit, assay and unit before using values.
     spec = {
         "weight":([16,25,34],"Body mass (kg)","kg",1),
@@ -116,10 +120,24 @@ def fs():
         yield pack("Framingham",r.person,r.arm,20,pairs)
 
 
+def validate_panel(frame):
+    arms, _ = trial_design()
+    require(not frame.duplicated(["study", "person", "week"]).any(), "Duplicate trial assignment")
+    records = frame[META].to_dict("records")
+    validate_counts(arms, TRIAL_ARM, records, "Trial panel")
+    persons = {(row["study"], row["week"], row["person"]): row["arm"] for row in records}
+    previous = {(arm["study"], arm["week"], arm["arm"]): arm["prior_week"] for arm in arms}
+    for row in records:
+        study, week, person, arm = (row["study"], row["week"], row["person"], row["arm"])
+        prior = previous[study, week, arm]
+        require(not prior or persons.get((study, prior, person)) == arm,
+                f"{study} week {week} participant {person}: missing matching assignment at week {prior}")
+
+
 def main():
     OUT.mkdir(exist_ok=True,parents=True)
     df = pd.DataFrame([*hall(),*bath(),*fs()],columns=HEADER)
-    require(len(df)==300 and not df.duplicated(["study","person","week"]).any(),"Duplicate or lost rows")
+    validate_panel(df)
     values = df.iloc[:,len(META):].stack().dropna()
     require(values.map(math.isfinite).all() and (values>=0).all(),"Invalid concentrations")
     df.to_csv(OUT/"panel.tsv",index=False,sep="\t",na_rep="NA",float_format="%.9f")

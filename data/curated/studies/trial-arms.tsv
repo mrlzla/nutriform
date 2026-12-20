@@ -1,0 +1,12 @@
+study	week	arm	people	prior_week
+Hall	2	low	10	0
+Hall	2	high	6	0
+Bath	4	low	22	0
+Bath	4	high	20	0
+Bath	4	sugar	18	0
+Bath	12	low	22	4
+Bath	12	high	20	4
+Bath	12	sugar	18	4
+Framingham	20	low	57	0
+Framingham	20	moderate	53	0
+Framingham	20	high	54	0

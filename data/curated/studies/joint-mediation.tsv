@@ -1,0 +1,14 @@
+study	contrast	day_m	day_y	mediators	outcome
+Bath	lower_carb	28	84	nefa+peptide+insulin	homa
+Bath	lower_sugar	28	84	nefa+peptide+insulin	homa
+Bath	lower_carb	28	84	weight+nefa	homa
+Bath	lower_sugar	28	84	weight+nefa	homa
+Bath	lower_carb	28	84	cgm_mean+cgm_cv	homa
+Hall	lower_carb	7	14	cgm_mean+cgm_cv	homa
+Breakfast	fasting	7	42	cgm_mean+cgm_peak	homa
+Breakfast	fasting	7	42	cgm_mean+cgm_peak	adipose_si
+Framingham	lower_carb	70	140	weight+leptin+tg	lpir
+Edinburgh	exercise_first	7	42	session_fat	ogis
+Edinburgh	exercise_first	21	42	weight+peak_fat	ogis
+Hall	lower_carb	7	14	weight	homa
+Bath	lower_carb	7	28	weight	homa

@@ -2,6 +2,8 @@ module
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 public import NutriForm.Validation.Sensitivity
+public import NutriForm.Validation.StudyRegistry
+meta import NutriForm.Validation.StudyRegistry
 
 /-! Repeated standardized meal challenges. Source fits use first visits only.
     The second visit tests both forecasts from the earlier meal and conditional
@@ -11,7 +13,33 @@ namespace NutriForm.Validation.AdiposeLong
 open MealHistory (scalar mean)
 open VascularRisk (Vec)
 
-def grid := #[0,15,30,45,60,90,120]
+structure Study where
+  name : String
+  people : Nat
+  glycerolCheck : Bool
+  minutes : List Nat
+
+def registry : Except String (List Study) := do
+  let name := "adipose-meals.tsv"
+  let studies ← StudyRegistry.read name (include_str "../../data/curated/studies/adipose-meals.tsv")
+    ["study","people","glycerol_check","minutes"] fun fields => do
+      let [s,n,g,t] := fields | none
+      let people ← n.toNat?
+      let check ← StudyRegistry.flag g
+      let times ← (t.splitOn "+").mapM String.toNat?
+      guard (StudyRegistry.token s && people ≥ 2 && times.length ≥ 2 && times.head? == some 0 &&
+        (times.zip times.tail).all (fun (t,u) => t < u))
+      return ⟨s,people,check,times⟩
+  let [first,last] := studies | throw s!"{name}: expected two transfer cohorts"
+  unless StudyRegistry.unique studies Study.name && first.minutes == last.minutes do
+    throw s!"{name}: need distinct cohorts on a common meal grid"
+  return studies
+
+#guard registry.isOk
+
+def studies := registry.toOption.getD []
+
+def grid := ((studies.head?).map (·.minutes)).getD [] |>.toArray
 
 structure Draw where
   study : String
@@ -27,13 +55,13 @@ def parse (line : String) : Option Draw := do
   let [s,n,j,t,i,f,g] := line.splitOn "\t" | none
   let p ← n.toNat?
   let visit ← j.toNat?
-  let glucoseTime ← t.toNat?
+  let minute ← t.toNat?
   let insulin ← scalar i
   let fatty ← scalar f
   let glycerol ← if g == "NA" then some none else some <$> scalar g
-  guard (["Bath","Cold"].contains s && visit ≤ 1 && p > 0 && grid.contains glucoseTime &&
+  guard (studies.any (·.name == s) && visit ≤ 1 && p > 0 && grid.contains minute &&
     insulin > 0 && fatty > 0 && glycerol.all (· > 0))
-  return ⟨s,p,visit,glucoseTime,insulin,fatty,glycerol⟩
+  return ⟨s,p,visit,minute,insulin,fatty,glycerol⟩
 
 structure Visit where
   insulin : Vec
@@ -50,20 +78,22 @@ structure Visits where
 def suppression (values : Vec) : Vec :=
   values.map fun x => (100.0 : Float)*((1.0 : Float)-x/values[0]!)
 
-def prepare (rows : Array Draw) : Option (Array Visits) := do
+def checkedPrepare (rows : Array Draw) : Except String (Array Visits) := do
   let mut result := #[]
-  for s in ["Bath","Cold"] do
-    let group := rows.filter (·.study == s)
+  for study in studies do
+    let group := rows.filter (·.study == study.name)
     let ids := (group.map (·.person)).toList.eraseDups
     for p in ids do
-      let visits ← [0,1].mapM fun j => do
+      let readVisit := fun (j : Nat) => do
         let v := (group.filter fun x => x.person == p && x.visit == j).qsort (·.minute < ·.minute)
-        guard (v.map (·.minute) == grid)
+        unless v.map (·.minute) == grid do
+          throw s!"{study.name} participant {p}, visit {j}: expected minutes {grid}, found {v.map (·.minute)}"
         let gly := (v.mapM Draw.glycerol).map suppression
         return Visit.mk (v.map (·.insulin)) (suppression (v.map (·.ffa))) gly
-      let [first,last] := visits | none
-      result := result.push ⟨s,first,last⟩
+      result := result.push ⟨study.name, ← readVisit 0, ← readVisit 1⟩
   return result
+
+def prepare (rows : Array Draw) : Option (Array Visits) := (checkedPrepare rows).toOption
 
 structure Parameters where
   halfRise : Float
@@ -138,7 +168,7 @@ def fit (src : Array Visits) (excluded : String) (lags := tauGrid) : Option Para
 
 def error (y pred : Vec) (last : Bool) : Float :=
   if last then (y.back! - pred.back!).abs
-  else (y.zipWith (fun a b => (a-b).abs) pred).sum / 6
+  else (y.zipWith (fun a b => (a-b).abs) pred).sum / (grid.size - 1).toFloat
 
 abbrev se := NutriForm.Statistics.seMean
 
@@ -152,25 +182,29 @@ structure Forecast where
 
 def header := "train,test,marker,scope,method,train_n,test_n,half_rise,tau,mean_local_k,local_k_edges,mae_pp,gain_vs_copy,paired_se"
 
-def report (rows : Array Visits) : Option (Array String) := do
+def checkedReport (rows : Array Visits) : Except String (Array String) := do
   let mut out := #[header]
-  for test in ["Cold","Bath"] do
+  for study in studies do
+    let test := study.name
     let src := rows.filter (·.study != test)
     let group := rows.filter (·.study == test)
-    let p ← fit src test
+    let some p := fit src test | throw s!"{test}: held-out study lag fit or certification failed"
     let usual := (Array.range grid.size).map fun j => mean (src.map (fun x => x.before.ffa[j]!))
     for gly in [false,true] do
-      if gly && test == "Cold" then continue
+      if gly && !study.glycerolCheck then continue
+      let marker := if gly then "glycerol_check" else "ffa"
       let mut forecasts := #[]
-      for r in group do
+      for (r, index) in group.toList.zipIdx do
         let old := if gly then r.before.glycerol else some r.before.ffa
         let next := if gly then r.after.glycerol else some r.after.ffa
         let some y := next | continue
         let some x := old | continue
-        let personal ← fit #[r] "local" [p.tau]
+        let some personal := fit #[r] "local" [p.tau]
+          | throw s!"{test}, {marker}, challenge {index + 1}: first-visit fit or certification failed"
         forecasts := forecasts.push (Forecast.mk y x (trajectory personal r.before.insulin)
           (trajectory p r.after.insulin) (trajectory personal r.after.insulin) personal.halfRise)
-      guard (forecasts.size ≥ 2)
+      unless forecasts.size ≥ 2 do
+        throw s!"{test}, {marker}: need at least two paired challenges, found {forecasts.size}"
       let ks := forecasts.map Forecast.localK
       let edges := (ks.filter fun v => v == 1 || v == 200).size
       for last in [false,true] do
@@ -180,22 +214,43 @@ def report (rows : Array Visits) : Option (Array String) := do
         for (label,f) in all do
           let losses := forecasts.map fun r => error r.outcome (f r) last
           let gains := (forecasts.map fun r => error r.outcome r.prior last).zipWith (· - ·) losses
-          let marker := if gly then "glycerol_check" else "ffa"
-          let scope := if last then "minute120" else "postmeal"
+          let scope := if last then s!"minute{grid.back!}" else "postmeal"
           let key := s!"{src[0]!.study},{test},{marker},{scope},{label},{src.size},{forecasts.size}"
           out := out.push s!"{key},{p.halfRise},{p.tau},{mean ks},{edges},{mean losses},{mean gains},{se gains}"
   return out
 
+def report (rows : Array Visits) : Option (Array String) := (checkedReport rows).toOption
+
 def run : IO UInt32 := do
   let file ← NutriForm.Paths.data "build/intervention-ir/meals.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Prepare the intervention records with scripts/prepare_intervention_ir.py"
+    IO.eprintln s!"{file}: missing meal panel. Run scripts/prepare_intervention_ir.py"
     return 2
-  let head :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-  unless head == "study\tperson\tvisit\tminute\tinsulin\tffa\tglycerol" do return 2
-  let some data := (rows.toArray.mapM parse).bind prepare | return 2
-  let some scores := report data | return 1
-  for line in scores do IO.println line
-  return 0
+  let columns := "study\tperson\tvisit\tminute\tinsulin\tffa\tglycerol"
+  let lines ← IO.FS.lines file
+  unless lines[0]? == some columns do
+    IO.eprintln s!"{file}:1: expected TSV columns {columns}"
+    return 2
+  let mut draws := #[]
+  for i in [1:lines.size] do
+    let some draw := parse lines[i]! | do
+      IO.eprintln s!"{file}:{i + 1}: invalid meal draw. Check study, visit, minute, identifier and concentrations."
+      return 2
+    draws := draws.push draw
+  let data ← match checkedPrepare draws with
+    | .error msg => do
+      IO.eprintln s!"{file}: {msg}"
+      return 2
+    | .ok data => pure data
+  for study in studies do
+    let count := data.countP (·.study == study.name)
+    unless count == study.people do
+      IO.eprintln s!"{file}: {study.name}: expected {study.people} paired challenges, found {count}"
+      return 2
+  match checkedReport data with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok scores =>
+    for line in scores do IO.println line
+    return 0
 
 end NutriForm.Validation.AdiposeLong

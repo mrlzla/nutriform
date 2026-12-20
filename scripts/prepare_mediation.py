@@ -8,6 +8,7 @@ from prepare_feeding_panel import archive, read, require
 from prepare_causal_panel import hall
 from prepare_challenge_dynamics import bath_source, CACHE
 from prepare_causal_diet import framingham
+from study_registry import MEDIATION_PATH, joint_paths
 
 ROOT = Path(__file__).resolve().parents[1] / "data/build"
 OUT = ROOT / "mediation"
@@ -17,13 +18,14 @@ HEADER = ["study","contrast","person","assigned","day_m","day_y","mediator","out
           "weight0","m0","m1","y0","y1","insulin0","insulin1"]
 
 
-KEY = ["study","contrast","day_m","day_y","mediator","outcome"]
+KEY = list(MEDIATION_PATH)
 
 
 def schedule():
     plan = pd.read_table(ROOT.parent/"curated/studies/mediation-paths.tsv")
     require(not plan.duplicated(KEY).any() and plan.day_m.gt(0).all()
             and plan.day_m.lt(plan.day_y).all(), "Invalid mediation schedule")
+    joint_paths(set(plan[KEY].itertuples(index=False, name=None)))
     return plan
 
 

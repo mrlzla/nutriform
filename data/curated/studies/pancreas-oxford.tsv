@@ -1,0 +1,13 @@
+panel	group	session	stage	people	linked_people
+reference	MASLD	paired	basal	12	0
+reference	MASLD	paired	low	12	0
+reference	MASLD	paired	high	12	0
+reference	Ctrl	paired	basal	12	0
+reference	Ctrl	paired	low	12	0
+reference	Ctrl	paired	high	12	0
+weight	MASLD	day	basal	11	10
+weight	MASLD	day	low	11	10
+weight	MASLD	day	high	11	10
+weight	MASLD	night	basal	11	10
+weight	MASLD	night	low	11	10
+weight	MASLD	night	high	11	10

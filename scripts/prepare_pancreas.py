@@ -10,10 +10,20 @@ from openpyxl import load_workbook
 from prepare_challenge_dynamics import CACHE as BATH_CACHE, bath_source
 from prepare_feeding_panel import archive, read
 from prepare_tracer_ir import BUILD as CLAMPS, book, oxford
+from study_registry import (ASSAY_INTERVALS, ASSAY_KEY, CLAMP_KEY, OXFORD_KEY,
+                            pancreas_assays, pancreas_clamps, pancreas_oxford, validate_counts)
 
 BUILD = Path(__file__).resolve().parents[1] / "data/build"
 OUT = BUILD / "pancreas"
 ASSAYS = ["glucose", "peptide", "insulin"]
+ASSAY_HEADER = ["study", "person", "phase", "interval",
+                *(f"{v}_{t}" for t in ("start", "end") for v in ASSAYS)]
+CLAMP_HEADER = ["study", "person", "visit", "dose_increment", "low_insulin", "high_insulin"]
+OXFORD_STAGE_HEADER = ["group", "person", "stage", "peptide_day", "peptide_night",
+                       "isr_day", "isr_night", "insulin_day", "insulin_night",
+                       "clearance_day", "clearance_night", "gain_day", "gain_night"]
+OXFORD_WEIGHT_HEADER = ["person", "session", "stage", "linked", "isr_before", "isr_after",
+                        "insulin_before", "insulin_after"]
 BATH_NAMES = {"Glucose": "glucose", "C-peptide": "peptide", "Insulin": "insulin"}
 BATH_UNITS = {"Glucose": "mmol/L", "C-peptide": "pg/mL", "Insulin": "pmol/L"}
 BATH_VISITS = ["Baseline", "Week 4", "Week 12"]
@@ -34,8 +44,7 @@ def triplet(row):
 
 
 def contrast_rows(study, person, phase, assays):
-    for interval, before, after in [("entry-first", 0, 1), ("entry-second", 0, 2),
-                                    ("first-second", 1, 2)]:
+    for interval, (before, after) in ASSAY_INTERVALS.items():
         if before in assays and after in assays:
             yield study, person, phase, interval, *assays[before], *assays[after]
 
@@ -213,12 +222,9 @@ def oxford_weight_loss(figure, reference):
     reference_profiles = {
         tuple(reference.cell(3 + p, 1 + offset).value for offset in range(6)): p for p in range(12)
     }
-    linked = 0
     for p in range(11):
         baseline = tuple(figure.cell(3 + p, 132 + offset).value for offset in range(6))
         ref = reference_profiles.get(baseline)
-        if ref is not None:
-            linked += 1
         for session, session_label in enumerate(["day", "night"]):
             if ref is not None:
                 # The two figures use different ISR scaling. For ten exact
@@ -233,7 +239,6 @@ def oxford_weight_loss(figure, reference):
                 c, d = baseline[offset], figure.cell(3 + p, 138 + offset).value
                 require(min(a, b, c, d) > 0, "Invalid Oxford follow-up data")
                 yield p + 1, session_label, name, int(ref is not None), a, b, c, d
-    require(linked == 10, "Unexpected Oxford baseline cross-panel matching")
 
 def save(name, header, rows):
     with (OUT / name).open("w", newline="") as output:
@@ -243,6 +248,43 @@ def save(name, header, rows):
             writer.writerow([f"{v:.9f}" if isinstance(v, float) else v for v in row])
 
 
+def validate_assays(frame):
+    require(not frame.duplicated([*ASSAY_KEY, "person"]).any(), "Duplicate pancreas assay record")
+    validate_counts(pancreas_assays(), ASSAY_KEY, frame.to_dict("records"), "Pancreas assays")
+
+
+def validate_clamps(frame):
+    require(not frame.duplicated([*CLAMP_KEY, "person"]).any(), "Duplicate pancreas clamp visit")
+    plan = pancreas_clamps()
+    validate_counts(plan, CLAMP_KEY, frame.to_dict("records"), "Pancreas clamps")
+    dose = {(row["study"], row["visit"]): row["dose_increment"] for row in plan}
+    entry = set(frame.loc[frame.visit == "entry", ["study", "person"]]
+                .itertuples(index=False, name=None))
+    for study, person, visit, increment in frame[
+        ["study", "person", "visit", "dose_increment"]
+    ].itertuples(index=False, name=None):
+        require((study, person) in entry, f"{study} participant {person}: missing entry clamp")
+        require(increment == dose[study, visit], f"{study} {visit}: unexpected insulin dose increment")
+
+
+def validate_oxford(stages, weight):
+    plan = pancreas_oxford()
+    reference = stages.assign(panel="reference", session="paired")
+    weight_plan = [row for row in plan if row["panel"] == "weight"]
+    weight_group, = {row["group"] for row in weight_plan}
+    followup = weight.assign(panel="weight", group=weight_group)
+    for frame, design in [(reference, [p for p in plan if p["panel"] == "reference"]),
+                          (followup, weight_plan)]:
+        require(not frame.duplicated([*OXFORD_KEY, "person"]).any(), "Duplicate Oxford profile")
+        validate_counts(design, OXFORD_KEY, frame.to_dict("records"), "Oxford profiles")
+    require(followup.linked.isin([0, 1]).all(), "Invalid Oxford linkage flag")
+    require(followup.groupby("person").linked.nunique().eq(1).all(),
+            "Inconsistent Oxford linkage across visits")
+    linked = [{**row, "people": row["linked_people"]} for row in weight_plan]
+    validate_counts(linked, OXFORD_KEY, followup[followup.linked == 1].to_dict("records"),
+                    "Linked Oxford profiles")
+
+
 def main():
     OUT.mkdir(exist_ok=True, parents=True)
     # The source download functions cache the original bytes and verify SHA-256.
@@ -250,22 +292,18 @@ def main():
     (BUILD / "feeding").mkdir(exist_ok=True, parents=True)
     assays = [*bath(), *nih("UPF"), *nih("LCLF"), *luukkonen()]
     clamp_rows = list(clamps())
-    require(len(clamp_rows) == 72, "Unexpected clamp visit count")
+    validate_assays(pd.DataFrame(assays, columns=ASSAY_HEADER))
+    validate_clamps(pd.DataFrame(clamp_rows, columns=CLAMP_HEADER))
     oxford_book = book("oxford_s3.xlsx")
     source = oxford_book["Fig. 5"]
     clearance_rows = list(oxford_clearance(source, oxford_book["Fig. S4"]))
     weight_rows = list(oxford_weight_loss(oxford_book["Fig. 7"], source))
-    require(len(clearance_rows) == 72 and len(weight_rows) == 66, "Unexpected Oxford profile count")
-    save("oxford-stages.tsv", ["group", "person", "stage", "peptide_day", "peptide_night",
-                             "isr_day", "isr_night", "insulin_day", "insulin_night",
-                             "clearance_day", "clearance_night", "gain_day", "gain_night"],
-         clearance_rows)
-    save("oxford-weight.tsv", ["person", "session", "stage", "linked", "isr_before", "isr_after",
-                             "insulin_before", "insulin_after"], weight_rows)
-    save("assays.tsv", ["study", "person", "phase", "interval",
-                        *(f"{v}_{t}" for t in ("start", "end") for v in ASSAYS)], assays)
-    save("clamps.tsv", ["study", "person", "visit", "dose_increment", "low_insulin", "high_insulin"],
-         clamp_rows)
+    validate_oxford(pd.DataFrame(clearance_rows, columns=OXFORD_STAGE_HEADER),
+                    pd.DataFrame(weight_rows, columns=OXFORD_WEIGHT_HEADER))
+    save("oxford-stages.tsv", OXFORD_STAGE_HEADER, clearance_rows)
+    save("oxford-weight.tsv", OXFORD_WEIGHT_HEADER, weight_rows)
+    save("assays.tsv", ASSAY_HEADER, assays)
+    save("clamps.tsv", CLAMP_HEADER, clamp_rows)
     frame = pd.DataFrame(assays)
     print(frame.groupby([0, 2, 3]).size().to_string())
 

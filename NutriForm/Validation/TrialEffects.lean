@@ -1,6 +1,8 @@
 module
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
+public import NutriForm.Validation.StudyRegistry
+meta import NutriForm.Validation.StudyRegistry
 
 /-! Randomized diet contrasts. One assignment per person per trial.
     A complete-case estimate needs an additional missingness assumption. -/
@@ -31,14 +33,74 @@ structure Row where
   values : Array (Option Float)
   deriving Inhabited
 
+structure Arm where
+  study : String
+  week : Nat
+  arm : String
+  people : Nat
+  priorWeek : Nat
+  deriving Inhabited
+
+structure Design where
+  study : String
+  week : Nat
+  active : String
+  control : String := "high"
+  deriving Inhabited
+
+def armRegistry : Except String (List Arm) := do
+  let name := "trial-arms.tsv"
+  let arms ← StudyRegistry.read name (include_str "../../data/curated/studies/trial-arms.tsv")
+    ["study","week","arm","people","prior_week"] fun fields => do
+      let [s,w,a,n,p] := fields | none
+      let [w,n,p] ← [w,n,p].mapM String.toNat? | none
+      guard (StudyRegistry.token s && StudyRegistry.token a && w > p && n ≥ 3)
+      return ⟨s,w,a,n,p⟩
+  unless StudyRegistry.unique arms (fun a => (a.study,a.week,a.arm)) do
+    throw s!"{name}: duplicate study, week and arm"
+  for a in arms do
+    if a.priorWeek > 0 && !arms.any (fun prior => prior.study == a.study &&
+        prior.arm == a.arm && prior.week == a.priorWeek && prior.people == a.people) then
+      throw s!"{name}: {a.study} week {a.week} {a.arm} has no matching prior roster"
+  return arms
+
+def designRegistry : Except String (List (Design × String)) := do
+  let name := "trial-contrasts.tsv"
+  let arms ← armRegistry
+  let found := fun s w a => arms.any (fun x => x.study == s && x.week == w && x.arm == a)
+  let plans ← StudyRegistry.read name
+    (include_str "../../data/curated/studies/trial-contrasts.tsv")
+    ["study","week","active","control","family"] fun fields => do
+      let [s,w,a,c,f] := fields | none
+      let w ← w.toNat?
+      guard (a != c && ["primary","secondary"].contains f && found s w a && found s w c)
+      return (⟨s,w,a,c⟩,f)
+  unless StudyRegistry.unique plans (fun (d,_) =>
+      (d.study,d.week,if d.active < d.control then (d.active,d.control) else (d.control,d.active))) do
+    throw s!"{name}: repeated contrast"
+  unless ["primary","secondary"].all (fun f => plans.any (fun p => p.2 == f)) &&
+      arms.all (fun a => plans.any (fun (d,_) => d.study == a.study && d.week == a.week &&
+        (d.active == a.arm || d.control == a.arm))) do
+    throw s!"{name}: missing contrast family or registered arm"
+  return plans
+
+#guard armRegistry.isOk
+#guard designRegistry.isOk
+
+def registeredArms := armRegistry.toOption.getD []
+
+def primary : List Design := (designRegistry.toOption.getD []).filterMap
+  fun (d,f) => if f == "primary" then some d else none
+
+def secondary : List Design := (designRegistry.toOption.getD []).filterMap
+  fun (d,f) => if f == "secondary" then some d else none
+
 def parse (line : String) : Option Row := do
   let s :: n :: a :: t :: same :: xs := line.splitOn "\t" | none
   let id ← n.toNat?
   let w ← t.toNat?
   guard (id > 0 && ["0","1"].contains same && xs.length == 2*markers.length+tissue.length)
-  guard ((s == "Hall" && w == 2 && ["low","high"].contains a) ||
-    (s == "Bath" && (w == 4 || w == 12) && ["low","high","sugar"].contains a) ||
-    (s == "Framingham" && w == 20 && ["low","moderate","high"].contains a))
+  guard (registeredArms.any fun arm => arm.study == s && arm.week == w && arm.arm == a)
   let v ← xs.toArray.mapM fun x => if x == "NA" then some none else some <$> scalar x
   guard (v.all fun z => z.all (· ≥ 0))
   return ⟨s,id,a,w,same == "1",v⟩
@@ -58,45 +120,49 @@ def Row.measure (r : Row) (name : String) (post : Bool) : Option Float := do
   guard (markers.contains name)
   field (markers.idxOf name)
 
-structure Design where
-  study : String
-  week : Nat
-  active : String
-  control : String := "high"
-  deriving Inhabited
-
-def primary : List Design := [⟨"Hall",2,"low","high"⟩,⟨"Bath",4,"low","high"⟩,
-  ⟨"Framingham",20,"low","high"⟩]
-
-def secondary : List Design := [⟨"Bath",12,"low","high"⟩,⟨"Bath",4,"sugar","high"⟩,
-  ⟨"Bath",12,"sugar","high"⟩,⟨"Framingham",20,"moderate","high"⟩]
-
 def Design.rows (d : Design) (data : Array Row) :=
   data.filter fun r => r.study == d.study && r.week == d.week &&
     (r.arm == d.active || r.arm == d.control)
 
-def valid (data : Array Row) : Bool := Id.run do
-  if data.size != 300 || (data.map fun r => (r.study,r.week,r.person)).toList.eraseDups.length != data.size then return false
-  for (s,w,a,n) in [("Hall",2,"low",10),("Hall",2,"high",6),("Bath",4,"low",22),
-      ("Bath",4,"high",20),("Bath",4,"sugar",18),("Framingham",20,"low",57),
-      ("Framingham",20,"moderate",53),("Framingham",20,"high",54)] do
-    if (data.filter fun r => r.study == s && r.week == w && r.arm == a).size != n then return false
-  for r in data.filter (fun r => r.study == "Bath" && r.week == 4) do
-    unless data.any (fun y => y.study == r.study && y.week == 12 && y.person == r.person && y.arm == r.arm) do
-      return false
-  return true
+def validate (data : Array Row) : Except String Unit := do
+  let arms ← armRegistry
+  let mut seen : Std.HashMap (String × Nat × Nat) String := {}
+  for r in data do
+    let key := (r.study,r.week,r.person)
+    if seen.contains key then
+      throw s!"{r.study} week {r.week} participant {r.person}: duplicate trial record"
+    unless arms.any (fun a => a.study == r.study && a.week == r.week && a.arm == r.arm) do
+      throw s!"{r.study} week {r.week}: unregistered trial arm {r.arm}"
+    seen := seen.insert key r.arm
+  for a in arms do
+    let group := data.filter fun r => r.study == a.study && r.week == a.week && r.arm == a.arm
+    unless group.size == a.people do
+      throw s!"{a.study} week {a.week} {a.arm}: expected {a.people} people, found {group.size}"
+    if a.priorWeek > 0 then
+      for r in group do
+        unless seen[(r.study,a.priorWeek,r.person)]? == some r.arm do
+          throw s!"{r.study} week {r.week} participant {r.person}: missing matching assignment at week {a.priorWeek}"
+
+def valid (data : Array Row) : Bool := (validate data).isOk
 
 def load : IO (Option (Array Row)) := do
   let path ← NutriForm.Paths.data "build/causal/panel.tsv"
   unless ← System.FilePath.pathExists path do
-    IO.eprintln "Prepare the released trial records with scripts/prepare_causal_panel.py"
+    IO.eprintln s!"{path}: missing trial panel. Run scripts/prepare_causal_panel.py"
     return none
-  let h :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless h == header do return none
-  return do
-    let data ← lines.toArray.mapM parse
-    guard (valid data)
-    return data
+  let lines ← IO.FS.lines path
+  unless lines[0]? == some header do
+    IO.eprintln s!"{path}:1: expected TSV columns {header}"
+    return none
+  let mut data := #[]
+  for i in [1:lines.size] do
+    let some r := parse lines[i]! | do
+      IO.eprintln s!"{path}:{i + 1}: invalid trial record. Check study, week, arm, identifier and measurements."
+      return none
+    data := data.push r
+  match validate data with
+  | .error msg => IO.eprintln s!"{path}: {msg}"; return none
+  | .ok () => return some data
 
 structure Observation where
   active : Bool
@@ -180,19 +246,25 @@ def describe (d : Design) (e : String) (rows : Array Row) (obs : Sample) : Optio
   let arms := s!"{pre a},{pre c},{post a},{post c},{post a-post c}"
   return s!"{key},{arms},{gap},{se},{fit.adjusted},{variance.sqrt},{fit.slope},{tipping}"
 
-def report (data : Array Row) : Option (Array String) := do
+def checkedReport (data : Array Row) : Except String (Array String) := do
   let mut out := #[effectHeader]
   for d in primary ++ secondary do
     for e in outcomes do
       let sample := paired d e data
       if sample.isEmpty then continue
-      out := out.push (← describe d e data sample)
+      let some result := describe d e data sample
+        | throw s!"{d.study} week {d.week}, {d.active} vs {d.control}, {e}: adjusted fit or within-arm jackknife failed (active={ (arm sample true).size }, control={ (arm sample false).size })"
+      out := out.push result
   return out
+
+def report (data : Array Row) : Option (Array String) := (checkedReport data).toOption
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some scores := report data | return 1
-  for s in scores do IO.println s
-  return 0
+  match checkedReport data with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok scores =>
+    for s in scores do IO.println s
+    return 0
 
 end NutriForm.Validation.TrialEffects
