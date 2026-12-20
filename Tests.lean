@@ -1222,3 +1222,24 @@ def after : AdiposeLong.Visit := ⟨#[12,35,45,55,42,37,35],#[0,10,25,30,35,40,4
   return a.halfRise == b.halfRise && a.tau == b.tau) == some true
 
 end InterventionTests
+
+namespace TrialTests
+open Validation TrialEffects
+
+def sampleA : Sample := #[⟨true,1,6⟩,⟨true,2,7⟩,⟨true,3,8⟩,⟨false,4,4⟩,⟨false,5,5⟩,⟨false,6,6⟩]
+def translated (k : Float) := sampleA.map fun r => {r with y := r.y+k}
+#guard (estimate sampleA).any (fun b => b.adjusted == 5 && b.slope == 1)
+#guard (estimate (translated 50)).any (fun b => b.adjusted == 5)
+#guard (estimate (sampleA.map (fun r => {r with active := !r.active}))).any (·.adjusted == -5)
+#guard (estimate (arm sampleA true)).isNone
+#guard (DietTransport.predict #[⟨"Bath",sampleA⟩] "Bath" #[1,2]).isNone
+#guard (DietTransport.predict #[⟨"Bath",sampleA⟩,⟨"Bath",sampleA⟩] "Hall" #[1]).isNone
+#guard (DietTransport.predict #[⟨"Bath",sampleA⟩] "Hall" #[]).isNone
+#guard (DietTransport.predict #[⟨"Bath",sampleA⟩] "Hall" #[2,3]).any
+  (fun p => p.constant == 5 && p.standardized == 5 && p.support == 0)
+#guard (CausalExternal.wang [] []).isNone
+#guard (CausalExternal.keto []).isNone
+#guard (TrialEffects.parse "Hall\t1\tlow\t2\t1").isNone
+#guard (PrediabetesTrial.parse "1\tOther\t2\t3").isNone
+#guard (TrialEffects.valid #[]) == false
+end TrialTests
