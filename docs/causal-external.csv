@@ -1,0 +1,9 @@
+test,outcome,unit,training_trials,observed_mean_shift,source_mean_shift,prediction_abs_error,zero_abs_error,gain_vs_zero
+KETO-MINOX,bcaa,umol_l,Hall+Bath,44.247928,191.231620,146.983692,44.247928,-102.735764
+KETO-MINOX,leucine,umol_l,Hall+Bath,8.476483,51.596524,43.120041,8.476483,-34.643557
+KETO-MINOX,isoleucine,umol_l,Hall+Bath,4.902895,28.391343,23.488449,4.902895,-18.585554
+KETO-MINOX,valine,umol_l,Hall+Bath,30.868550,111.243752,80.375202,30.868550,-49.506652
+Wang,liver,pct_points,Hall,0.900000,-0.491749,1.391749,0.900000,-0.491749
+Wang,weight,kg,Hall+Bath+Framingham,-0.700000,-1.747164,1.047164,0.700000,-0.347164
+Wang,fat,kg,Hall+Bath,0.200000,-0.990068,1.190068,0.200000,-0.990068
+Wang,glucose,mg_dl,Hall+Bath,-3.600000,-8.911765,5.311765,3.600000,-1.711765
