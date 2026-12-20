@@ -31,4 +31,13 @@ theorem fit_sound {rows f} (h : fit rows = some f) :
   obtain ⟨_,hf,c,checked,rfl⟩ := h
   exact ⟨hf,c,checkFit_sound checked⟩
 
+/-- Joint fits and excluded-study early regressions use this entry point. -/
+theorem ols_sound {xs y b} (h : ols xs y = some b) :
+    NutriForm.Statistics.leastSquares xs y = some b ∧
+    ∃ c : Regression.Certificate b.size, certified xs y b c := by
+  simp only [ols,bind,Option.bind_eq_some_iff] at h
+  obtain ⟨_,_,_,_,checked⟩ := h
+  obtain ⟨qr,p,c,hp,ha⟩ := Regression.verifiedOLS_sound checked
+  exact ⟨qr,c,p,hp,ha⟩
+
 end NutriForm.Validation.SequentialMediation

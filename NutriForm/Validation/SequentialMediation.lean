@@ -184,7 +184,7 @@ abbrev dot := NutriForm.Statistics.dot
 def ols (xs : Array Vec) (y : Vec) : Option Vec := do
   let first ← xs[0]?
   guard (y.size > first.size + 1)
-  NutriForm.Statistics.leastSquares xs y
+  Regression.verifiedOLS xs y
 
 structure Fit where
   mediator : Vec
@@ -215,8 +215,11 @@ def candidate (rows : Panel) : Option Fit := do
   let xs := rows.map fun r => design r.x r.active
   let m := rows.map Case.m
   let y := rows.map Case.change
-  let alpha ← ols xs m
-  let reduced ← ols xs y
+  -- Check all three vectors together in checkFit, including the recovered
+  -- full outcome vector. Avoid certifying the first two twice.
+  guard (rows.size > (← xs[0]?).size + 1)
+  let alpha ← NutriForm.Statistics.leastSquares xs m
+  let reduced ← NutriForm.Statistics.leastSquares xs y
   let u := m.zipWith (fun v x => v-dot alpha x) xs
   let v := y.zipWith (fun a x => a-dot reduced x) xs
   let s := dot u u

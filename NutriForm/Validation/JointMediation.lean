@@ -88,23 +88,27 @@ def uncertainty (rows : Array Person) (interact : Bool) : Option Vec := do
 
 def header := "study,contrast,day_m,day_y,mediator,outcome,active,control,interaction,y00,y10,y01,y11,total,direct_control_m,indirect_active,indirect_control,direct_active_m,se_total,se_direct_control_m,se_indirect_active,se_indirect_control,se_direct_active_m"
 
-def report (gs : Array Group) : Option (Array String) := do
+def report (gs : Array Group) : Except String (Array String) := do
   let mut out := #[header]
   let showVec := fun (v : Vec) => String.intercalate "," (v.toList.map toString)
   for plan in plans do
-    let rows ← merge gs plan
     let key := {plan.key with marker := String.intercalate "+" plan.markers}
+    let some rows := merge gs plan | throw s!"{key.label}: unmatched mediation rows"
     let n := rows.countP (·.active)
     for interaction in [false,true] do
-      let y ← potential rows interaction
-      let se ← uncertainty rows interaction
+      let some y := potential rows interaction
+        | throw s!"{key.label}, interaction={interaction}: joint fit or certification failed"
+      let some se := uncertainty rows interaction
+        | throw s!"{key.label}, interaction={interaction}: leave-one-out fit or certification failed"
       let info := s!"{key.label},{n},{rows.size-n},{interaction}"
       out := out.push s!"{info},{showVec y},{showVec (effects y)},{showVec se}"
   return out
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some scores := report data | return 1
-  for s in scores do IO.println s
-  return 0
+  match report data with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok scores =>
+    for s in scores do IO.println s
+    return 0
 end NutriForm.Validation.JointMediation
