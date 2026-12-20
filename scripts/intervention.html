@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Longitudinal interventions</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:35px 5%;font:16px/1.53 system-ui;background:#faf9f5;color:#183636}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p,footer{color:#486164;max-width:86ch;margin:8px 0 16px}
+h2{font-size:20px;margin:12px 0 0}section{border-top:1px solid #bfd0ca;margin:18px 0;padding-top:6px}
+nav,.pick,.key{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:170px;max-width:100%;font-size:13px;font-weight:600}select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+aside{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;margin:18px 0;color:#693f19}
+label[hidden]{display:none}footer{font-size:13px;margin:20px auto;color:#52655e}a{color:#006358}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:16px 0}
+.legend span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;background:var(--ink)}
+.bar{display:grid;grid-template-columns:119px 1fr 54px;gap:5px 13px;align-items:center;margin:20px 0;font-size:14px}
+.bar strong{grid-row:span 3}.bar i{display:block;height:11px;background:var(--ink);border-radius:1px}
+.bar b{font-size:13px;line-height:1;font-weight:550;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:600px){body{padding:21px 4%}table,button,select{font-size:13px}.bar{grid-template-columns:86px 1fr 48px;gap:5px 8px}label{min-width:132px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; LONGITUDINAL STUDIES</small>
+<h1>Do extra biomarkers improve forecasts?</h1>
+<p>Explore what the model learned from earlier visits and what happened when it predicted a measurement in another study. Each table labels the comparison and its units.</p>
+<nav aria-label="Analysis"></nav>
+<div class="pick">
+<label>Outcome<select id="target"><option value="homa1_ir">HOMA1-IR</option><option value="glucose120_mg_dl">Two-hour glucose · mg/dL</option><option value="fasting_ffa_mmol_l">Fasting free fatty acids · mmol/L</option></select></label>
+<label>Training penalty<select id="penalty"><option>10</option><option>3</option><option>30</option></select></label>
+<label>Early clamp samples<select id="sample"><option value="week2_complete">All matched observations</option><option value="week2_complete_M_above_0.01">Exclude near-zero M</option></select></label>
+</div>
+<article aria-live="polite"></article>
+<footer>These exploratory comparisons use overlapping study populations. The results cannot diagnose insulin resistance or determine an individual’s ideal diet.
+<a href="https://github.com/mrlzla/nutriform/blob/main/docs/INTERVENTIONS.md">Methods, study sources and limitations</a></footer>
+</main>
+<script>
+const data=__DATA__, $=q=>document.querySelector(q), f=x=>Number(x).toFixed(3);
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const table=(heads,rows)=>'<div class="scroller"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const part=(head,note,body)=>'<section><h2>'+head+'</h2><p>'+note+'</p>'+body+'</section>';
+const palette=['#8b9fa7','#bc7244','#007761'];
+const legend=names=>'<div class="legend">'+names.map((n,i)=>'<span style="--ink:'+palette[i]+'">'+safe(n)+'</span>').join('')+'</div>';
+const bars=rows=>{
+ const max=Math.max(...rows.flatMap(r=>r.slice(1).map(Number)));
+ return rows.map(([n,...r])=>'<div class="bar"><strong>'+safe(n)+'</strong>'+r.map((v,i)=>'<i style="width:'+100*v/max+'%;--ink:'+palette[i]+'"></i><b>'+f(v)+'</b>').join('')+'</div>').join('');
+};
+const groups=(rows,key)=>[...new Set(rows.map(r=>r[key]))].map(k=>rows.filter(r=>r[key]===k));
+const number=(rows,model,key='mae')=>rows.find(r=>r.model===model)[key];
+const metric=(rows,model,key)=>f(number(rows,model,key));
+let page=0;
+function render(){
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(page===i)));
+ for(const item of document.querySelectorAll('select')) item.parentElement.hidden=page!==(item.id==='sample'?3:0);
+ let html='';
+ if(page===0){
+ const target=$('#target').value,penalty=+$('#penalty').value;
+ const series=groups(data.forward.filter(r=>r.sample==='all'&&r.target===target&&+r.penalty===penalty),'test');
+ const rows=series.map(a=>[a[0].test+' · '+a[0].test_n,['carry','diet','joint'].map(k=>number(a,k))]);
+ html=part('Next visit · '+$('#target').selectedOptions[0].text,'Mean absolute error on 71 people across three excluded studies. Each line names the test study and its sample size. Shorter is better.',
+ legend(['Last value','History, diet and weight','Add adipose and pancreatic markers'])+bars(rows.map(([n,v])=>[n,...v])))+
+ part('Which addition helped?', 'Each column shows mean absolute error. The last column gives the paired standard error of the gain from adding both sets of markers to the diet model.',
+ table(['Held out','History','Diet','Add adipose','Add pancreas','Both','Gain SE'],series.map(a=>[a[0].test,...['history','diet','diet_adipose','diet_pancreas','joint'].map(m=>metric(a,m)),metric(a,'joint','paired_se') ])))+
+ '<aside>UPF compared processed and unprocessed menus. LCLF compared low-carb and low-fat menus. Bath tested three diets over 12 weeks. Only the two inpatient trials used an oral glucose drink at follow-up.</aside>';
+ }else if(page===1){
+ const liver=groups(data.ectopic.filter(r=>r.analysis==='all_sources'),'held_out');
+ const muscle=groups(data.ectopic.filter(r=>r.endpoint==='muscle_homa2'),'held_out');
+ const compare=rs=>table(['Held out','People','No change','Prior index','Add fat'],rs.map(a=>[a[0].held_out.replaceAll('_',' '),a[0].test_n,...['no_change','entry_homa','entry_homa_and_lipid'].map(m=>metric(a,m))]));
+ const lip=groups(data.lipids.filter(r=>r.analysis==='held_out_participant'&&r.sample==='all'),'test_study');
+ html=part('Liver fat · four excluded studies','Error in log HOMA1-IR change. The forecasts use only entry measurements.',compare(liver))+
+ part('Muscle fat · groups within MISTY','Error in log HOMA2 change. Training and testing use opposite intervention groups within the same study.',compare(muscle))+
+ part('Muscle lipid signals','Errors in log resistance change for held-out people. This comparison uses changes measured during the same interval.',
+ table(['Study','People','No change','Fatty acids','DAG + ceramide'],lip.map(a=>[a[0].test_study,a[0].test_people,...['no_change','NEFA','DAG_ceramide'].map(m=>metric(a,m,'mae_log_resistance'))])))+
+ '<aside>One near-zero baseline clamp measurement dominates the surgery group. The two studies used different lipid assays and endpoints. See the report for the sensitivity analysis.</aside>';
+ }else if(page===2){
+ const rows=groups(data.adipose.filter(r=>r.marker==='ffa'&&r.scope==='postmeal'),'test');
+ const clamp=groups(data.pancreas.map(r=>({...r,session:r.test+' · '+r.visit})),'session');
+ html=part('Fatty acid suppression after a meal','Error in percentage points on a second meal visit. The prior fit uses earlier insulin only. The final column uses insulin measured during the new meal.',
+ table(['Test','People','Copy last','Prior fit','Concurrent personal fit'],rows.map(a=>[a[0].test,a[0].test_n,...['prior_visit','prior_insulin_fit','concurrent_personal'].map(m=>f(a.find(r=>r.method===m).mae_pp))])))+
+ part('Insulin response to an infusion','Error in pmol/L for high-stage insulin. Both slope models use the low-stage measurement in the test session. The personal slope uses the same person’s earlier clamp.',
+ table(['Test','People','Copy earlier high','Other-study slope','Personal slope'],clamp.map(a=>[a[0].session,a[0].people,...['carry-entry-high','other-study-dose-gain','carry-entry-dose-gain'].map(m=>metric(a,m,'mae_pmol_l'))])))+
+ '<aside>Circulating fatty acids depend on both release and uptake. The insulin slope also depends on secretion. Neither measurement isolates a single tissue process.</aside>';
+ }else if(page===3){
+ const a=groups(data.surgery.filter(r=>r.sample===$('#sample').value),'held_out_week');
+ const rows=a.map(g=>['Week '+g[0].held_out_week,...['copy_week2_M','calibrated_prior_M','prior_M_plus_NEFA_and_insulin_changes'].map(m=>number(g,m,'mae_M'))]);
+ html=part('Glucose disposal after surgery','Mean absolute error on the study’s clamp M scale. Each forecast holds out the participant being evaluated. Follow-up data from other people in the same study train each model.',
+ legend(['Copy week 2','Calibrated prior clamps','Add fatty acids and insulin'])+bars(rows))+
+ part('Matched early measurements','All columns use the same participants within a row.',
+ table(['Horizon','People','Copy week 2','Prior clamps','Add blood markers'],rows.map(([n,...v],i)=>[n,a[i][0].people,...v.map(f)])))+
+ '<aside>This is a within-study test. Changes after surgery may follow a different course after a dietary intervention.</aside>';
+ }else{
+ const a=data.ward.filter(r=>r.sample==='all'&&r.model==='combined');
+ html=part('Comparison with the previous ward model','One feeding trial trains the model and the other tests it. Each outcome is scored on its own index scale. The combined model adds carbohydrate share, fatty acids, fat change and C-peptide measures.',
+ table(['Outcome','Test','People','Carry','Previous','Combined','Gain ± SE'],a.map(r=>[r.target.replace('_',' '),r.test,r.test_n,f(r.carry_mae),f(r.previous_mae),f(r.model_mae),f(r.gain_vs_previous)+' ± '+f(r.se_vs_previous)])))+
+ '<aside>Positive gain means lower error. The added measurements increased Matsuda index error in both trials.</aside>';
+ }
+ $('article').innerHTML=html;
+}
+['Diet follow-up','Tissue lipids','Fatty acids & insulin','After surgery','Ward comparison'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{page=i;render()};$('nav').append(b);
+});
+document.querySelectorAll('select').forEach(s=>s.onchange=render);render();
+</script>
+</html>
