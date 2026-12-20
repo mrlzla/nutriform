@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
@@ -44,7 +45,7 @@ def report (train test : Array Lab) : Option (Array String) := do
   let mut out := #["train,test,train_n,test_n,model,mae_mg_dl,bias_mg_dl,gain_vs_mean,paired_se"]
   let base := mean (train.map (·.sspg))
   for (name,features) in models do
-    let fit ← ProcessingCohort.linear (train.map fun r => ⟨features r,r.sspg,1⟩) 0.000001
+    let fit ← VerifiedLinear.fit (train.map fun r => ⟨features r,r.sspg,1⟩) 0.000001
     let err := test.map fun r => (fit.zipWith (· * ·) (features r)).sum-r.sspg
     let gain := test.zipWith (fun r e => (base-r.sspg).abs-e.abs) err
     let avg := mean gain

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Validation.Suppression
 
 /-! Estimate steady-state plasma glucose against an independent protocol.
@@ -60,7 +61,7 @@ def regress (train : Array Case) (excluded : Study) (m : Model) : Option Vec := 
     let x ← m.features r.x
     guard (x.all Float.isFinite && r.y.isFinite && r.y > 0)
     return Row.mk x r.y 1
-  ProcessingCohort.linear rows 0.000001
+  VerifiedLinear.fit rows 0.000001
 
 def predict (m : Model) (coef : Vec) (r : Inputs) : Option Float := do
   let x ← m.features r

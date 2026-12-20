@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ClampTransfer
 
@@ -107,7 +108,7 @@ def predict (m : Model) (train test : Array Record) : Option (Array Float) := do
   let rows := train.map fun r =>
     let n := train.countP (·.study == r.study)
     VascularRisk.Row.mk (m.features r) r.responseChange (1/n.toFloat)
-  let beta ← ProcessingCohort.linear rows 1
+  let beta ← VerifiedLinear.fit rows 1
   test.mapM fun r => do
     let prediction := (beta.zipWith (· * ·) (m.features r)).sum
     guard prediction.isFinite

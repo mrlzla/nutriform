@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.SurgeryIR
 
@@ -83,7 +84,7 @@ def fit (markers : Array Marker) (training : Array Window) : Option Fit := do
     if sd > 0.00000001 then sd else 1
   let rows := training.zipWith (fun r x =>
     VascularRisk.Row.mk (scalePredictors x centers scales) ((r.outcomeM / r.markerM).log) 1) inputs
-  let coefficients ← ProcessingCohort.linear rows (0.1 * rows.size.toFloat)
+  let coefficients ← VerifiedLinear.fit rows (0.1 * rows.size.toFloat)
   return ⟨centers, scales, coefficients⟩
 
 def forecast (markers : Array Marker) (training : Array Window) (target : Window) : Option Float := do

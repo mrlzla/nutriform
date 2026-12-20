@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
@@ -100,7 +101,7 @@ def forecast (model : Model) (training : Array Visit) (target : Visit) : Option 
     let x ← model.features r
     let start ← model.anchor r
     return VascularRisk.Row.mk x ((r.observed / start).log) 1
-  let beta ← ProcessingCohort.linear inputs (0.1 * inputs.size.toFloat)
+  let beta ← VerifiedLinear.fit inputs (0.1 * inputs.size.toFloat)
   let x ← model.features target
   let estimate := anchor * (beta.zipWith (· * ·) x).sum.exp
   guard (estimate.isFinite && estimate > 0)

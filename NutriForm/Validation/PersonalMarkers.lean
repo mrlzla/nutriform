@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.CLI.FeedingPanel
 meta import NutriForm.Validation.FeedingPanel
 meta import NutriForm.Validation.ProcessingCohort
@@ -94,7 +95,7 @@ def predict (target : Outcome) (model : Model) (train test : Array Observation) 
   guard (!test.isEmpty && train.all (·.upf == source.upf) && test.all (·.upf != source.upf))
   if model == .last then return test.map fun a => observed target a.inputs
   let rows := train.map fun a => VascularRisk.Row.mk (features model a.inputs) a.actual 1
-  let b ← ProcessingCohort.linear rows ridge
+  let b ← VerifiedLinear.fit rows ridge
   let predictions := test.map fun a => (b.zipWith (· * ·) (features model a.inputs)).sum
   guard (predictions.all Float.isFinite)
   return predictions

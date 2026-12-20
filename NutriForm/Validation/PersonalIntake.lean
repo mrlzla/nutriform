@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
@@ -128,7 +129,7 @@ def fit (source : Array Frame) (excluded : String) : Option Population := do
   let mut counts : Std.HashMap Nat Nat := {}
   for (f,_) in samples do
     counts := counts.insert f.person (counts.getD f.person 0 + 1)
-  let fitModel := fun x => ProcessingCohort.linear (samples.map fun (f,y) =>
+  let fitModel := fun x => VerifiedLinear.fit (samples.map fun (f,y) =>
     ⟨x f.context,y,1 / Float.ofNat (counts.getD f.person 0)⟩) 30
   return ⟨← fitModel core, ← fitModel foodFeatures, ← fitModel ratingFeatures⟩
 

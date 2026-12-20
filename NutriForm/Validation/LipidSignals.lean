@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 
@@ -133,7 +134,7 @@ def fitFace (model : Model) (training : Array Pair) (ws : Array Float)
     return VascularRisk.Row.mk
       (#[1] ++ x ++ (if activateDag then #[r.dag] else #[]) ++
         (if activateCer then #[r.ceramide] else #[])) r.resistance w
-  let beta ← ProcessingCohort.linear rows (penalty * rows.size.toFloat)
+  let beta ← VerifiedLinear.fit rows (penalty * rows.size.toFloat)
   let start := 1 + (← model.context training[0]!).size
   let d := if activateDag then beta[start]! else 0
   let c := if activateCer then beta[beta.size - 1]! else 0

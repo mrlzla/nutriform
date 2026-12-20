@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Validation.TrialEffects
 
 /-! Paired cross-study test of baseline effect modification. The potential
@@ -68,7 +69,7 @@ def fit (src : Array Record) (held : String) (m : Features) (penalty : Float) (r
     let xs := obs.map fun r =>
       let y := if relative then Float.log (r.outcome/r.x.homa) else r.outcome-r.x.homa
       VascularRisk.Row.mk (features m r.x) y 1
-    let b ← ProcessingCohort.linear xs penalty
+    let b ← VerifiedLinear.fit xs penalty
     if !relative then return b
     -- Mean multiplicative residual in this training arm only.
     let correction := mean (xs.map fun r => Float.exp (r.y-(b.zipWith (· * ·) r.x).sum))

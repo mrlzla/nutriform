@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
@@ -126,7 +127,7 @@ def fit (src : Array Record) (excluded : String) (m : Model) (t : Target)
     let y := Float.log (t.observed r / t.start r.x)
     let weight := 1.0 / Float.ofNat (src.countP (·.study == r.study))
     return Row.mk x y weight
-  ProcessingCohort.linear rows penalty
+  VerifiedLinear.fit rows penalty
 
 def predict (m : Model) (t : Target) (coef : Vec) (x : History) : Option Float := do
   let vals ← m.features t x

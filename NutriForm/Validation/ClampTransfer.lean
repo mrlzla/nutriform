@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Statistics
 public import NutriForm.Paths
 public import Mathlib.Data.List.Defs
@@ -75,7 +76,7 @@ uses source rows only. The constant model is the unpenalized source mean. -/
 def predict (m : Model) (source target : Array Record) : Option (Array Float) := do
   let heldOut ← target[0]?
   guard (!source.isEmpty && source.all (·.study != heldOut.study) && target.all (·.study == heldOut.study))
-  let beta ← ProcessingCohort.linear (source.map fun r => ⟨m.features r, r.gir, 1⟩) 0.01
+  let beta ← VerifiedLinear.fit (source.map fun r => ⟨m.features r, r.gir, 1⟩) 0.01
   target.mapM fun r => do
     let prediction := (beta.zipWith (· * ·) (m.features r)).sum
     guard prediction.isFinite

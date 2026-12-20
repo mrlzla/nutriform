@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Statistics
 public import NutriForm.Validation.ProcessingCohort
 
@@ -138,7 +139,7 @@ def fitLinear (train : Panel) (x : Period → Vec) (y : Predictor) (ridge : Floa
     Option (Vec → Float) := do
   let rows := train.map fun r =>
     VascularRisk.Row.mk (x r) (y r) (1 / Float.ofNat (group train r.person).size)
-  let b ← ProcessingCohort.linear rows ridge
+  let b ← VerifiedLinear.fit rows ridge
   return fun v => (b.zipWith (· * ·) v).sum
 
 /-- Train the weight model using observed days 8–13 intake in the source.

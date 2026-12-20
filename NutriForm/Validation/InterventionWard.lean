@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Validation.PersonalMarkers
 public import NutriForm.Validation.InterventionIR
 
@@ -56,7 +57,7 @@ def predict (m : Variant) (train test : Array Pair) : Option Vec := do
   guard (train.all (·.old.upf == first.old.upf) && test.all (·.old.upf != first.old.upf))
   let rows ← train.mapM fun v => do
     return VascularRisk.Row.mk (← extend m v.old.inputs v.history) v.old.actual 1
-  let b ← ProcessingCohort.linear rows PersonalMarkers.ridge
+  let b ← VerifiedLinear.fit rows PersonalMarkers.ridge
   test.mapM fun v => do
     let z ← extend m v.old.inputs v.history
     return (b.zipWith (· * ·) z).sum
