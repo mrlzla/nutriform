@@ -118,7 +118,9 @@ theorem check_sound {m n : Nat} {p : Problem m n} {w : Vec m} {q : Rat}
     ⟨neg,by simp [realVec,hneg]⟩ ⟨pos,by simp [realVec,hpos]⟩ hqr
   refine ⟨⟨opt,hopt⟩,?_⟩
   intro b hmin j
-  have pp := passed ho
+  have ready := passed ho
+  unfold complete at ready
+  have pp := of_decide_eq_true ready
   simp only [view_eq] at pp
   have all := passed hs
   simp only [view_eq] at all

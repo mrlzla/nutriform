@@ -1,4 +1,5 @@
 import NutriForm.CLI.IR
+import NutriForm.CLI.Logistic
 import NutriForm.Paths
 import NutriForm.CLI.Personal
 import NutriForm.Validation.MealHistory
@@ -21,6 +22,7 @@ namespace CLI
 def usage := "nutriform demo\n" ++
   "nutriform food --help                               (composition and processing)\n" ++
   CLI.Personal.help ++ "\n" ++
+  "nutriform logistic-certificates diabetes | vascular | artery\n" ++
   "nutriform meal-history [offsets] | sensor-panel | eating-behavior | incident-diabetes\n" ++
   "nutriform diet --help                               (validation and menu optimization)\n" ++
   "nutriform ir [mediation|causal|physiology|validate|fructose|matrix|process|course|adapt|--help]                (insulin resistance)\n" ++
@@ -198,6 +200,7 @@ def dispatch (args : List String) : IO UInt32 := do
   | ["meal-history","offsets"] => Validation.MealHistory.run true
   | ["sensor-panel"] => Validation.SensorPanel.run
   | "eating-behavior" :: rest => Validation.EatingBehavior.run rest
+  | ["logistic-certificates",panel] => CLI.Logistic.run panel
   | ["incident-diabetes"] => do
     let path ← NutriForm.Paths.data "build/incident-diabetes/diabetes.tsv"
     unless ← System.FilePath.pathExists path do

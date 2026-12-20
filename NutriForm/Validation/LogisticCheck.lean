@@ -70,12 +70,17 @@ def binary {m : Nat} (y : Vec m) : Prop :=
 
 instance {m : Nat} (y : Vec m) : Decidable (binary y) := by unfold binary; infer_instance
 
+/-- Keep the per-row validity pass independent from the whole-panel guard.
+    Otherwise compiler specialization can re-evaluate permissible per row. -/
+@[noinline] def complete {m : Nat} (cache : Vector (Option Probe) m) : Bool :=
+  decide (∀ i, (view cache i).isSome = true)
+
 def check {m n : Nat} (p : Problem m n) (w : Vec m) (q : Rat) (c : Limits) : Option Unit := do
   guard (Regression.ridgeInputs p.design w q)
   guard (binary p.response)
   guard (permissible p q c)
   let cached := Vector.ofFn fun i => probe (Regression.dot (p.design i) p.candidate) c.delta
-  guard (∀ i, (view cached i).isSome = true)
+  guard (complete cached)
   guard (residuals p w q (fun i => (view cached i).getD default) c)
 
 def limits {m n : Nat} (p : Problem m n) (q : Rat) : Limits :=

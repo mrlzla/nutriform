@@ -60,9 +60,11 @@ def variables (model : Model) (p : Person) : Array Float :=
   | .bmi => demographics.push bmi
   | .nonlinearBmi => demographics ++ #[bmi, max 0 ((p.bmi - 30) / 5)]
 
+def design (train : Array Person) (years : Nat) (model : Model) : Array VascularRisk.Row :=
+  train.map fun p => VascularRisk.Row.mk (variables model p) (if p.event years then 1 else 0) 1
+
 def score (train test : Array Person) (years : Nat) (model : Model) : Option (Array VascularRisk.Score) := do
-  let rows := train.map fun p => VascularRisk.Row.mk (variables model p) (if p.event years then 1 else 0) 1
-  let beta ← VascularRisk.fit rows
+  let beta ← VascularRisk.fit (design train years model)
   return test.map fun p => ⟨VascularRisk.probability beta (variables model p), p.event years, 1⟩
 
 def crossValidated (data : Array Person) (years : Nat) (model : Model) :
@@ -124,14 +126,18 @@ def table (label : String) (predictions : Model → Option (Array VascularRisk.S
     let delta := 1000.0*(stats[2]!.brier-stats[1]!.brier)
     IO.println s!"BMI minus demographics Brier x 1000: {delta} (95% interval {1000*low}, {1000*high})"
 
-/-- Run participant-disjoint within-cohort and frozen-model cross-cohort analyses. -/
-def report (path : String) : IO Unit := do
+def load (path : String) : IO (Array Person) := do
   let source ← IO.FS.lines path
   unless source[0]? == some header do
     throw <| IO.userError "Expected prepared incident diabetes TSV header"
   let rows ← (source.extract 1 source.size).mapIdxM fun i line => do
     let some r := parse line | throw <| IO.userError s!"Invalid incident diabetes record at line {i+2}"
     return r
+  return rows
+
+/-- Run participant-disjoint within-cohort and frozen-model cross-cohort analyses. -/
+def report (path : String) : IO Unit := do
+  let rows ← load path
   let nhefs := rows.filter (·.cohort == .nhefs)
   let nlsy := rows.filter (·.cohort == .nlsy79)
   let nhefsOverlap := nhefs.filter Person.sharedAge

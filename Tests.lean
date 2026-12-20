@@ -1387,3 +1387,13 @@ open NutriForm.Validation.TracerIR
 #guard (fit #[⟨"Oxford",1,10,50⟩] "Aging" .constant) == some 50
 #guard (checkParameter (1/10) 0.100001).isNone
 end TracerGridTests
+
+namespace LogisticTests
+open NutriForm.Validation.Logistic
+#guard (do
+  let rows := x.zipWith (fun features event => NutriForm.Validation.VascularRisk.Row.mk features event 1) y
+  let f ← fit rows 1
+  predict f #[1,1]) == some 0.5
+#guard (predict ⟨#[0,0],⟨1,1,1,1⟩⟩ #[1,1]).isNone
+#guard (predict ⟨#[0,0],⟨1,1,1,1⟩⟩ #[1]).isNone
+end LogisticTests
