@@ -135,10 +135,7 @@ def predict (m : Model) (t : Target) (coef : Vec) (x : History) : Option Float :
   guard (v.isFinite && v > 0)
   return v
 
-def se (v : Vec) : Float :=
-  let avg := mean v
-  let n := Float.ofNat v.size
-  ((v.map fun x => (x-avg)*(x-avg)).sum/(n*(n-1))).sqrt
+abbrev se := NutriForm.Statistics.seMean
 
 def targets := [Target.resistance,.glucose,.ffa]
 def models := [Model.copy,.history,.diet,.adipose,.pancreas,.joint]

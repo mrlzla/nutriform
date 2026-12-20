@@ -1,13 +1,21 @@
 module
 
 /-! Shared floating-point routines. Numerical checks are in Tests.lean and
-    the independent NumPy regressions. None of these algorithms is certified. -/
-@[expose] public section
+    the independent NumPy regressions. The solver interface checks shape and finiteness. Numerical accuracy
+    and conditioning are assessed separately. -/
+public section
 namespace NutriForm.Statistics
 abbrev Vector := Array Float
 
 /-- Caller supplies a nonempty sample. -/
 def mean (v : Vector) : Float := v.sum / v.size.toFloat
+
+/-- Standard error of the mean of at least two independent units.
+    The caller determines the unit (e.g. participant, not visit). -/
+def seMean (v : Vector) : Float :=
+  let center := mean v
+  let n := v.size.toFloat
+  ((v.map fun x => (x-center)*(x-center)).sum / (n*(n-1))).sqrt
 
 /-- Within-stratum variance from leave-one-person-out estimates. -/
 def jackknifeVariance (v : Vector) : Float :=
@@ -21,11 +29,7 @@ def dot (a b : Vector) : Float := (a.zipWith (· * ·) b).sum
     use two passes of modified Gram-Schmidt, then back-substitute in R.
     Reject numerically dependent columns instead of regularizing an
     unidentified contrast. The rank tolerance is relative to each column. -/
-def leastSquares (xs : Array Vector) (y : Vector) : Option Vector := do
-  let first ← xs[0]?
-  let k := first.size
-  guard (k > 0 && xs.size == y.size && y.size ≥ k && y.all Float.isFinite &&
-    xs.all fun x => x.size == k && x.all Float.isFinite)
+private def qrCandidate (xs : Array Vector) (y : Vector) (k : Nat) : Option Vector := do
   let mut q : Array Vector := #[]
   let mut r : Array Vector := #[]
   let mut scales : Vector := #[]
@@ -54,7 +58,85 @@ def leastSquares (xs : Array Vector) (y : Vector) : Option Vector := do
     for i in [:j] do
       b := b.modify i (· - x*r[j]![i]!)
     b := b.set! j (x / scales[j]!)
-  guard (b.all Float.isFinite)
   return b
+
+/-- Solve a positive definite Newton system by Cholesky factorization. -/
+private def choleskyCandidate (matrix rhs : Vector) : Option Vector := do
+  let n := rhs.size
+  let mut l := matrix
+  let mut x := rhs
+  for i in [:n] do
+    for j in [:i+1] do
+      let mut v := l[i*n+j]!
+      for k in [:j] do v := v - l[i*n+k]! * l[j*n+k]!
+      if i == j then
+        guard (v > 0 && v.isFinite)
+        l := l.set! (i*n+j) v.sqrt
+      else
+        l := l.set! (i*n+j) (v / l[j*n+j]!)
+    let mut v := x[i]!
+    for j in [:i] do v := v - l[i*n+j]! * x[j]!
+    x := x.set! i (v / l[i*n+i]!)
+  for k in [:n] do
+    let i := n-1-k
+    let mut v := x[i]!
+    for j in [i+1:n] do v := v - l[j*n+i]! * x[j]!
+    x := x.set! i (v / l[i*n+i]!)
+  return x
+
+private def checked (n : Nat) (candidate : Option Vector) : Option Vector := do
+  let b ← candidate
+  guard (b.size == n && b.all Float.isFinite)
+  return b
+
+/-- Full dense design in row order. -/
+def leastSquares (xs : Array Vector) (y : Vector) : Option Vector := do
+  let k := (← xs[0]?).size
+  guard (k > 0 && xs.size == y.size && y.size ≥ k && y.all Float.isFinite &&
+    xs.all fun x => x.size == k && x.all Float.isFinite)
+  checked k (qrCandidate xs y k)
+
+/-- Lower triangle of a positive definite system in row-major storage. -/
+def cholesky (matrix rhs : Vector) : Option Vector := do
+  let n := rhs.size
+  guard (n > 0 && matrix.size == n*n && rhs.all Float.isFinite && matrix.all Float.isFinite)
+  checked n (choleskyCandidate matrix rhs)
+
+private theorem guard_ok {p : Prop} [Decidable p] {x : Unit}
+    (h : (guard p : Option Unit) = some x) : p := by
+  by_cases ok : p
+  · exact ok
+  · simp [guard,ok] at h
+
+private theorem checked_sound {k b v} (h : checked k v = some b) :
+    b.size = k ∧ b.all Float.isFinite = true := by
+  simp only [checked, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
+  obtain ⟨_,_,_,hg,rfl⟩ := h
+  simpa only [Bool.and_eq_true,beq_iff_eq] using guard_ok hg
+
+theorem leastSquares_sound {xs y b} (h : leastSquares xs y = some b) :
+    0 < b.size ∧ b.size ≤ y.size ∧ xs.size = y.size ∧
+    (∀ x ∈ xs, x.size = b.size ∧ x.all Float.isFinite = true) ∧
+    y.all Float.isFinite = true ∧ b.all Float.isFinite = true := by
+  simp only [leastSquares, bind, Option.bind_eq_some_iff] at h
+  obtain ⟨row,_,_,hg,hb⟩ := h
+  have ⟨size,finite⟩ := checked_sound hb
+  have valid := guard_ok hg
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at valid
+  obtain ⟨⟨⟨⟨positive,eq⟩,le⟩,fy⟩,rows⟩ := valid
+  refine ⟨by rwa [size],by rwa [size],eq,?_,fy,finite⟩
+  intro x hx
+  obtain ⟨i,hi,rfl⟩ := Array.mem_iff_getElem.mp hx
+  rw [size]
+  simpa only [Bool.and_eq_true, beq_iff_eq] using Array.all_eq_true.mp rows i hi
+
+theorem cholesky_sound {matrix rhs b} (h : cholesky matrix rhs = some b) :
+    0 < rhs.size ∧ matrix.size = rhs.size*rhs.size ∧
+    b.size = rhs.size ∧ b.all Float.isFinite = true := by
+  simp only [cholesky, bind, Option.bind_eq_some_iff] at h
+  obtain ⟨_,hg,hb⟩ := h
+  have valid := guard_ok hg
+  simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at valid
+  exact ⟨valid.1.1.1,valid.1.1.2,checked_sound hb⟩
 
 end NutriForm.Statistics

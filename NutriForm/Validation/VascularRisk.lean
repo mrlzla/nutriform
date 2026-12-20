@@ -1,5 +1,6 @@
 module
 public import Std
+public import NutriForm.Statistics
 
 @[expose] public section
 namespace NutriForm.Validation.VascularRisk
@@ -83,31 +84,7 @@ def probability (beta x : Vec) : Float := Id.run do
   for i in [:beta.size] do z := z + beta[i]! * x[i]!
   return 1 / (1 + Float.exp (-z))
 
-/-- Solve a positive definite Newton system by Cholesky factorization. -/
-def solve (matrix : Vec) (rhs : Vec) : Option Vec := do
-  let n := rhs.size
-  guard (matrix.size == n*n)
-  let mut l := matrix
-  let mut x := rhs
-  for i in [:n] do
-    for j in [:i+1] do
-      let mut v := l[i*n+j]!
-      for k in [:j] do v := v - l[i*n+k]! * l[j*n+k]!
-      if i == j then
-        guard (v > 0 && v.isFinite)
-        l := l.set! (i*n+j) v.sqrt
-      else
-        l := l.set! (i*n+j) (v / l[j*n+j]!)
-    let mut v := x[i]!
-    for j in [:i] do v := v - l[i*n+j]! * x[j]!
-    x := x.set! i (v / l[i*n+i]!)
-  for k in [:n] do
-    let i := n-1-k
-    let mut v := x[i]!
-    for j in [i+1:n] do v := v - l[j*n+i]! * x[j]!
-    x := x.set! i (v / l[i*n+i]!)
-  guard (x.all Float.isFinite)
-  return x
+abbrev solve := NutriForm.Statistics.cholesky
 
 /-- Logistic regression with fixed ridge penalty on slopes. The intercept is free.
     Normalize training weights to mean one. Fail closed on nonconvergence. -/

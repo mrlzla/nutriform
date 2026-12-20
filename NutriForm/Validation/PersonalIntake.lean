@@ -240,10 +240,7 @@ def group (events : Array Event) : List (Array Event) :=
 def modelScores (people : List (Array Event)) (pred : Forecast → Float) : Vec :=
   (people.map fun days => mean (days.map (loss pred))).toArray
 
-def se (gains : Vec) : Float :=
-  let n := Float.ofNat gains.size
-  let mu := mean gains
-  ((gains.map fun x => (x-mu)*(x-mu)).sum/(n*(n-1))).sqrt
+abbrev se := NutriForm.Statistics.seMean
 
 def scopes : List (String × (Event → Bool)) := [
   ("entry", fun e => e.priorDays == 0),

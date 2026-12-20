@@ -1311,3 +1311,10 @@ end SequentialTests
 #guard (NutriForm.Statistics.leastSquares #[#[1,2],#[2,4]] #[1,2]).isNone
 #guard (NutriForm.Statistics.leastSquares #[] #[]).isNone
 #guard (NutriForm.Statistics.leastSquares #[#[1],#[1,2]] #[1,2]).isNone
+
+#guard (NutriForm.Statistics.cholesky #[] #[]).isNone
+#guard (NutriForm.Statistics.cholesky #[1,1,1,1] #[1,2]).isNone
+#guard (NutriForm.Statistics.cholesky #[4,0,0,1] #[8,3]) == some #[2,3]
+#guard (NutriForm.Statistics.cholesky #[1] #[1/0]).isNone
+#guard (NutriForm.Statistics.leastSquares #[#[1],#[0/0]] #[1,2]).isNone
+#guard (NutriForm.Statistics.leastSquares #[#[1],#[2]] #[1,1/0]).isNone

@@ -105,10 +105,7 @@ def error (y pred : Vec) (last : Bool) : Float :=
   if last then (y.back! - pred.back!).abs
   else (y.zipWith (fun a b => (a-b).abs) pred).sum / 6
 
-def se (v : Vec) : Float :=
-  let avg := mean v
-  let n := Float.ofNat v.size
-  ((v.map fun x => (x-avg)*(x-avg)).sum/(n*(n-1))).sqrt
+abbrev se := NutriForm.Statistics.seMean
 
 structure Forecast where
   outcome : Vec

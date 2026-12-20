@@ -40,10 +40,7 @@ def calibrate (sources : Array Group) (key : Path) (early : Array Early) :
   return ⟨mean (fits.map Fit.total), mean (fits.map fun f => f.direct + a[1]!*f.beta),
           early.size, a[1]!,fits⟩
 
-def se (v : Vec) : Float :=
-  let center := mean v
-  let n := v.size.toFloat
-  ((v.map fun x => (x-center)*(x-center)).sum / (n*(n-1))).sqrt
+abbrev se := NutriForm.Statistics.seMean
 
 def header := "test,contrast,day_m,day_y,mediator,outcome,train,train_n,early_n,test_n,source_a,target_early_a,observed_total,baseline_total,updated_total,zero_error,baseline_error,updated_error,carry_mae,baseline_mae,updated_mae,mae_gain,paired_se,people_better"
 

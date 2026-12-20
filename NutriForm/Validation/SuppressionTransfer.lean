@@ -95,10 +95,7 @@ def estimate (train : Array Case) (held : Study) (m : Model) : Option Estimate :
   guard (radius.isFinite && radius > 0 && se.all Float.isFinite)
   return ⟨coef,se,radius⟩
 
-def seMean (xs : Vec) : Float :=
-  let center := mean xs
-  let n := Float.ofNat xs.size
-  ((xs.map fun x => (x-center)*(x-center)).sum / (n*(n-1))).sqrt
+abbrev seMean := NutriForm.Statistics.seMean
 
 def header := "sample,train,test,train_n,test_n,appearance_per_min,model,reference,mae,rmse,bias,pair_gain,gain_se,coverage80,width80,interval_score,infusion_scaled_mae,intercept,intercept_se,b1,b1_se,b2,b2_se,b3,b3_se,b4,b4_se"
 

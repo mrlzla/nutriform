@@ -28,10 +28,7 @@ def parse (line : String) : Option Stage := do
     | _ => dose == 40))
   return ⟨s,id,dose,← scalar y⟩
 
-def se (v : Vec) : Float :=
-  let avg := mean v
-  let n := Float.ofNat v.size
-  ((v.map fun x => (x-avg)*(x-avg)).sum/(n*(n-1))).sqrt
+abbrev se := NutriForm.Statistics.seMean
 
 /-- All Oxford participants have the same pair of stages. Each of the other
     studies has one stage per person. Preserve these multiplicities. -/

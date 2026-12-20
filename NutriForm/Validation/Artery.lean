@@ -12,9 +12,7 @@ abbrev mean := NutriForm.Statistics.mean
 def sq (x : Float) := x*x
 
 /-- All uncertainty here is conditional on the fitted training set. -/
-def se (a : Array Float) : Float :=
-  let center := mean a
-  (mean (a.map fun x => sq (x-center)) / Float.ofNat (a.size-1)).sqrt
+abbrev se := NutriForm.Statistics.seMean
 
 structure CT where
   start : Float
