@@ -52,3 +52,30 @@ check-glucose: build
 		test_hierarchy.NumericalChecks.test_inner_search_is_source_only \
 		test_hierarchy.NumericalChecks.test_personal_ridge_solutions \
 		test_hierarchy.ReplayTests.test_forecast test_hierarchy.ReplayTests.test_cgm
+
+.PHONY: check-nonlinear
+
+# Require the complete transfer panels before running the live certificate tests.
+check-nonlinear: build
+	@for file in incident-diabetes/diabetes.tsv nhanes/vascular.tsv artery/events.tsv \
+		artery/CAC_pro.tsv artery/PLA_pro.tsv clamp-ir/suppression.tsv clamp-ir/disposal.tsv \
+		challenge-dynamics/curves.tsv intervention-ir/meals.tsv feeding/personal_mass.tsv; do \
+		test -s "data/build/$$file" || { echo "Missing $$file. See docs/NONLINEAR.md." >&2; exit 1; }; \
+	done
+	PYTHONPATH=scripts $(PYTHON) -B -m unittest -v test_logistic \
+		test_physiology.Physiology.test_egp_exclusions \
+		test_physiology.Physiology.test_day_fit_night_score
+	@set -e; nf=.lake/build/bin/nutriform; \
+		out=$$(mktemp -d data/build/replay.XXXXXXXX); trap 'rm -rf "$$out"' EXIT; \
+		for task in tracer disposal adipose; do \
+			"$$nf" ir physiology "$$task" > "$$out/$$task.csv"; \
+		done; \
+		cmp "$$out/tracer.csv" docs/tracer-suppression.csv; \
+		cmp "$$out/disposal.csv" docs/tracer-disposal.csv; \
+		cmp "$$out/adipose.csv" docs/adipose-long.csv; \
+		"$$nf" personal mass > "$$out/mass.csv"; \
+		cmp "$$out/mass.csv" docs/personal-mass.csv; \
+		NUTRIFORM_REPORT_DIR="$$out" "$$nf" ir physiology export-peptide; \
+		for file in dynamics-fits dynamics-scores dynamics-time-holdout; do \
+			cmp "$$out/challenge-$$file.csv" "docs/challenge-$$file.csv"; \
+		done

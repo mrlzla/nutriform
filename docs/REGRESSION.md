@@ -1,5 +1,7 @@
 # How close are the fitted coefficients to the optimum?
 
+[Nonlinear models and further ridge checks](NONLINEAR.md) have a separate report with their own objectives and limits.
+
 The [mediation](MEDIATION.md) and [personal glucose](PERSONAL.md) models now check the numerical accuracy of selected regressions each time they fit. **All 1,346 coefficients in the two published tables passed the absolute error limit of 10⁻⁸.** The largest bound was 7.851830 × 10⁻¹². The limit is a numerical acceptance criterion in each coefficient's own units. It has no clinical interpretation.
 
 | Published fits | Regressions | Coefficients | Largest absolute bound |

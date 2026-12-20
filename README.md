@@ -9,6 +9,7 @@ The claim checker, Hall argument, glucose bounds and finite menu search have pro
 - The [sensitivity checker](NutriForm/Validation/SensitivityProofs.lean) bounds the rounding error in both mediation components to half a millionth for the stored coefficients and entered correlation.
 - The [forecast proofs](NutriForm/Validation/ReplayProofs.lean) cover the two-hour update window, participant separation in hierarchical glucose calibration, and study exclusion during mediation transfer.
 - [Regression accuracy](docs/REGRESSION.md) is verified for mediation least squares and the outer glucose population fits. All 1,346 published coefficients were within 10⁻⁸ of their unique real optima for the supplied numerical inputs.
+- [Nonlinear verification](docs/NONLINEAR.md) covers 28 logistic fits and 83,004 held-out model predictions. The certified absolute limits are 10⁻⁸ per coefficient and 10⁻⁷ per probability. The report also explains dose-response grids, C-peptide fits, and body-mass and adipose models.
 - The [shared solvers](NutriForm/Statistics.lean) return finite coefficients with the expected dimensions when they succeed.
 
 Excluded-study tests assess prediction quality separately. Numerical accuracy alone cannot establish causal interpretation or clinical usefulness.
@@ -33,7 +34,7 @@ python -m pip install -r requirements.txt
 make test
 ```
 
-CI runs these tests on a clean checkout. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. For the four glucose cohorts, use `make prepare-glucose` followed by `make check-glucose`. The source archives require several gigabytes. Other study pipelines have preparation instructions in their linked reports.
+CI runs these tests on a clean checkout. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. For the four glucose cohorts, use `make prepare-glucose` followed by `make check-glucose`. The source archives require several gigabytes. For the nonlinear transfer panels, follow the [study-specific preparation links](docs/NONLINEAR.md#scope-and-reproducibility) and run `make check-nonlinear`. Other pipelines have preparation instructions in their linked reports.
 
 The Lake binary locates `data/` from its installed path. A relocated binary can use `NUTRIFORM_DATA_ROOT=/absolute/path/to/data`. Relative input paths resolve from your current directory. Lean exports go to `data/build/reports/` by default, or to `NUTRIFORM_REPORT_DIR`. Commands that print CSV still write to standard output. Review generated files before updating published snapshots in `docs/`.
 
