@@ -20,7 +20,7 @@ namespace CLI.Personal
 open NutriForm.Validation PersonalGlucose PersonalTransfer
 
 def hierarchyHelp := "nutriform personal hierarchy glucose | glucose-parameters | bands | coverage | calibrate | forecast HISTORY.tsv\n" ++
-  "nutriform personal hierarchy repeats | repeat-parameters | repeat-calibrate | intake | intake-parameters\n" ++
+  "nutriform personal hierarchy repeats | repeat-parameters | repeat-calibrate | intake | intake-parameters | intake-certificates\n" ++
   RepeatForecast.help
 
 def hierarchy : List String → IO UInt32
@@ -36,10 +36,11 @@ def hierarchy : List String → IO UInt32
   | "repeat" :: args => RepeatForecast.scenario args
   | ["intake"] => AdaptiveIntake.run
   | ["intake-parameters"] => AdaptiveIntake.runParameters
+  | ["intake-certificates"] => AdaptiveIntake.runAudit
   | [] | ["--help"] => do IO.println hierarchyHelp; return 0
   | _ => do IO.eprintln hierarchyHelp; return 2
 
-def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | certificates | forecast HISTORY.tsv\n" ++
+def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | intake-certificates | markers | trajectory | calibrate | certificates | forecast HISTORY.tsv\n" ++
   "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
   "nutriform personal repeats [noise|peers|third] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
@@ -194,6 +195,7 @@ def run (args : List String) : IO UInt32 := do
   | ["glucose"] => PersonalTransfer.run
   | ["mass"] => do PersonalMass.run (← NutriForm.Paths.data "build/feeding/personal_mass.tsv")
   | ["intake"] => PersonalIntake.run
+  | ["intake-certificates"] => PersonalIntake.runAudit
   | ["markers"] => PersonalMarkers.run
   | ["trajectory"] => PersonalTrajectory.run
   | ["daily-fit"] => PersonalDays.exportModels

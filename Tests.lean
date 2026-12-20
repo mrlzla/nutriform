@@ -1450,3 +1450,13 @@ open NutriForm.Validation
 #guard (LesionUncertainty.fitRisk #[⟨1,false,true⟩,⟨1,false,false⟩,⟨2,false,true⟩]).any
   fun r => r.people == 2 && r.predictive == (2:Float)/3
 end UncertaintyChecks
+
+namespace IntakeCertificates
+open NutriForm.Validation
+#guard (PersonalIntake.certifiedLearn (PersonalIntake.init 2) #[1,1] 3).isSome
+#guard (PersonalIntake.certifyAdjustment ⟨#[1,0,0,1],#[1,2],#[1,3]⟩).isNone
+#guard (PersonalIntake.certifyAdjustment ⟨#[1,0,1,1],#[1,2],#[1,3]⟩).isNone
+#guard (AdaptiveIntake.certifiedPredict ⟨10,20,30⟩ {} 1 2000).isSome
+#guard (AdaptiveIntake.certifiedPredict ⟨10,20,0⟩ {} 1 2000).isNone
+#guard (AdaptiveIntake.certifyPrediction ⟨10,20,30⟩ {} 1 2000 ⟨1999,60⟩).isNone
+end IntakeCertificates

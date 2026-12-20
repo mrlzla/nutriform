@@ -1,0 +1,3 @@
+train,test,measured_days,food_systems,rating_systems,systems,food_max_coefficient_error_bound,rating_max_coefficient_error_bound
+UPF,LCLF,447,447,447,894,348237e-18,507274e-18
+LCLF,UPF,560,560,560,1120,367095e-18,314162e-18

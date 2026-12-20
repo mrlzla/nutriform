@@ -24,7 +24,7 @@ structure History where
   second : Period := {}
   deriving Inhabited
 
-private def firstPeriod (day : Nat) : Bool := day ≤ 14
+@[expose] def firstPeriod (day : Nat) : Bool := day ≤ 14
 
 def reveal (history : History) (day : Nat) (residual : Float) : History :=
   let add := fun (p : Period) => ⟨p.count + 1, p.total + residual⟩
@@ -95,21 +95,90 @@ def predict (v : Variance) (history : History) (day : Nat) (frozen : Float) : Pr
   let offset := retained * personMean + v.period * current.total / denominator current
   ⟨frozen + offset, (v.day + retained * v.period + retained * retained * personVar).sqrt⟩
 
+structure PosteriorCertificate where
+  centerUnits : Nat
+  sdUnits : Nat
+
+/-- Rational posterior center and predictive variance for the decoded fitted
+variance components, accumulated residual sums, and frozen prediction. -/
+@[expose] def posteriorReference (v : Variance) (history : History) (day : Nat) (frozen : Float) :
+    Option (Rat × Rat) := do
+  let person ← Sensitivity.binary64 v.person
+  let period ← Sensitivity.binary64 v.period
+  let noise ← Sensitivity.binary64 v.day
+  let a ← Sensitivity.binary64 history.first.total
+  let b ← Sensitivity.binary64 history.second.total
+  let base ← Sensitivity.binary64 frozen
+  guard (0 ≤ person ∧ 0 ≤ period ∧ 0 < noise)
+  let na : Rat := history.first.count
+  let nb : Rat := history.second.count
+  let da := noise + na * period
+  let db := noise + nb * period
+  let denominator := da * db + person * (na * db + nb * da)
+  let dc := if firstPeriod day then da else db
+  let sum := if firstPeriod day then a else b
+  let personMean := person * (a * db + b * da) / denominator
+  let personVar := person * da * db / denominator
+  let center := base + (noise * personMean + period * sum) / dc
+  let variance := noise + noise * period / dc + (noise / dc)^2 * personVar
+  return (center, variance)
+
+@[expose] def posteriorEnclosed (center sd referenceCenter referenceVariance : Rat)
+    (c : PosteriorCertificate) : Prop :=
+  let centerBound := Regression.bound c.centerUnits
+  let sdBound := Regression.bound c.sdUnits
+  0 ≤ referenceVariance ∧ 0 < sd ∧
+  -centerBound ≤ center - referenceCenter ∧ center - referenceCenter ≤ centerBound ∧
+  centerBound ≤ Regression.tolerance ∧
+  (sd < sdBound ∨ (sd - sdBound)^2 ≤ referenceVariance) ∧
+  referenceVariance ≤ (sd + sdBound)^2 ∧ sdBound ≤ Regression.tolerance
+
+instance {center sd m v : Rat} {c : PosteriorCertificate} :
+    Decidable (posteriorEnclosed center sd m v c) := by
+  unfold posteriorEnclosed
+  infer_instance
+
+/-- Bound the error of the actual Float center and square root with rational inequalities. -/
+@[expose] def certifyPrediction (v : Variance) (history : History) (day : Nat) (frozen : Float)
+    (result : Prediction) : Option PosteriorCertificate := do
+  let (referenceCenter, referenceVariance) ← posteriorReference v history day frozen
+  let center ← Sensitivity.binary64 result.center
+  let sd ← Sensitivity.binary64 result.sd
+  let units := fun (error : Rat) => (error.abs * 1000000000000000000).ceil.toNat
+  let c := ⟨units (center - referenceCenter), units ((sd^2 - referenceVariance) / sd)⟩
+  guard (posteriorEnclosed center sd referenceCenter referenceVariance c)
+  return c
+
+structure CertifiedPrediction where
+  prediction : Prediction
+  certificate : PosteriorCertificate
+
+@[expose] def certifiedPredict (v : Variance) (history : History) (day : Nat) (frozen : Float) :
+    Option CertifiedPrediction := do
+  let result := predict v history day frozen
+  return ⟨result, ← certifyPrediction v history day frozen result⟩
+
 private structure Scored where
   event : Event
   forecast : Prediction
 
-private def score (v : Variance) (baseline : Array Event) : Option (Array Scored) := do
+private def scoreWithAudit (v : Variance) (baseline : Array Event) (initial : α)
+    (audit : α → History → Event → Prediction → Option α) : Option (Array Scored × α) := do
   let mut states : Std.HashMap Nat History := {}
   let mut result := #[]
+  let mut checked := initial
   for event in baseline do
     let history := states.getD event.person {}
     let frozen := event.forecasts.frozenFood
     let prediction := predict v history event.context.day frozen
     guard (prediction.center.isFinite && prediction.sd.isFinite && prediction.sd > 0)
+    checked ← audit checked history event prediction
     result := result.push ⟨event, prediction⟩
     states := states.insert event.person (reveal history event.context.day (event.observed - frozen))
-  return result
+  return (result, checked)
+
+private def score (v : Variance) (baseline : Array Event) : Option (Array Scored) :=
+  (scoreWithAudit v baseline () fun _ _ _ _ => some ()).map Prod.fst
 
 private def error (row : Scored) : Float := row.forecast.center - row.event.observed
 
@@ -191,6 +260,35 @@ def report (data : Array Day) : Option Reports := do
       compare train test label (scored.filter fun row => eligible row.event)
     rows := ⟨rows.scores ++ metrics, rows.parameters.push (← parameterRow train test source pop v)⟩
   return rows
+
+structure PosteriorAudit where
+  days : Nat := 0
+  centerMaxUnits : Nat := 0
+  sdMaxUnits : Nat := 0
+  deriving Repr
+
+def audit (data : Array Day) : Option (Array (String × String × PosteriorAudit)) := do
+  let frames ← PersonalIntake.frames data
+  #[("UPF","LCLF"), ("LCLF","UPF")].mapM fun (train, test) => do
+    let source := frames.filter (·.study == train)
+    let pop ← PersonalIntake.fit source test
+    let v ← fitVariance source test pop
+    let events ← PersonalIntake.scoreStream (frames.filter (·.study == test)) test pop
+    let (_, stats) ← scoreWithAudit v events ({} : PosteriorAudit) fun stats history event prediction => do
+      let c ← certifyPrediction v history event.context.day event.forecasts.frozenFood prediction
+      return ⟨stats.days + 1, max stats.centerMaxUnits c.centerUnits, max stats.sdMaxUnits c.sdUnits⟩
+    guard (events.size > 0 && events.size == stats.days)
+    return (train, test, stats)
+
+def runAudit : IO UInt32 := do
+  let some data ← PersonalIntake.readPanel | return 2
+  let some panels := audit data | do
+    IO.eprintln "Hierarchical intake posterior verification failed."
+    return 1
+  IO.println "train,test,measured_days,center_max_absolute_error_bound,sd_max_absolute_error_bound"
+  for (train, test, stats) in panels do
+    IO.println s!"{train},{test},{stats.days},{stats.centerMaxUnits}e-18,{stats.sdMaxUnits}e-18"
+  return 0
 
 private def runReport (select : Reports → Array String) : IO UInt32 := do
   let path ← NutriForm.Paths.data "build/feeding/personal-intake.tsv"

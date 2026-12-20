@@ -4,12 +4,14 @@ public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
+public import NutriForm.Validation.RegressionCheck
 
 /-! Daily intake forecasts in two ward crossover trials. A forecast receives
 entry data and strictly earlier observations. Its outcome is revealed afterward. -/
 @[expose] public section
 namespace NutriForm.Validation.PersonalIntake
 open VascularRisk (Vec)
+open Regression (Certificate Mat represents view)
 
 structure Food where
   kcal : Float
@@ -214,10 +216,13 @@ structure Event where
   observed : Float
   deriving Inhabited
 
-def scoreStream (test : Array Frame) (excluded : String) (pop : Population) : Option (Array Event) := do
+/-- Replay the production transitions, with an optional check of each revealed state. -/
+def scoreStreamWithAudit (test : Array Frame) (excluded : String) (pop : Population)
+    (initial : α) (audit : α → Memory → Option α) : Option (Array Event × α) := do
   guard (!test.isEmpty && test.all (·.study == excluded))
   let mut result := #[]
   let mut state : Std.HashMap Nat (Nat × Memory) := {}
+  let mut checked := initial
   for f in test do
     let (prev, memory) := state.getD f.person (0,{})
     guard (prev+1 == f.context.day)
@@ -227,10 +232,81 @@ def scoreStream (test : Array Frame) (excluded : String) (pop : Population) : Op
       p.personalFood,p.personalRating].all Float.isFinite)
     if let some y := f.observed then
       result := result.push ⟨f.person,f.context,current.n,current.ratedTargets,p,y⟩
-      state := state.insert f.person (f.context.day, ← reveal current f.context p y)
+      let updated ← reveal current f.context p y
+      checked ← audit checked updated
+      state := state.insert f.person (f.context.day, updated)
     else
       state := state.insert f.person (f.context.day,current)
-  return result
+  return (result, checked)
+
+def scoreStream (test : Array Frame) (excluded : String) (pop : Population) : Option (Array Event) :=
+  (scoreStreamWithAudit test excluded pop () fun _ _ => some ()).map Prod.fst
+
+def lowerIndex (n i j : Nat) : Nat := max i j * n + min i j
+
+/-- Each matrix entry decodes the lower-triangle value read by Cholesky. -/
+def representsGram {n : Nat} (values : VascularRisk.Vec) (g : Mat n n) : Prop :=
+  values.size = n*n ∧
+  ∀ i j : Fin n, Regression.entry values (lowerIndex n i.val j.val) = some (g i j)
+
+instance {n : Nat} (values : VascularRisk.Vec) (g : Mat n n) :
+    Decidable (representsGram values g) := by
+  unfold representsGram
+  infer_instance
+
+def certifyAdjustment (updated : Adjustment) : Option (Certificate updated.coef.size) := do
+  let n := updated.coef.size
+  let table := Vector.ofFn fun i : Fin n => Vector.ofFn fun j : Fin n =>
+    (Regression.entry updated.gram (lowerIndex n i.val j.val)).getD 0
+  let g : Mat n n := fun i => view (view table i)
+  let right := view (Vector.ofFn fun i : Fin n => (Regression.entry updated.rhs i.val).getD 0)
+  let candidate := view (Vector.ofFn fun i : Fin n => (Regression.entry updated.coef i.val).getD 0)
+  guard (representsGram updated.gram g)
+  guard (represents updated.rhs right)
+  guard (represents updated.coef candidate)
+  Regression.certifySystem g right candidate
+
+structure CertifiedAdjustment where
+  adjustment : Adjustment
+  certificate : Certificate adjustment.coef.size
+
+/-- Bind a certificate to the actual online update's Cholesky output and input system. -/
+def certifiedLearn (state : Adjustment) (x : VascularRisk.Vec) (residual : Float) :
+    Option CertifiedAdjustment := do
+  let updated ← learn state x residual
+  return ⟨updated, ← certifyAdjustment updated⟩
+
+structure UpdateCertificates (updated : Memory) where
+  food : Certificate updated.food.coef.size
+  rating : Certificate updated.rating.coef.size
+
+def certifyUpdates (updated : Memory) : Option (UpdateCertificates updated) := do
+  return ⟨← certifyAdjustment updated.food, ← certifyAdjustment updated.rating⟩
+
+structure Audit where
+  updates : Nat := 0
+  foodMaxUnits : Nat := 0
+  ratingMaxUnits : Nat := 0
+  deriving Repr
+
+def maxUnits {n : Nat} (c : Certificate n) : Nat :=
+  (List.finRange n).foldl (fun u i => max u (c.units i)) 0
+
+def auditStream (test : Array Frame) (excluded : String) (pop : Population) :
+    Option (Array Event × Audit) :=
+  scoreStreamWithAudit test excluded pop {} fun stats updated => do
+    let certs ← certifyUpdates updated
+    return ⟨stats.updates + 1, max stats.foodMaxUnits (maxUnits certs.food),
+      max stats.ratingMaxUnits (maxUnits certs.rating)⟩
+
+/-- Audit all measured updates in each held-out trial, training on the opposite trial. -/
+def audit (data : Array Day) : Option (Array (String × String × Audit)) := do
+  let all ← frames data
+  #[("UPF","LCLF"), ("LCLF","UPF")].mapM fun (source, excluded) => do
+    let pop ← fit (all.filter (·.study == source)) excluded
+    let (events, stats) ← auditStream (all.filter (·.study == excluded)) excluded pop
+    guard (events.size > 0 && events.size == stats.updates)
+    return (source, excluded, stats)
 
 def loss (pred : Forecast → Float) (e : Event) : Float := (pred e.forecasts-e.observed).abs
 
@@ -282,22 +358,39 @@ def report (data : Array Day) : Option (List String) := do
       result := result ++ [← compare source excluded name (test.filter eligible)]
   return result
 
-def run : IO UInt32 := do
+def readPanel : IO (Option (Array Day)) := do
   let path ← NutriForm.Paths.data "build/feeding/personal-intake.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_personal_intake.py"
-    return 2
-  let some data ← InputTable.read path header parse "invalid study day, intake or appetite measurement" | return 2
+    return none
+  let some data ← InputTable.read path header parse "invalid study day, intake or appetite measurement" | return none
   for (study,people,measured) in [("UPF",20,560),("LCLF",16,447)] do
     let trial := data.filter (·.study == study)
     unless trial.size == people*28 && (trial.filter (·.day == 28)).size == people &&
       (trial.filter (·.food.isSome)).size == measured do
       IO.eprintln s!"Unexpected participant-day coverage in {study}"
-      return 2
+      return none
+  return some data
+
+def run : IO UInt32 := do
+  let some data ← readPanel | return 2
   let some lines := report data | do
     IO.eprintln "Personal intake replay failed. Check consecutive days, recorded meals and source model coefficients."
     return 1
   for line in lines do IO.println line
+  return 0
+
+def runAudit : IO UInt32 := do
+  let some data ← readPanel | return 2
+  let some panels := audit data | do
+    IO.eprintln "Personal intake coefficient verification failed."
+    return 1
+  IO.println ("train,test,measured_days,food_systems,rating_systems,systems," ++
+    "food_max_coefficient_error_bound,rating_max_coefficient_error_bound")
+  for (train, test, stats) in panels do
+    let count := stats.updates
+    IO.println (s!"{train},{test},{count},{count},{count},{2*count}," ++
+      s!"{stats.foodMaxUnits}e-18,{stats.ratingMaxUnits}e-18")
   return 0
 
 private def fixture : Array Day := #[
