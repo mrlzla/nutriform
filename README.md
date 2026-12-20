@@ -2,6 +2,18 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## Causal intervention models
+
+[Randomized assignments and excluded-study tests](docs/CAUSAL.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/causal.html) · [Linked measurements](docs/causal-joint.csv)
+
+Short-term fasting glucose differences transferred better than HOMA1-IR differences between the NIH and Bath trials. The comparison below uses a hypothetical cohort mean fasting glucose of 95 mg/dL. It prints a separate estimate for each trial protocol. These fits are exploratory and cannot prescribe a diet for an individual.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform ir causal contrast glucose 95
+.lake/build/bin/nutriform ir causal --help
+```
+
 ## Longitudinal insulin resistance
 
 [Results, sources and limitations](docs/INTERVENTIONS.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/intervention.html) · [Synthetic follow-up history](examples/synthetic-intervention.tsv)

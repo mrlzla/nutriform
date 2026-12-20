@@ -1,5 +1,7 @@
 # Can earlier measurements predict a change in insulin resistance?
 
+See [randomized intervention models](CAUSAL.md) for effects of assigned diets, crossover order, trial exclusions and limitations of mediation analysis.
+
 [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/intervention.html) · [Study results](intervention-ir.csv) · [Ward comparison](intervention-ward.csv) · [Synthetic history](../examples/synthetic-intervention.tsv)
 
 **In three diet trials, the model using prior blood tests, early diet and weight change predicted follow-up HOMA1-IR better than repeating the latest value.** The extra adipose and pancreatic measurements together worsened that model's average error. Direct measurements of insulin action were much scarcer than fasting markers. The new methods are opt-in research comparisons.

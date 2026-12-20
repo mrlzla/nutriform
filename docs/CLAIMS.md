@@ -47,6 +47,8 @@ The [evaluation code](../NutriForm/ClaimEvaluation.lean) never turns a successfu
 
 ### 1. Glucose, fat type and insulin resistance
 
+The [randomized diet comparisons](CAUSAL.md) distinguish assignment effects on fasting glucose from changes in insulin-resistance indices. Neither the fasting measures nor the diet contrasts isolate glucose, insulin clearance or a particular fat as the cause.
+
 The [longitudinal tests](INTERVENTIONS.md) compare follow-up forecasts based on diet and weight, tissue lipids, fasting fatty acids and pancreatic markers. The additional measurements did not consistently improve predictions in excluded studies.
 
 The [physiological tests](PHYSIOLOGY.md) estimate insulin resistance against measured suppression and clamp outcomes. These studies cannot distinguish the causal effects of long-term glucose and fat intake.
