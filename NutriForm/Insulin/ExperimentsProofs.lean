@@ -15,7 +15,7 @@ theorem limit_bounds {a : Buffer} (h : a.valid) :
   have hd : 0 < a.exposure + a.half := by positivity
   unfold Buffer.limit
   have hle : a.exposure / (a.exposure + a.half) ≤ 1 :=
-    (div_le_one hd).mpr (by linarith)
+    (div_le_one₀ hd).mpr (by linarith)
   exact ⟨by positivity, by simpa using mul_le_mul_of_nonneg_left hle hc⟩
 
 /-- Worsening adipose insulin sensitivity weakly reduces the buffer's throughput. -/

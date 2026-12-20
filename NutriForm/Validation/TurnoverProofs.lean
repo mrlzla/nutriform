@@ -91,7 +91,8 @@ theorem checkRemaining_sound {fraction floorShare elapsed proposal actual : Floa
     have ha_cast : (a : ℝ) = (f : ℝ)*(s : ℝ) := by simp [a]
     have hb_cast : (base : ℝ) = ((f : ℝ)-(a : ℝ))/(1-(a : ℝ)) := by
       simp only [base, Rat.cast_div, Rat.cast_sub, Rat.cast_one]
-    rw [exactRemaining, ← ha_cast, ← hb_cast, Real.rpow_def_of_pos hbaseR]
+    simp only [exactRemaining]
+    rw [← ha_cast, ← hb_cast, Real.rpow_def_of_pos hbaseR]
   rw [eq]
   exact abs_le.mpr ⟨by linarith [hfhi.trans h₂'],by linarith [h₁'.trans hflo]⟩
 

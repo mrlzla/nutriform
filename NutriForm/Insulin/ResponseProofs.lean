@@ -36,7 +36,7 @@ theorem fraction_bounds {k i : Rat} (hk : 0 < k) (hi : 0 ≤ i) :
     0 ≤ activation k i ∧ activation k i < 1 := by
   have hd : 0 < i * i + k * k := by positivity
   exact ⟨le_max_left _ _, max_le zero_le_one (sub_le_self _ (by positivity)),
-    div_nonneg (by positivity) hd.le, (div_lt_one hd).mpr (by nlinarith)⟩
+    div_nonneg (by positivity) hd.le, (div_lt_one₀ hd).mpr (by nlinarith)⟩
 
 /-- Tissue-specific half-response parameters have their stated interpretation. -/
 theorem half_response {k : Rat} (hk : 0 < k) :
