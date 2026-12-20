@@ -202,8 +202,12 @@ def Fit.direct (f : Fit) := f.total - f.indirect
 def Fit.forecast (f : Fit) (x : Baseline) (active : Bool) (measured : Option Float) : Option Float := do
   let z := design x active
   guard (z.size == f.reduced.size && z.size == f.mediator.size)
-  let expected := dot z f.mediator
-  return dot z f.reduced + f.beta*(measured.getD expected - expected)
+  let baseline := dot z f.reduced
+  let result := match measured with
+    | none => baseline
+    | some m => baseline + f.beta*(m - dot z f.mediator)
+  guard result.isFinite
+  return result
 
 def fit (rows : Panel) : Option Fit := do
   guard (rows.size ≥ 7 && rows.any (·.active) && rows.any (!·.active))

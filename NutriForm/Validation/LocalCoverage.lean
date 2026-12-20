@@ -28,7 +28,7 @@ structure Comparison where
 def evaluate (data : Panel) (study : String) (target : Target) : Option (Array Comparison) := do
   let src := data.filter (·.study != study)
   let test := data.filter (·.study == study)
-  let (train,cal) ← AdaptiveBands.split src (MealHistory.studies.filter (· != study))
+  let (train,cal) ← AdaptiveBands.splitExcluding data study
   let fit ← AdaptiveBands.train target study train cal
   let earlier ← PersonalTransfer.fit src study target
   let legacy ← PersonalTransfer.replay target test earlier.population earlier.offset earlier.rule

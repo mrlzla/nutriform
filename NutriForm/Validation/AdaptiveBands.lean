@@ -14,7 +14,8 @@ open VascularRisk (Vec)
 
 /-- Use every fourth sorted person in each source study for calibration. All
     recordings of those people go together. The split uses no outcomes. -/
-def split (src : Panel) (names : List String) : Option (Panel × Panel) := do
+def selectPeople (src : Panel) (names : List String) :
+    Option (Std.HashSet (String × Nat)) := do
   guard (src.all (fun r => names.contains r.study))
   let mut selected : Std.HashSet (String × Nat) := {}
   for name in names do
@@ -24,8 +25,15 @@ def split (src : Panel) (names : List String) : Option (Panel × Panel) := do
     let sorted := ids.toArray.qsort (· < ·)
     for i in [:sorted.size] do
       if i % 4 == 0 then selected := selected.insert (name,sorted[i]!)
+  return selected
+
+@[expose] def split (src : Panel) (names : List String) : Option (Panel × Panel) := do
+  let selected ← selectPeople src names
   return (src.filter (fun r => !selected.contains (r.study,r.person)),
     src.filter (fun r => selected.contains (r.study,r.person)))
+
+@[expose] def splitExcluding (data : Panel) (study : String) : Option (Panel × Panel) :=
+  split (data.filter (·.study != study)) (MealHistory.studies.filter (· != study))
 
 structure Residual where
   person : Nat
@@ -138,7 +146,7 @@ def report (data : Panel) : Option (Array String) := do
   guard (data.all (fun p => MealHistory.studies.contains p.study))
   let mut out := #[reportHeader]
   for study in MealHistory.studies do
-    let (training,calibration) ← split (data.filter (·.study != study)) (MealHistory.studies.filter (· != study))
+    let (training,calibration) ← splitExcluding data study
     let test := data.filter (·.study == study)
     let ns := s!"{people training},{training.size},{people calibration},{calibration.size}"
     for target in [Target.average,.peak] do

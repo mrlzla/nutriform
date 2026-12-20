@@ -104,6 +104,23 @@ def forecast (beta : Vec) (rule : Rule) (s : State) (r : Input) : Option Pending
   guard (estimate.isFinite && y.isFinite)
   return ⟨r,estimate,y,before,x⟩
 
+def covarianceProduct (s : State) (x : Vec) : Vec := Id.run do
+  let n := x.size
+  let mut v := #[]
+  for i in [:n] do
+    let mut z := 0.0
+    for j in [:n] do z := z + s.covariance[i*n+j]! * x[j]!
+    v := v.push z
+  return v
+
+def updateCovariance (s : State) (v : Vec) (denom : Float) : Vec := Id.run do
+  let n := v.size
+  let mut matrix := Array.mkEmpty (n*n)
+  for i in [:n] do
+    for j in [:n] do
+      matrix := matrix.push (s.covariance[i*n+j]! - v[i]!*v[j]!/denom)
+  return matrix
+
 /-- Scalar observation update with unit noise variance. P is expressed in
     units of that variance. No posterior interval is inferred from P. -/
 def observe (p : Pending) (observed : Float) : Option State := do
@@ -111,19 +128,12 @@ def observe (p : Pending) (observed : Float) : Option State := do
   let x := p.effects
   let n := x.size
   guard (observed.isFinite && n > 0 && s.adjustment.size == n && s.covariance.size == n*n)
-  let mut v := #[]
-  for i in [:n] do
-    let mut z := 0.0
-    for j in [:n] do z := z + s.covariance[i*n+j]! * x[j]!
-    v := v.push z
+  let v := covarianceProduct s x
   let denom := 1 + (x.zipWith (· * ·) v).sum
   guard (denom ≥ 1 && denom.isFinite)
   let step := (observed-p.estimate)/denom
   let b := s.adjustment.zipWith (fun a t => a+t*step) v
-  let mut matrix := Array.mkEmpty (n*n)
-  for i in [:n] do
-    for j in [:n] do
-      matrix := matrix.push (s.covariance[i*n+j]! - v[i]!*v[j]!/denom)
+  let matrix := updateCovariance s v denom
   guard (b.all Float.isFinite && matrix.all Float.isFinite)
   return ⟨s.count+1,p.input.minute+120,b,matrix⟩
 

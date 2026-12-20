@@ -1297,6 +1297,10 @@ open Sensitivity
 #guard !(decide (accepts 0 1 2 (-707107)))
 #guard (evaluateFit 1 2 3 (-1) 0).isNone
 
+-- A missing measurement must not trigger arithmetic on the mediator slope.
+#guard ({exampleFit with beta := 0/0} : Fit).forecast ⟨80,1,none⟩ true none == some 5
+#guard (exampleFit.forecast ⟨80,1,none⟩ true (some (1/0))).isNone
+
 end SequentialTests
 
 -- Almost parallel columns are distinguishable before forming a Gram matrix.
