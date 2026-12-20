@@ -87,7 +87,7 @@ def invalid : IO UInt32 := do
 def report (args : List String) : IO UInt32 := do
   try
     let rows ← match args with
-      | [] => checked summary "aggregate transfer"
+      | [] => checked summary.get "aggregate transfer"
       | ["participants"] => participantReport
       | _ => return ← invalid
     for s in rows do IO.println s

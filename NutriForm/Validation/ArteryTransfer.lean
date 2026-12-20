@@ -120,7 +120,9 @@ def localTransfer (train test : List InflammationArm) : Option String := do
   let fraction := mean (test.map fun t => (t.change-t.initial*shared).abs).toArray
   return s!"mean MAE {base}, proportional {fraction}, immune MAE {mean errors.toArray}, scale {k}"
 
-def summary : Option (List String) := do
+/-- The serial-lipid fits include exact coefficient checks. Only the
+    aggregate artery report should incur that cost. -/
+def summary : Thunk (Option (List String)) := Thunk.mk fun _ => do
   let mut out := ["Study-weighted MAE. Serial lipids and baseline scan vs same inputs plus a simulated feature."]
   for e in [Endpoint.pav,.cap,.arc] do
     for rotate in [false,true] do
