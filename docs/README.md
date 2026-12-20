@@ -1,5 +1,7 @@
 # NutriForm evidence and reproduction guide
 
+[Evidence reliability and robust calibration](RELIABILITY.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Comparator reversals](DIRECTION_STRESS.md)
+
 Start with the [seven health questions](CLAIMS.md), the [evidence table](EVIDENCE.md) and the [scope of the Lean proofs](ARCHITECTURE.md). Study reports link to their aggregate CSVs. Participant records stay in the local data directory.
 
 [Internal paper checks](PAPER_CONSISTENCY.md) · [Simulated reporting errors and forecast sensitivity](PAPER_STRESS.md)

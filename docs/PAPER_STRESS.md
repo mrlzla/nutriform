@@ -1,5 +1,7 @@
 # How sensitive are the findings to reporting errors?
 
+[Evidence reliability and robust calibration](RELIABILITY.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Comparator reversals](DIRECTION_STRESS.md)
+
 **Nine of 11 study families in the fixed comparison depend on one calibration cohort each.** This makes it important to check the source, treatment order and units. Error frequencies below are hypothetical. Neither exercise estimates how many papers are wrong.
 
 [Internal consistency findings](PAPER_CONSISTENCY.md) · [Study comparison design](CLAIMS.md) · [Reproducible simulation](../scripts/paper_stress.py)

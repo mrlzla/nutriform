@@ -1,5 +1,7 @@
 # Seven health questions, scoped decisions and excluded-study tests
 
+[Evidence reliability and robust calibration](RELIABILITY.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Comparator reversals](DIRECTION_STRESS.md)
+
 The [conclusion records](CONCLUSIONS.md) link each answer to its evidence IDs, assumptions and fixed study exclusions.
 
 See [the larger longitudinal tests](PROSPECTIVE.md) for updated meal forecasts and separate cohorts with diabetes and cardiovascular follow-up.
