@@ -6,6 +6,8 @@
 
 The [parameter identification study](KINETICS.md) tests response speeds, alternative calcium growth curves, structural healing and clot clearance in additional cohorts.
 
+The [rate sensitivity chart](FORECAST.md#how-much-of-the-observed-variation-do-the-rates-explain) compares the model with 22 excluded arm-visits. All 12 observed cap changes fell outside the tested ranges, including the wider grid.
+
 See [uncertainty and model comparison](FORECAST.md) for interval calibration on excluded cohorts, comparisons across plausible rates and uncertainty in event ranking.
 
 ## What is identified?

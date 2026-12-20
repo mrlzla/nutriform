@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1122" viewBox="0 0 1120 1122" role="img" aria-labelledby="title summary">
+<title id="title">Plaque changes on excluded study arms</title>
+<desc id="summary">Each dot is an observed change. Bars show ranges across nine kinetic speeds and the subset close to the training optimum. The ranges miss all twelve cap changes.</desc>
+<rect width="1120" height="1122" fill="#fafbf9"/>
+<g font-family="Arial, sans-serif" fill="#173844">
+<text x="30" y="44" text-anchor="start" font-size="29" font-weight="700">How much can changing the rates explain?</text>
+<text x="30" y="73" text-anchor="start" font-size="17" font-weight="400">Changes in excluded study arms, conditional on measured exposure. Each panel has its own scale.</text>
+<path d="M32.00 105 L67.00 105" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<text x="82" y="110" text-anchor="start" font-size="15" font-weight="400">All nine speeds</text>
+<path d="M249.00 105 L284.00 105" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<text x="299" y="110" text-anchor="start" font-size="15" font-weight="400">Within 5% of best training MSE</text>
+<circle cx="597.00" cy="105" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="612" y="110" text-anchor="start" font-size="15" font-weight="400">Observed change</text>
+<text x="1090" y="110" text-anchor="end" font-size="15" font-weight="400">Ranges are sensitivity scenarios</text>
+<text x="30" y="154" text-anchor="start" font-size="19" font-weight="700">Maximum lipid arc · degrees</text>
+<text x="970" y="154" text-anchor="end" font-size="14" font-weight="600">Near-best range</text>
+<text x="1090" y="154" text-anchor="end" font-size="14" font-weight="600">Observed</text>
+<text x="287.0" y="177" text-anchor="middle" font-size="13" font-weight="400">-100</text>
+<path d="M287.00 186 L287.00 376" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="372.0" y="177" text-anchor="middle" font-size="13" font-weight="400">-80</text>
+<path d="M372.00 186 L372.00 376" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="457.0" y="177" text-anchor="middle" font-size="13" font-weight="400">-60</text>
+<path d="M457.00 186 L457.00 376" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="542.0" y="177" text-anchor="middle" font-size="13" font-weight="400">-40</text>
+<path d="M542.00 186 L542.00 376" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="627.0" y="177" text-anchor="middle" font-size="13" font-weight="400">-20</text>
+<path d="M627.00 186 L627.00 376" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="712.0" y="177" text-anchor="middle" font-size="13" font-weight="400">0</text>
+<path d="M712.00 186 L712.00 376" stroke="#93aaac" stroke-width="1" stroke-linecap="round"/>
+<text x="797.0" y="177" text-anchor="middle" font-size="13" font-weight="400">20</text>
+<path d="M797.00 186 L797.00 376" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="205" text-anchor="start" font-size="14" font-weight="400">ESCORT · early · visit 1</text>
+<path d="M670.86 200 L711.02 200" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M710.55 200 L711.02 200" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="733.25" cy="200" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="205" text-anchor="end" font-size="14" font-weight="400">-0.34 to -0.23</text>
+<text x="1090" y="205" text-anchor="end" font-size="15" font-weight="600">5.00</text>
+<text x="30" y="237" text-anchor="start" font-size="14" font-weight="400">ESCORT · early · visit 2</text>
+<path d="M574.10 232 L622.48 232" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M611.51 232 L622.48 232" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="618.50" cy="232" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="237" text-anchor="end" font-size="14" font-weight="400">-23.64 to -21.06</text>
+<text x="1090" y="237" text-anchor="end" font-size="15" font-weight="600">-22.00</text>
+<text x="30" y="269" text-anchor="start" font-size="14" font-weight="400">ESCORT · late · visit 1</text>
+<path d="M712.02 264 L712.80 264" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M712.02 264 L712.03 264" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="690.75" cy="264" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="269" text-anchor="end" font-size="14" font-weight="400">0.00 to 0.01</text>
+<text x="1090" y="269" text-anchor="end" font-size="15" font-weight="600">-5.00</text>
+<text x="30" y="301" text-anchor="start" font-size="14" font-weight="400">ESCORT · late · visit 2</text>
+<path d="M595.12 296 L645.85 296" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M635.89 296 L645.85 296" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="618.50" cy="296" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="301" text-anchor="end" font-size="14" font-weight="400">-17.91 to -15.56</text>
+<text x="1090" y="301" text-anchor="end" font-size="15" font-weight="600">-22.00</text>
+<text x="30" y="333" text-anchor="start" font-size="14" font-weight="400">HUYGENS · control</text>
+<path d="M517.45 328 L579.60 328" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M517.97 328 L519.80 328" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="578.55" cy="328" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="333" text-anchor="end" font-size="14" font-weight="400">-45.65 to -45.22</text>
+<text x="1090" y="333" text-anchor="end" font-size="15" font-weight="600">-31.40</text>
+<text x="30" y="365" text-anchor="start" font-size="14" font-weight="400">HUYGENS · evolocumab</text>
+<path d="M299.54 360 L431.30 360" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M300.64 360 L304.52 360" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="467.62" cy="360" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="365" text-anchor="end" font-size="14" font-weight="400">-96.79 to -95.88</text>
+<text x="1090" y="365" text-anchor="end" font-size="15" font-weight="600">-57.50</text>
+<text x="30" y="423" text-anchor="start" font-size="19" font-weight="700">Minimum cap thickness · µm</text>
+<text x="970" y="423" text-anchor="end" font-size="14" font-weight="600">Near-best range</text>
+<text x="1090" y="423" text-anchor="end" font-size="14" font-weight="600">Observed</text>
+<text x="287.0" y="446" text-anchor="middle" font-size="13" font-weight="400">-20</text>
+<path d="M287.00 455 L287.00 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="350.75" y="446" text-anchor="middle" font-size="13" font-weight="400">0</text>
+<path d="M350.75 455 L350.75 837" stroke="#93aaac" stroke-width="1" stroke-linecap="round"/>
+<text x="414.5" y="446" text-anchor="middle" font-size="13" font-weight="400">20</text>
+<path d="M414.50 455 L414.50 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="478.25" y="446" text-anchor="middle" font-size="13" font-weight="400">40</text>
+<path d="M478.25 455 L478.25 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="542.0" y="446" text-anchor="middle" font-size="13" font-weight="400">60</text>
+<path d="M542.00 455 L542.00 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="605.75" y="446" text-anchor="middle" font-size="13" font-weight="400">80</text>
+<path d="M605.75 455 L605.75 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="669.5" y="446" text-anchor="middle" font-size="13" font-weight="400">100</text>
+<path d="M669.50 455 L669.50 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="733.25" y="446" text-anchor="middle" font-size="13" font-weight="400">120</text>
+<path d="M733.25 455 L733.25 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="797.0" y="446" text-anchor="middle" font-size="13" font-weight="400">140</text>
+<path d="M797.00 455 L797.00 837" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="474" text-anchor="start" font-size="14" font-weight="400">ESCORT · early · visit 1</text>
+<path d="M350.80 469 L350.94 469" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M350.80 469 L350.94 469" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="414.50" cy="469" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="474" text-anchor="end" font-size="14" font-weight="400">0.01 to 0.06</text>
+<text x="1090" y="474" text-anchor="end" font-size="15" font-weight="600">20.00</text>
+<text x="30" y="506" text-anchor="start" font-size="14" font-weight="400">ESCORT · early · visit 2</text>
+<path d="M441.46 501 L475.22 501" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M441.46 501 L475.22 501" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="637.62" cy="501" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="506" text-anchor="end" font-size="14" font-weight="400">28.46 to 39.05</text>
+<text x="1090" y="506" text-anchor="end" font-size="15" font-weight="600">90.00</text>
+<text x="30" y="538" text-anchor="start" font-size="14" font-weight="400">ESCORT · late · visit 1</text>
+<path d="M350.75 533 L350.75 533" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M350.75 533 L350.75 533" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="334.81" cy="533" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="538" text-anchor="end" font-size="14" font-weight="400">-0.0010 to -0.0003</text>
+<text x="1090" y="538" text-anchor="end" font-size="15" font-weight="600">-5.00</text>
+<text x="30" y="570" text-anchor="start" font-size="14" font-weight="400">ESCORT · late · visit 2</text>
+<path d="M405.21 565 L430.60 565" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M405.21 565 L430.60 565" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="557.94" cy="565" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="570" text-anchor="end" font-size="14" font-weight="400">17.09 to 25.05</text>
+<text x="1090" y="570" text-anchor="end" font-size="15" font-weight="600">65.00</text>
+<text x="30" y="602" text-anchor="start" font-size="14" font-weight="400">Adage-Joto · evolocumab · visit 1</text>
+<path d="M356.06 597 L363.91 597" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M356.06 597 L363.91 597" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="701.38" cy="597" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="602" text-anchor="end" font-size="14" font-weight="400">1.66 to 4.13</text>
+<text x="1090" y="602" text-anchor="end" font-size="15" font-weight="600">110.00</text>
+<text x="30" y="634" text-anchor="start" font-size="14" font-weight="400">Adage-Joto · evolocumab · visit 2</text>
+<path d="M484.02 629 L511.04 629" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M484.02 629 L511.04 629" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="765.12" cy="629" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="634" text-anchor="end" font-size="14" font-weight="400">41.81 to 50.29</text>
+<text x="1090" y="634" text-anchor="end" font-size="15" font-weight="600">130.00</text>
+<text x="30" y="666" text-anchor="start" font-size="14" font-weight="400">Adage-Joto · standard · visit 1</text>
+<path d="M351.92 661 L353.66 661" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M351.92 661 L353.66 661" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="510.12" cy="661" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="666" text-anchor="end" font-size="14" font-weight="400">0.37 to 0.91</text>
+<text x="1090" y="666" text-anchor="end" font-size="15" font-weight="600">50.00</text>
+<text x="30" y="698" text-anchor="start" font-size="14" font-weight="400">Adage-Joto · standard · visit 2</text>
+<path d="M385.34 693 L394.27 693" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M385.34 693 L394.27 693" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="573.88" cy="693" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="698" text-anchor="end" font-size="14" font-weight="400">10.85 to 13.65</text>
+<text x="1090" y="698" text-anchor="end" font-size="15" font-weight="600">70.00</text>
+<text x="30" y="730" text-anchor="start" font-size="14" font-weight="400">HUYGENS · control</text>
+<path d="M435.91 725 L439.95 725" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M435.91 725 L439.95 725" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="419.28" cy="725" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="730" text-anchor="end" font-size="14" font-weight="400">26.72 to 27.98</text>
+<text x="1090" y="730" text-anchor="end" font-size="15" font-weight="600">21.50</text>
+<text x="30" y="762" text-anchor="start" font-size="14" font-weight="400">HUYGENS · evolocumab</text>
+<path d="M533.59 757 L548.64 757" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M533.59 757 L548.64 757" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="486.86" cy="757" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="762" text-anchor="end" font-size="14" font-weight="400">57.36 to 62.08</text>
+<text x="1090" y="762" text-anchor="end" font-size="15" font-weight="600">42.70</text>
+<text x="30" y="794" text-anchor="start" font-size="14" font-weight="400">PACMAN-AMI · control</text>
+<path d="M605.66 789 L610.57 789" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M605.66 789 L610.57 789" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="456.54" cy="789" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="794" text-anchor="end" font-size="14" font-weight="400">79.97 to 81.51</text>
+<text x="1090" y="794" text-anchor="end" font-size="15" font-weight="600">33.19</text>
+<text x="30" y="826" text-anchor="start" font-size="14" font-weight="400">PACMAN-AMI · alirocumab</text>
+<path d="M763.37 821 L783.93 821" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M763.37 821 L783.93 821" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="550.51" cy="821" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="826" text-anchor="end" font-size="14" font-weight="400">129.45 to 135.90</text>
+<text x="1090" y="826" text-anchor="end" font-size="15" font-weight="600">62.67</text>
+<text x="30" y="884" text-anchor="start" font-size="19" font-weight="700">Macrophage arc · degrees</text>
+<text x="970" y="884" text-anchor="end" font-size="14" font-weight="600">Near-best range</text>
+<text x="1090" y="884" text-anchor="end" font-size="14" font-weight="600">Observed</text>
+<text x="287.0" y="907" text-anchor="middle" font-size="13" font-weight="400">-30</text>
+<path d="M287.00 916 L287.00 1042" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="372.0" y="907" text-anchor="middle" font-size="13" font-weight="400">-25</text>
+<path d="M372.00 916 L372.00 1042" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="457.0" y="907" text-anchor="middle" font-size="13" font-weight="400">-20</text>
+<path d="M457.00 916 L457.00 1042" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="542.0" y="907" text-anchor="middle" font-size="13" font-weight="400">-15</text>
+<path d="M542.00 916 L542.00 1042" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="627.0" y="907" text-anchor="middle" font-size="13" font-weight="400">-10</text>
+<path d="M627.00 916 L627.00 1042" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="712.0" y="907" text-anchor="middle" font-size="13" font-weight="400">-5</text>
+<path d="M712.00 916 L712.00 1042" stroke="#e2e9e9" stroke-width="1" stroke-linecap="round"/>
+<text x="797.0" y="907" text-anchor="middle" font-size="13" font-weight="400">0</text>
+<path d="M797.00 916 L797.00 1042" stroke="#93aaac" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="935" text-anchor="start" font-size="14" font-weight="400">COLOCT · control</text>
+<path d="M595.80 930 L597.64 930" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M597.64 930 L597.64 930" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="645.70" cy="930" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="935" text-anchor="end" font-size="14" font-weight="400">-11.73 to -11.73</text>
+<text x="1090" y="935" text-anchor="end" font-size="15" font-weight="600">-8.90</text>
+<text x="30" y="967" text-anchor="start" font-size="14" font-weight="400">COLOCT · active</text>
+<path d="M526.00 962 L531.31 962" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M531.31 962 L531.31 962" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="559.00" cy="962" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="967" text-anchor="end" font-size="14" font-weight="400">-15.63 to -15.63</text>
+<text x="1090" y="967" text-anchor="end" font-size="15" font-weight="600">-14.00</text>
+<text x="30" y="999" text-anchor="start" font-size="14" font-weight="400">PACMAN-AMI · control</text>
+<path d="M539.29 994 L547.66 994" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M539.29 994 L540.41 994" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="525.85" cy="994" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="999" text-anchor="end" font-size="14" font-weight="400">-15.16 to -15.09</text>
+<text x="1090" y="999" text-anchor="end" font-size="15" font-weight="600">-15.95</text>
+<text x="30" y="1031" text-anchor="start" font-size="14" font-weight="400">PACMAN-AMI · active</text>
+<path d="M436.92 1026 L450.48 1026" stroke="#9dbac9" stroke-width="10" stroke-linecap="round"/>
+<path d="M450.11 1026 L450.48 1026" stroke="#006765" stroke-width="5" stroke-linecap="round"/>
+<circle cx="355.34" cy="1026" r="5" stroke="white" stroke-width="1.5" fill="#bc4417"/>
+<text x="970" y="1031" text-anchor="end" font-size="14" font-weight="400">-20.41 to -20.38</text>
+<text x="1090" y="1031" text-anchor="end" font-size="15" font-weight="600">-25.98</text>
+<text x="30" y="1100" text-anchor="start" font-size="14" font-weight="400">Short bars can collapse to a point. Extra digits show small changes near zero. Data from NutriForm excluded-study tissue forecasts.</text>
+</g></svg>

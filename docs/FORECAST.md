@@ -82,6 +82,22 @@ The [tracer sensitivity](../NutriForm/Validation/TurnoverUncertainty.lean) reuse
 
 The lipid-arc gain came mainly from HUYGENS. Every candidate predicted the wrong direction for both three-week ESCORT arms. Agreement across the grid is insufficient evidence of biological direction. For minimum cap, excluding EASY-FIT from training raised full-grid MAE to 122.99 µm. The exploratory envelope in the report uses training-study deletion and the largest omitted-study residual. There are only three training studies for arc or cap and one for macrophage extent. Such an envelope cannot substantiate 90% predictive coverage.
 
+#### How much of the observed variation do the rates explain?
+
+![Rate sensitivity compared with observed plaque changes](tissue-ranges.svg)
+
+[Plot script](../scripts/tissue_ranges.py) · [Both speed grids and observations](uncertainty-tissue.csv) · [Lean rate definitions](../NutriForm/Validation/TissueKinetics.lean)
+
+For each tissue, multiply linked production and removal rates together by powers of two from 1/16 to 16. Refit the measurement scale on training studies at each speed. The darker bar keeps only speeds whose training mean squared error is within 5% of the minimum. The wider sensitivity test runs from 1/256 to 256. These choices preserve a reference equilibrium. They do not measure physiological rate distributions.
+
+| Observed arm-visits inside the range | Near-best speeds | All nine speeds | All 17 speeds |
+|---|---:|---:|---:|
+| Maximum lipid arc | 1/6 | 3/6 | 3/6 |
+| Minimum cap thickness | 0/12 | 0/12 | 0/12 |
+| Macrophage arc | 0/4 | 0/4 | 0/4 |
+
+All nine cap speeds were near the training optimum. In the PACMAN-AMI alirocumab arm they predicted a gain of 129.45 to 135.90 µm against 62.67 µm observed. Varying this speed alone cannot explain the difference. The bars omit measurement noise, uncertainty in exposure, independent changes in production versus removal and model misspecification. Counts describe repeated arm-visits and have no nominal probability target. No event hazard is inferred from these forecasts.
+
 ### 5. Calcification
 
 The reciprocal participant-level results above are the strongest matched-endpoint tests. A small reduction in average error did not fix the transfer of individual uncertainty. No study-specific fitted exponent was installed as a universal rate.
