@@ -24,20 +24,23 @@ def forecast (source : Group) (key : Path) (early : Array Early) : Option (Float
 
 def header := "source,source_contrast,target,target_contrast,marker,source_n,early_n,scored_n,source_b,target_a,prediction,observed_total,observed_se,zero_error,model_error,gain_vs_zero,rho_minus_03_prediction,rho_plus_03_prediction"
 
-def report (gs : Array Group) : Option (Array String) := do
+def report (gs : Array Group) : Except String (Array String) := do
   let valid := gs.filter (fun g => eligible g.key)
   let mut out := #[header]
   for source in valid do
     for target in valid do
       if source.key.study == target.key.study || source.key.marker != target.key.marker then continue
-      let (a,f) ← forecast source target.key target.intermediates
+      let pair := s!"{source.key.label} → {target.key.label}"
+      let some (a,f) := forecast source target.key target.intermediates
+        | throw s!"{pair}: source fit or target early regression failed"
       let curve := {f.curve with a}
-      let base ← curve.atRho 0
-      let lo ← curve.atRho (-3/10)
-      let hi ← curve.atRho (3/10)
+      let some [base,lo,hi] := [(0 : Rat),-3/10,3/10].mapM curve.atRho
+        | throw s!"{pair}: sensitivity calculation failed"
       let pred := a*f.beta
-      let obs := (← fit target.rows).total
-      let se := (← jackknife target.rows)[0]!
+      let some observed := fit target.rows | throw s!"{pair}: target fit failed"
+      let some errors := jackknife target.rows | throw s!"{pair}: target jackknife failed"
+      let obs := observed.total
+      let se := errors[0]!
       let err := (pred-obs).abs
       let key := s!"{source.key.study},{source.key.contrast},{target.key.study},{target.key.contrast},{source.key.marker}"
       let sizes := s!"{source.rows.size},{target.intermediates.size},{target.rows.size}"
@@ -47,7 +50,9 @@ def report (gs : Array Group) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some lines := report data | return 1
-  for line in lines do IO.println line
-  return 0
+  match report data with
+  | .error message => IO.eprintln message; return 1
+  | .ok lines =>
+    for line in lines do IO.println line
+    return 0
 end NutriForm.Validation.MediationBridge

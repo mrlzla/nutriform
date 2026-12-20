@@ -128,7 +128,9 @@ def thirdVisit (data : Array Visit) : Option (List String) := do
 
 def run (peers : Bool) (third := false) : IO UInt32 := do
   let some data ← load | return 2
-  let some lines := (if third then thirdVisit data else if peers then peerReport data else noise data) | return 1
+  let some lines := (if third then thirdVisit data else if peers then peerReport data else noise data) | do
+    IO.eprintln "Repeated-meal evaluation failed. Check participant IDs and repeat visits for the selected comparison."
+    return 1
   for line in lines do IO.println line
   return 0
 

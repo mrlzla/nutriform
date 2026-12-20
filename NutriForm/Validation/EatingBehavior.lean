@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
@@ -263,17 +264,7 @@ private def readRows {α : Type} (path : System.FilePath) (header : String)
   unless ← path.pathExists do
     IO.eprintln s!"Missing {path}. Run python3 scripts/prepare_eating_behavior.py"
     return none
-  let col :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless col == header do
-    IO.eprintln s!"Unexpected header in {path}"
-    return none
-  let mut rows := #[]
-  for line in lines do
-    let some r := parse line | do
-      IO.eprintln s!"Invalid row {rows.size + 2} in {path}"
-      return none
-    rows := rows.push r
-  return some rows
+  InputTable.read path header parse "invalid eating behavior data, check the study and measurement ranges"
 
 def run (args : List String) : IO UInt32 := do
   let paths ← if args.isEmpty then

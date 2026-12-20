@@ -189,7 +189,9 @@ def report (data : Array Visit) (coefficients : Bool) : Option (Array String) :=
 
 def run (coefficients := false) : IO UInt32 := do
   let some data ← load | return 2
-  let some result := report data coefficients | return 1
+  let some result := report data coefficients | do
+    IO.eprintln "Hierarchical repeat-meal fit failed. Check paired visits, reference meals and study exclusions."
+    return 1
   for line in result do IO.println line
   return 0
 

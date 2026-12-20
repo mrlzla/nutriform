@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.VascularRisk
 public import NutriForm.CLI.VascularRisk
@@ -169,12 +170,7 @@ def run : IO UInt32 := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the public surveys with python3 -B scripts/prepare_longrisk.py"
     return 2
-  let head :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-  unless head == header do return 2
-  let mut people := #[]
-  for line in rows do
-    let some r := parse line | do IO.eprintln s!"Invalid input at row {people.size+2}"; return 2
-    people := people.push r
+  let some people ← InputTable.read file header parse "invalid survey cycle, participant weight or risk measurement" | return 2
   let some result := report people | do IO.eprintln "Cannot fit all cohorts"; return 1
   for line in result do IO.println line
   return 0

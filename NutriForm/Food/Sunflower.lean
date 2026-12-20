@@ -37,9 +37,11 @@ def report (grams : Rat) : IO UInt32 := do
   IO.println "Oil | saturated g | monounsaturated g | polyunsaturated g"
   for (id,label) in [(conventionalID,"Sunflower, linoleic"),(highOleicID,"Sunflower, high oleic"),
       ("us171413","Olive oil"),("us173430","Butter"),(partiallyHydrogenatedID,"Partially hydrogenated sunflower, excluded from LDL swaps")] do
-    let some p ← lookup id | return 1
-    let some x := p.portion grams | return 1
-    let some fs := ["sfa","mufa","pufa"].mapM (fun k => (x.read k .g).numeric) | return 1
+    let some p ← lookup id | do IO.eprintln s!"Missing or malformed oil profile {id}"; return 1
+    let some x := p.portion grams | do IO.eprintln s!"Invalid serving for {id}"; return 1
+    let some fs := ["sfa","mufa","pufa"].mapM (fun k => (x.read k .g).numeric) | do
+      IO.eprintln s!"{id}: missing numeric saturated, monounsaturated or polyunsaturated fat values"
+      return 1
     IO.println (label ++ " | " ++ String.intercalate " | " (fs.map fmt))
   IO.println "\nSeparate industrial sunflower samples, PMID 35164180. No adjustment of retail records."
   IO.println "Stage | oleic % | linoleic % | total tocopherols mg | phytosterols mg"

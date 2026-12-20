@@ -152,7 +152,9 @@ def report (data : Array Subject) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some rows ← load | return 2
-  let some results := report rows | return 1
+  let some results := report rows | do
+    IO.eprintln "Suppression transfer failed. Check paired visits, training coverage and leave-one-out fits."
+    return 1
   for r in results do IO.println r
   return 0
 

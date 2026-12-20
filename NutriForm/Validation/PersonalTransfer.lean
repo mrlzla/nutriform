@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.PersonalGlucose
 
@@ -39,13 +40,7 @@ def loadPanel : IO (Option Panel) := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the public data with python3 -B scripts/prepare_personal_glucose.py"
     return none
-  let h :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return none
-  unless h == columns do return none
-  let mut data := #[]
-  for line in rows do
-    let some r := parse line | do IO.eprintln s!"Invalid input at row {data.size+2}"; return none
-    data := data.push r
-  return some data
+  InputTable.read file columns parse "invalid study, session, meal context or glucose outcome"
 
 inductive Target where
   | average | peak

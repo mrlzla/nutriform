@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
 import NutriForm.Validation.ChallengeCheck
@@ -227,13 +228,13 @@ def run : IO UInt32 := do
   unless ← input.pathExists do
     IO.eprintln "Prepare the measured challenges with python3 -B scripts/prepare_challenge_dynamics.py"
     return 2
-  let header :: lines := (← IO.FS.readFile input).trimAscii.toString.splitOn "\n" | return 2
-  unless header == "study\tperson\tminute\tglucose\tc_peptide" do return 2
-  let some rows := lines.mapM parse | return 2
-  let rows := rows.toArray
+  let some rows ← InputTable.read input "study\tperson\tminute\tglucose\tc_peptide" parse
+      "invalid challenge study, participant, time or assay value" | return 2
   let bath := rows.filter (·.study == "bath-meal")
   let hall := rows.filter (·.study == "hall-ogtt")
-  unless bath.size + hall.size == rows.size do return 2
+  unless bath.size + hall.size == rows.size do
+    IO.eprintln s!"{input}: expected only bath-meal and hall-ogtt observations"
+    return 2
   let mut scores := #["train,test,glucose_schedule,kinetic_rate_scale,model,minute,people,n,mae_pmol_l,rmse_pmol_l,bias_pmol_l"]
   let mut fits := #["train,kinetic_rate_scale,people,level_gain,rate_gain,feature_cosine,loo_level_min,loo_level_max,loo_rate_min,loo_rate_max"]
   let mut future := #["kinetic_rate_scale,model,people,mae_pmol_l,rmse_pmol_l,bias_pmol_l,level_at_zero,rate_at_zero"]

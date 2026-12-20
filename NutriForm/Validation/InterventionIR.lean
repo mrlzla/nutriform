@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
@@ -159,8 +160,9 @@ def evaluate (src test : Array Record) (sample held : String) (t : Target)
   let metrics := s!"{mean (diff.map Float.abs)},{(mean (diff.map fun d => d*d)).sqrt},{mean diff},{mean (errors.map (·.2.1))}"
   return s!"{key},{metrics},{mean gains},{se gains},{gains.countP (· > 0)},{mean (errors.map (·.2.2.2))}"
 
-def report (data : Array Record) : Option (Array String) := do
-  guard ((data.map fun r => (r.study,r.person)).toList.eraseDups.length == data.size)
+def report (data : Array Record) : Except String (Array String) := do
+  unless (data.map fun r => (r.study,r.person)).toList.eraseDups.length == data.size do
+    throw "Duplicate participant within an intervention study"
   let mut lines := #[scoreHeader]
   for sample in ["all","ward","liver"] do
     let eligible := data.filter fun r => sample == "all" ||
@@ -177,7 +179,9 @@ def report (data : Array Record) : Option (Array String) := do
               | .diet => if sample == "liver" then Model.copy else Model.history
               | .liver => Model.joint
               | _ => Model.diet
-            lines := lines.push (← evaluate src test sample held t m base penalty)
+            let some row := evaluate src test sample held t m base penalty
+              | throw s!"Intervention {sample}, excluded {held} ({test.size} rows), {t.label}, {m.label}, penalty {penalty}: fit or scoring failed"
+            lines := lines.push row
   return lines
 
 def load : IO (Option (Array Record)) := do
@@ -185,14 +189,14 @@ def load : IO (Option (Array Record)) := do
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Prepare the intervention records with scripts/prepare_intervention_ir.py"
     return none
-  let h :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless h == header do return none
-  return rows.toArray.mapM parse
+  InputTable.read path header parse "invalid study, participant, visit or intervention measurement"
 
 def run : IO UInt32 := do
   let some rows ← load | return 2
-  let some lines := report rows | return 1
-  for line in lines do IO.println line
-  return 0
+  match report rows with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok lines =>
+    for line in lines do IO.println line
+    return 0
 
 end NutriForm.Validation.InterventionIR

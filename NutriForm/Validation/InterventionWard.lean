@@ -91,7 +91,9 @@ def report (panel : FeedingPanel.Panel) (data : Array InterventionIR.Record) : O
 def run : IO UInt32 := do
   let some data ← InterventionIR.load | return 2
   let some panel ← CLI.FeedingPanel.loadPanel | return 2
-  let some scores := report panel data | return 1
+  let some scores := report panel data | do
+    IO.eprintln "Ward transfer failed. Check linked baseline records, held-out periods and ridge fit."
+    return 1
   for line in scores do IO.println line
   return 0
 

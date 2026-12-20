@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.RidgeCheck
 public import NutriForm.Statistics
 public import NutriForm.Paths
@@ -218,13 +219,11 @@ def run (offsets := false) : IO UInt32 := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Run python3 -B scripts/prepare_meal_history.py"
     return 2
-  let h :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-  unless h == "study\tperson\tsession\tminute\tpre\ttrend\tcarbs\tchange" do return 2
-  let mut data := #[]
-  for line in rows do
-    let some r := parse line | return 2
-    data := data.push r
-  let some lines := (if offsets then offsetReport data else report data) | return 1
+  let some data ← InputTable.read file "study\tperson\tsession\tminute\tpre\ttrend\tcarbs\tchange"
+      parse "invalid study, session, meal timing, carbohydrate or glucose value" | return 2
+  let some lines := (if offsets then offsetReport data else report data) | do
+    IO.eprintln "Meal-history fit failed. Check study coverage and chronological order within each recording."
+    return 1
   for line in lines do IO.println line
   return 0
 

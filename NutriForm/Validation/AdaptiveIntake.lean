@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.PersonalIntake
 
@@ -196,16 +197,17 @@ private def runReport (select : Reports → Array String) : IO UInt32 := do
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_personal_intake.py"
     return 2
-  let header :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 2
-  unless header == PersonalIntake.header do return 2
-  let some data := rows.toArray.mapM PersonalIntake.parse | return 2
+  let some data ← InputTable.read path PersonalIntake.header PersonalIntake.parse
+      "invalid study day, intake or appetite measurement" | return 2
   for (study, people, measured) in [("UPF", 20, 560), ("LCLF", 16, 447)] do
     let trial := data.filter (·.study == study)
     unless trial.size == people * 28 && (trial.filter (·.day == 28)).size == people &&
       (trial.filter (·.food.isSome)).size == measured do
       IO.eprintln s!"Unexpected participant-day coverage in {study}"
       return 2
-  let some lines := report data | return 1
+  let some lines := report data | do
+    IO.eprintln "Hierarchical intake fit failed. Check both feeding studies and coverage of the forecast windows."
+    return 1
   for line in select lines do IO.println line
   return 0
 

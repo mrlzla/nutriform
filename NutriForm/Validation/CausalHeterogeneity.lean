@@ -109,7 +109,9 @@ def report (rows : Array Row) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some rows ← load | return 2
-  let some lines := report rows | return 1
+  let some lines := report rows | do
+    IO.eprintln "Treatment-effect regression failed. Check paired HOMA measurements, study overlap and coefficient bounds."
+    return 1
   for line in lines do IO.println line
   return 0
 end NutriForm.Validation.CausalHeterogeneity

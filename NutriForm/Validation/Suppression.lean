@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Insulin.OralRecovery
 public import NutriForm.Validation.MealHistory
@@ -91,18 +92,24 @@ def load : IO (Option (Array Subject)) := do
   unless (← System.FilePath.pathExists a) && (← System.FilePath.pathExists b) do
     IO.eprintln "Run scripts/prepare_hall_ir.py and scripts/prepare_stanford_ir.py."
     return none
-  let ha :: xs := (← IO.FS.readFile a).trimAscii.toString.splitOn "\n" | return none
-  let hb :: ys := (← IO.FS.readFile b).trimAscii.toString.splitOn "\n" | return none
-  unless ha == "person\tg0\tg30\tg120\tsspg\tinsulin0\tfasting_g\tfasting_i\tgap_days" &&
-    hb == "subject\tcohort\ttime_min\tglucose_mg_dl\tinsulin_uU_ml\tcpeptide_ng_ml\tsspg_mg_dl\thoma_ir\tmatsuda\thoma_glucose_mg_dl" do return none
-  return do
-    let h ← xs.toArray.mapM hall
-    let m ← metwally (← ys.toArray.mapM draw)
-    guard (h.size == 38 && (h.map (·.id)).toList.eraseDups.length == h.size &&
-      (m.filter (·.cohort == "metwally_initial")).size == 27 && m.size == 44)
-    let all := h ++ m
-    guard (all.all Subject.valid)
-    return all
+  let some h ← InputTable.read a "person\tg0\tg30\tg120\tsspg\tinsulin0\tfasting_g\tfasting_i\tgap_days"
+      hall "invalid Hall glucose, insulin or suppression measurement" | return none
+  let some draws ← InputTable.read b "subject\tcohort\ttime_min\tglucose_mg_dl\tinsulin_uU_ml\tcpeptide_ng_ml\tsspg_mg_dl\thoma_ir\tmatsuda\thoma_glucose_mg_dl"
+      draw "invalid Metwally subject, time or assay measurement" | return none
+  let some m := metwally draws | do
+    IO.eprintln s!"{b}: missing or duplicate visit times, or inconsistent measurements for one subject"
+    return none
+  unless h.size == 38 && (h.map (·.id)).toList.eraseDups.length == h.size do
+    IO.eprintln s!"{a}: expected 38 unique Hall participants"
+    return none
+  unless (m.filter (·.cohort == "metwally_initial")).size == 27 && m.size == 44 do
+    IO.eprintln s!"{b}: expected 44 Metwally participants, 27 in the initial group"
+    return none
+  let all := h ++ m
+  unless all.all Subject.valid do
+    IO.eprintln "Invalid glucose profile or nonpositive endpoint in the suppression panel"
+    return none
+  return some all
 
 def summary (subjects : Array Subject) : Option (Array String) := do
   let mut out := #["cohort,people,appearance_per_min,mean_sspg_mg_dl,mean_net_clearance_ml_m2_min,mean_recovery_per_min,boundary_fits,zero_amplitude,linear_60_mae,model_60_mae,linear_90_mae,model_90_mae"]
@@ -126,7 +133,9 @@ def summary (subjects : Array Subject) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some rows ← load | return 2
-  let some lines := summary rows | return 1
+  let some lines := summary rows | do
+    IO.eprintln "Glucose recovery fit failed. Check baseline, 30- and 120-minute values and held-out visits."
+    return 1
   for line in lines do IO.println line
   return 0
 

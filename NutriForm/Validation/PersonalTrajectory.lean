@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.PersonalMass
 public import NutriForm.Validation.PersonalIntake
@@ -123,10 +124,9 @@ def run : IO UInt32 := do
   unless (← System.FilePath.pathExists mass) && (← System.FilePath.pathExists intake) do
     IO.eprintln "Prepare the two daily study tables. See docs/PERSONAL.md."
     return 2
-  let some people := PersonalMass.parsePanel (← IO.FS.readFile mass) | return 2
-  let h :: rows := (← IO.FS.readFile intake).trimAscii.toString.splitOn "\n" | return 2
-  unless h == PersonalIntake.header do return 2
-  let some daily := rows.toArray.mapM PersonalIntake.parse | return 2
+  let some people ← PersonalMass.loadPanel mass | return 2
+  let some daily ← InputTable.read intake PersonalIntake.header PersonalIntake.parse
+      "invalid study day, intake or appetite measurement" | return 2
   let some result := report people daily | do IO.eprintln "Unpaired daily data or failed fit"; return 1
   for line in result do IO.println line
   return 0

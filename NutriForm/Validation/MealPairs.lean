@@ -95,7 +95,9 @@ def report (data : MealContext.Panel) : Option (List String) := do
 
 def run : IO UInt32 := do
   let some panel ← ContextTransfer.load | return 2
-  let some results := report panel | return 1
+  let some results := report panel | do
+    IO.eprintln "Matched-meal comparison failed. Check paired outcomes and eligible participants in both test studies."
+    return 1
   for line in results do IO.println line
   return 0
 

@@ -68,7 +68,9 @@ def report (data : Array Record) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some rows ← load | return 2
-  let some lines := report rows | return 1
+  let some lines := report rows | do
+    IO.eprintln "Expansion threshold fitting failed. Check training contrasts and at least two participants per held-out study."
+    return 1
   for line in lines do IO.println line
   return 0
 

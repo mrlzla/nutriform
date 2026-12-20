@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.TrialEffects
 public import NutriForm.Validation.PancreasTransfer
@@ -83,15 +84,20 @@ def run (conditional : Bool) : IO UInt32 := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the placebo trial using scripts/prepare_causal_prediabetes.py"
     return 2
-  let h :: lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-  let some rows := lines.toArray.mapM parse | return 2
-  unless h == header && rows.size == 89 && rows.countP (·.active) == 44 &&
-      (rows.map (·.id)).toList.eraseDups.length == 89 do return 2
+  let some rows ← InputTable.read file header parse "invalid prediabetes arm, participant or paired marker" | return 2
+  unless rows.size == 89 && rows.countP (·.active) == 44 &&
+      (rows.map (·.id)).toList.eraseDups.length == 89 do
+    IO.eprintln s!"{file}: expected 89 unique participants with 44 assigned to BSE"
+    return 2
   let output ← if conditional then do
-      let some b ← PancreasTransfer.sourceGains | return 1
+      let some b ← PancreasTransfer.sourceGains | do
+        IO.eprintln "Cannot estimate pancreatic gains from the source assay panel"
+        return 1
       pure (test rows b)
     else pure (contrasts rows)
-  let some scores := output | return 1
+  let some scores := output | do
+    IO.eprintln "Prediabetes comparison failed. Check complete paired markers in the BSE and placebo arms."
+    return 1
   for s in scores do IO.println s
   return 0
 

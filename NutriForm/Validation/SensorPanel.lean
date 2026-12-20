@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
@@ -185,16 +186,7 @@ def run : IO UInt32 := do
   unless ← path.pathExists do
     IO.eprintln "Prepare the public data with python3 -B scripts/prepare_sensor_panel.py"
     return 2
-  let h :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 2
-  unless h == header do
-    IO.eprintln "Unexpected sensor panel schema"
-    return 2
-  let mut data := #[]
-  for row in rows do
-    let some r := parse row | do
-      IO.eprintln s!"Invalid input at sensor panel row {data.size + 2}"
-      return 2
-    data := data.push r
+  let some data ← InputTable.read path header parse "invalid matched meal or sensor observation" | return 2
   let studies := (data.toList.map (·.study)).eraseDups
   unless studies.length ≥ 2 && !(studyFolds (examples data .meal)).isEmpty do
     IO.eprintln "Sensor panel requires at least two eligible meal studies"

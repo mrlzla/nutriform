@@ -62,17 +62,20 @@ def score (sources : Array Group) (target : Group) : Option String := do
   let err := s!"{measured.abs},{(p.before-measured).abs},{(p.updated-measured).abs}"
   return s!"{info},{est},{err},{prior},{mean base},{mean next},{mean gains},{se gains},{gains.countP (· > 0)}"
 
-def report (gs : Array Group) : Option (Array String) := do
+def report (gs : Array Group) : Except String (Array String) := do
   let mut out := #[header]
   for target in gs do
     let sources := gs.filter fun g => compatible target.key g.key
     if sources.isEmpty then continue
-    out := out.push (← score sources target)
+    let some row := score sources target | throw s!"{target.key.label}: held-out calibration, prediction or scoring failed"
+    out := out.push row
   return out
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some result := report data | return 1
-  for line in result do IO.println line
-  return 0
+  match report data with
+  | .error message => IO.eprintln message; return 1
+  | .ok lines =>
+    for line in lines do IO.println line
+    return 0
 end NutriForm.Validation.MediationTransport

@@ -55,10 +55,15 @@ def report (data : Array Row) (targets : List External) : Option (List String) :
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some a := keto (← IO.FS.lines (← NutriForm.Paths.data "build/causal-diet/keto-means.tsv")).toList | return 2
+  let file ← NutriForm.Paths.data "build/causal-diet/keto-means.tsv"
+  let some a := keto (← IO.FS.lines file).toList | do
+    IO.eprintln s!"{file}: invalid Keto study arm means or endpoint coverage"
+    return 2
   let (contrasts,audit) ← CausalLipids.tables
   let some b := wang contrasts audit | do IO.eprintln "Invalid Wang contrasts or audit."; return 2
-  let some lines := report data (a++b) | return 1
+  let some lines := report data (a++b) | do
+    IO.eprintln "Cannot predict the external diet contrasts. Check matching source endpoints and audited arm means."
+    return 1
   IO.println header
   for s in lines do IO.println s
   return 0

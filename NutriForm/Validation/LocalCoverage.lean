@@ -76,7 +76,9 @@ def report (data : Panel) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some data ← PersonalTransfer.loadPanel | return 2
-  let some lines := report data | return 1
+  let some lines := report data | do
+    IO.eprintln "Local coverage comparison failed. Check person-disjoint calibration and at least two participants in each history window."
+    return 1
   for line in lines do IO.println line
   return 0
 

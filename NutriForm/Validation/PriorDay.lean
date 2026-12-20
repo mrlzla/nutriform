@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
@@ -206,18 +207,8 @@ private def read (path : System.FilePath) : IO (Option (Array Meal)) := do
   unless ← path.pathExists do
     IO.eprintln s!"Meal records unavailable at {path}"
     return none
-  let h :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless h.trimAscii.toString == header && !rows.isEmpty do
-    IO.eprintln "Unexpected prior-day TSV schema or empty file"
-    return none
-  let mut result := #[]
-  for row in rows do
-    let some r := parse row.trimAscii.toString | do
-      IO.eprintln s!"Invalid prior-day TSV at row {result.size + 2}"
-      return none
-    result := result.push r
-  return some result
-
+  InputTable.read path header (fun row => parse row.trimAscii.toString)
+    "invalid prior-day meal, activity, sleep or glucose value"
 
 private def load : IO (Option (Array Meal)) := do
   let prepared ← NutriForm.Paths.data "build/sensor-panel/prior-day.tsv"

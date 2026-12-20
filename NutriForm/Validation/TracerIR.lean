@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.DisposalCheck
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
@@ -255,14 +256,18 @@ def run (disposal := false) : IO UInt32 := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Run python3 -B scripts/prepare_tracer_ir.py"
     return 2
-  let head :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-  let result := if disposal then do
-      guard (head == "person\tgroup\tinsulin_basal_day\tinsulin_basal_night\tinsulin_low_day\tinsulin_low_night\tinsulin_high_day\tinsulin_high_night\trd_basal_day\trd_basal_night\trd_low_day\trd_low_night\trd_high_day\trd_high_night")
-      nightReport (← rows.toArray.mapM pair)
+  let result ← if disposal then do
+      let some data ← InputTable.read file "person\tgroup\tinsulin_basal_day\tinsulin_basal_night\tinsulin_low_day\tinsulin_low_night\tinsulin_high_day\tinsulin_high_night\trd_basal_day\trd_basal_night\trd_low_day\trd_low_night\trd_high_day\trd_high_night"
+          pair "invalid insulin or glucose disposal profile" | return 2
+      pure (nightReport data)
     else do
-      guard (head == "study\tperson\tdose\tegp_suppression_pct")
-      report (← rows.toArray.mapM parse)
-  let some lines := result | return 1
+      let some data ← InputTable.read file "study\tperson\tdose\tegp_suppression_pct"
+          parse "invalid tracer study, dose or suppression value" | return 2
+      pure (report data)
+  let some lines := result | do
+    IO.eprintln (if disposal then s!"{file}: check 24 paired Oxford profiles and verified day fits"
+      else s!"{file}: check study sizes, dose coverage and tracer grid fits")
+    return 1
   for line in lines do IO.println line
   return 0
 

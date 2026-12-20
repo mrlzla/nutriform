@@ -1204,7 +1204,9 @@ def observation : InterventionIR.Record := ⟨"Bath",1,history,2,111,0.56⟩
 #guard (Model.features .liver .resistance history).isNone
 #guard (Model.features .joint .resistance history).any (·.size == 13)
 #guard (fit #[observation] "Bath" .history .resistance 10).isNone
-#guard (report #[observation,observation]).isNone
+#guard match report #[observation,observation] with
+  | .error msg => msg.contains "Duplicate participant"
+  | .ok _ => false
 #guard predict .copy .glucose #[0] history == some 122
 #guard (predict .joint .glucose #[0] history).isNone
 #guard (parseHistory ["95","11","0.5","2.2","92","9","0.43","1.9","122","25","0","0","40","NA"]).isNone

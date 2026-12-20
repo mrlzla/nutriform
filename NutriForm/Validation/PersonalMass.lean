@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Statistics
 public import NutriForm.Validation.FluidPanel
 public import NutriForm.Validation.Sensitivity
@@ -145,10 +146,7 @@ private def parseRow (line : String) : Option Row := do
     f > 0 && f < 250 && w.abs < 30 && (d != 1 || w == 0))
   return ⟨study,i,⟨r,f⟩,⟨p,d,w,food⟩⟩
 
-def parsePanel (contents : String) : Option (List Person) := do
-  let columns :: lines := (contents.splitOn "\n").map (·.trimAscii.toString) | none
-  guard (columns == header)
-  let rows ← (lines.filter (!·.isEmpty)).mapM parseRow
+private def groupRows (rows : List Row) : Option (List Person) := do
   let ids := (rows.map fun r => (r.study,r.person)).eraseDups
   ids.mapM fun (study,person) => do
     let group := rows.filter fun r => r.study == study && r.person == person
@@ -158,6 +156,20 @@ def parsePanel (contents : String) : Option (List Person) := do
     let days := (group.map (·.sample)).toArray.qsort fun a b => key a < key b
     guard (days.size == 28 && (days.map key) == (List.range 28).toArray)
     return ⟨study,first.baseline,days,person⟩
+
+def parsePanel (contents : String) : Option (List Person) := do
+  let columns :: lines := (contents.splitOn "\n").map (·.trimAscii.toString) | none
+  guard (columns == header)
+  let rows ← (lines.filter (!·.isEmpty)).mapM parseRow
+  groupRows rows
+
+def loadPanel (path : String) : IO (Option (List Person)) := do
+  let some rows ← InputTable.read path header parseRow
+    "invalid feeding study, day, phase, weight or food measurement" | return none
+  let some people := groupRows rows.toList | do
+    IO.eprintln s!"{path}: expected two 14-day phases with unique days and consistent baselines per participant"
+    return none
+  return some people
 
 private structure Issue where
   phase : Nat
@@ -358,8 +370,9 @@ def run (path : String) : IO UInt32 := do
   if !(← System.FilePath.pathExists path) then
     IO.eprintln s!"Missing {path}. Run python3 scripts/prepare_personal_mass.py first."
     return 1
-  let some rows := parsePanel (← IO.FS.readFile path) >>= report | do
-    IO.eprintln s!"Invalid daily mass panel or evaluation failed for {path}."
+  let some people ← loadPanel path | return 2
+  let some rows := report people | do
+    IO.eprintln s!"{path}: daily mass grid selection or held-out evaluation failed."
     return 1
   for row in rows do IO.println row
   return 0

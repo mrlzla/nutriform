@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Statistics
 public import NutriForm.Paths
@@ -286,16 +287,16 @@ def run : IO UInt32 := do
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_personal_intake.py"
     return 2
-  let h :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 2
-  unless h == header do return 2
-  let some data := rows.toArray.mapM parse | return 2
+  let some data ← InputTable.read path header parse "invalid study day, intake or appetite measurement" | return 2
   for (study,people,measured) in [("UPF",20,560),("LCLF",16,447)] do
     let trial := data.filter (·.study == study)
     unless trial.size == people*28 && (trial.filter (·.day == 28)).size == people &&
       (trial.filter (·.food.isSome)).size == measured do
       IO.eprintln s!"Unexpected participant-day coverage in {study}"
       return 2
-  let some lines := report data | return 1
+  let some lines := report data | do
+    IO.eprintln "Personal intake replay failed. Check consecutive days, recorded meals and source model coefficients."
+    return 1
   for line in lines do IO.println line
   return 0
 

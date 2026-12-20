@@ -83,3 +83,45 @@ class CommandTests(unittest.TestCase):
                         self.assertEqual(p.stdout, "")
                         self.assertIn(f"{path}:{line}:", p.stderr)
                         self.assertIn(why, p.stderr)
+
+    def test_prepared_table_diagnostics(self):
+        cases = [
+            ("meal-history", "sensor-panel/history.tsv",
+             "study person session minute pre trend carbs change"),
+            ("personal glucose", "sensor-panel/personal.tsv",
+             "study person session minute pre trend carbs change peak clock activity sleep bolus"),
+            ("personal hierarchy intake", "feeding/personal-intake.tsv",
+             "study person day ree kcal protein_share carb_share fiber_per_1000 density hunger fullness"),
+            ("personal repeats", "repeated/visits.tsv",
+             "study person food minute g0 g15 g30 g45 g60 g75 g90 g105 g120"),
+            ("ir physiology tracer", "clamp-ir/suppression.tsv",
+             "study person dose egp_suppression_pct"),
+            ("ir physiology export-peptide", "challenge-dynamics/curves.tsv",
+             "study person minute glucose c_peptide"),
+            ("ir physiology kinetics", "physiology/hall.tsv",
+             "person g0 g30 g120 sspg insulin0 fasting_g fasting_i gap_days"),
+            ("ir physiology intervention", "intervention-ir/panel.tsv",
+             "study person base_g base_i base_f base_c prior_g prior_i prior_f prior_c "
+             "prior_g120 fat_kg fat_change_kg weight_change_kg carb_share liver later_g later_i later_g120 later_f"),
+        ]
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "build"
+            (root / "stanford-ir").mkdir(parents=True)
+            (root / "stanford-ir/ogtt.tsv").touch()
+            env = dict(os.environ, NUTRIFORM_DATA_ROOT=work)
+            for cmd, name, columns in cases:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                header = columns.replace(" ", "\t")
+                for data, reason in [
+                    ("wrong\n", ":1: expected TSV header"),
+                    (header + "\n", ":2: expected at least one observation"),
+                    (header + "\nSENSITIVE\n", ":2: expected "),
+                ]:
+                    with self.subTest(cmd=cmd, reason=reason):
+                        path.write_text(data)
+                        p = subprocess.run([BIN, *cmd.split()], env=env, capture_output=True, text=True)
+                        self.assertEqual(p.returncode, 2, p.stderr)
+                        self.assertEqual(p.stdout, "")
+                        self.assertIn(f"{path}{reason}", p.stderr)
+                        self.assertNotIn("SENSITIVE", p.stderr)

@@ -64,7 +64,9 @@ def report (data : Array Row) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some lines := report data | return 1
+  let some lines := report data | do
+    IO.eprintln "Joint assignment analysis needs at least three complete records per arm and a valid paired effect."
+    return 1
   for line in lines do IO.println line
   return 0
 end NutriForm.Validation.JointAssignment

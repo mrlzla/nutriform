@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.MealContext
 
@@ -16,13 +17,7 @@ def load : IO (Option MealContext.Panel) := do
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_meal_context.py"
     return none
-  let header :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless header == columns do IO.eprintln "Unexpected context columns"; return none
-  let mut panel := #[]
-  for line in lines do
-    let some r := MealContext.parse line | do IO.eprintln s!"Invalid input at row {panel.size+2}"; return none
-    panel := panel.push r
-  return some panel
+  InputTable.read path columns MealContext.parse "invalid meal history, nutrient amount or context measurement"
 
 structure Point where
   row : MealContext.Row

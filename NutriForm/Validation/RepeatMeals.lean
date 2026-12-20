@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
@@ -219,17 +220,13 @@ def load : IO (Option (Array Visit)) := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare public meal challenges with python3 -B scripts/prepare_repeated_meals.py"
     return none
-  let h :: lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return none
-  unless h == header do return none
-  let mut visits := #[]
-  for line in lines do
-    let some r := parse line | do IO.eprintln s!"Invalid challenge at row {visits.size+2}"; return none
-    visits := visits.push r
-  return some visits
+  InputTable.read file header parse "invalid study, visit, food or 9-point glucose trace (0, 600] mg/dL"
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some result := report data | return 1
+  let some result := report data | do
+    IO.eprintln "Repeated-meal fit failed. Check complete challenges, food pairs and study coverage."
+    return 1
   for line in result do IO.println line
   return 0
 

@@ -203,7 +203,9 @@ private def transferRow (source target : CohortContrast) : Option String := do
     s!"{(target.reference - target.alternative).abs},{(predicted - target.alternative).abs},,"
 
 def run : IO UInt32 := do
-  let some transferRows := transfers.mapM fun (s, t) => transferRow s t | return 1
+  let some transferRows := transfers.mapM fun (s, t) => transferRow s t | do
+    IO.eprintln "Processing transfer failed. Source and target must be distinct studies with the same endpoint."
+    return 1
   IO.println reportHeader
   let p := hutchinsFit
   IO.println (s!"leave_one_person_out,{Comparison.wholeToBlendedMixedFruit.label}," ++
