@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import csv
 from mediation_report import unpack
+from prepare_mediation import KEY, schedule, validate_paths
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -15,7 +16,6 @@ DOC = ROOT / "docs"
 DATA = ROOT / "data/build"
 BIN = ROOT / ".lake/build/bin/nutriform"
 PANEL = DATA/"mediation/panel.tsv"
-KEY = ["study","contrast","day_m","day_y","mediator","outcome"]
 
 
 def read(key):
@@ -27,7 +27,9 @@ def check(x,y,tol=1.2e-6):
 
 
 def prepare(raw):
-    d=raw.copy()
+    d=raw.merge(schedule(),on=KEY,how="left",validate="m:1")
+    if d["transform"].isna().any():
+        raise ValueError("Unregistered mediation path")
     h=d.outcome.eq("homa")
     d.loc[h,"y0"] *= d.loc[h,"insulin0"]/405
     d.loc[h,"y1"] *= d.loc[h,"insulin1"]/405
@@ -36,14 +38,14 @@ def prepare(raw):
     d["x0"]=np.log(d.weight0/80)
     d["x1"]=np.log(d.y0)
     d["x2"]=np.nan
-    level=d.mediator.isin(["activity","cgm_mean","cgm_peak","cgm_cv","session_fat"])
-    fold=d.mediator.str.startswith(("muscle_","adipose_"))
-    delta=d.mediator.isin(["weight","waist","peak_fat","fat"])
+    level=d["transform"].eq("level")
+    fold=d["transform"].eq("log_level")
+    delta=d["transform"].isin(["weight_change","change"])
     other=~(level|fold|delta)
     d.loc[fold,"m"]=np.log(d.loc[fold,"m1"])
     d.loc[delta,"m"]=d.loc[delta,"m1"]-d.loc[delta,"m0"]
     d.loc[other,"m"]=np.log(d.loc[other,"m1"]/d.loc[other,"m0"])
-    adjust=~(level|fold|d.mediator.eq("weight"))
+    adjust=~(level|fold|d["transform"].eq("weight_change"))
     d.loc[adjust,"x2"]=np.log(d.loc[adjust,"m0"])
     return d.dropna(subset=["weight0","y0","m"])
 
@@ -117,6 +119,7 @@ class Numerical(unittest.TestCase):
         raw=pd.read_table(PANEL)
         if raw.duplicated(KEY+["person"]).any() or (raw.day_m>=raw.day_y).any():
             raise AssertionError("Bad visit keys")
+        validate_paths(raw)
         cls.raw=raw
         cls.samples=dict(list(prepare(raw).groupby(KEY)))
 
@@ -206,6 +209,23 @@ class Commands(unittest.TestCase):
         p=subprocess.run([BIN,"ir","mediation",*args],cwd=root,env=dict(os.environ, NUTRIFORM_REPORT_DIR=str(root/"reports")),text=True,capture_output=True)
         self.assertEqual(p.returncode==0,valid,p.stderr)
         return p.stdout
+
+    def test_bad_panel_diagnostics(self):
+        with TemporaryDirectory() as work:
+            panel=Path(work)/"build/mediation/panel.tsv"
+            panel.parent.mkdir(parents=True)
+            row="Bath\tlower_carb\t1\t0\t7\t28\tweight\thoma\t80\t80\t79\t90\t100\t9\t10\n"
+            from prepare_mediation import HEADER
+            header="\t".join(HEADER)+"\n"
+            for data,why in [("bad\n",":1: expected"),(header+"\n",":2: invalid"),
+                             (header+row+row,":3: duplicate"),
+                             (header+row.replace("\t7\t28","\t8\t28"),":2: invalid")]:
+                panel.write_text(data)
+                p=subprocess.run([BIN,"ir","mediation","sequential"],capture_output=True,
+                                 env=dict(os.environ,NUTRIFORM_DATA_ROOT=work),text=True)
+                self.assertEqual(p.returncode,2)
+                self.assertIn(str(panel)+why,p.stderr)
+                self.assertFalse(p.stdout)
 
     def test_sensitivity(self):
         args=["sensitivity","Bath","lower_carb","28","nefa","homa"]

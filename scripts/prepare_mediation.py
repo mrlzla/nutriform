@@ -17,6 +17,22 @@ HEADER = ["study","contrast","person","assigned","day_m","day_y","mediator","out
           "weight0","m0","m1","y0","y1","insulin0","insulin1"]
 
 
+KEY = ["study","contrast","day_m","day_y","mediator","outcome"]
+
+
+def schedule():
+    plan = pd.read_table(ROOT.parent/"curated/studies/mediation-paths.tsv")
+    require(not plan.duplicated(KEY).any() and plan.day_m.gt(0).all()
+            and plan.day_m.lt(plan.day_y).all(), "Invalid mediation schedule")
+    return plan
+
+
+def validate_paths(frame):
+    paths = frame[KEY].drop_duplicates().merge(schedule(), on=KEY, how="outer", indicator=True)
+    missing = paths.loc[paths["_merge"] != "both", KEY+["_merge"]]
+    require(missing.empty, f"Unexpected or missing pathways: {missing.to_dict('records')}")
+
+
 def rows(study, contrast, person, arm, weight, mday, yday, exposures, endpoints):
     require(0 < mday < yday, "Out-of-order measurement windows")
     for marker, (m0,m1) in exposures.items():
@@ -176,6 +192,7 @@ def main():
     frame=pd.DataFrame([*breakfast(),*nih(),*hengist(),*fs(),*exercise(),*sequences("UPF"),*sequences("LCLF")],columns=HEADER)
     require(not frame.duplicated(HEADER[:3]+HEADER[4:8]).any(), "Duplicate pathway")
     require(frame.day_m.lt(frame.day_y).all(),"Non-sequential records")
+    validate_paths(frame)
     frame.to_csv(OUT/"panel.tsv",sep="\t",index=False,na_rep="NA",float_format="%.9f")
     print(frame.groupby(["study","contrast"]).person.nunique().to_string())
 

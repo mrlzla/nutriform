@@ -21,18 +21,23 @@ structure Path where
 def Path.label (k : Path) :=
   s!"{k.study},{k.contrast},{k.early},{k.horizon},{k.marker},{k.endpoint}"
 
-def Path.valid (k : Path) : Bool :=
-  k.early > 0 && k.early < k.horizon &&
-  (match k.study with
-   | "Bath" => ["lower_carb","lower_sugar"].contains k.contrast &&
-       ((k.early == 7 && k.horizon == 28) || (k.early == 28 && k.horizon == 84))
-   | "Hall" => (k.contrast == "lower_carb" && k.early == 7 && k.horizon == 14) ||
-       (k.contrast == "sequence" && k.early == 14 && k.horizon == 28)
-   | "UPF" => k.contrast == "sequence" && k.early == 14 && k.horizon == 28
-   | "Framingham" => k.contrast == "lower_carb" && k.early == 70 && k.horizon == 140
-   | "Breakfast" => k.contrast == "fasting" && k.early == 7 && k.horizon == 42
-   | "Edinburgh" => k.contrast == "exercise_first" && (k.early == 7 || k.early == 21) && k.horizon == 42
-   | _ => false)
+/-- Compile the reviewed study schedule into the executable. An ambiguous
+    path, unknown transformation or reversed schedule invalidates the registry. -/
+def registry : Option (Std.HashMap Path String) := do
+  let text := include_str "../../data/curated/studies/mediation-paths.tsv"
+  let h :: rows := text.trimAscii.toString.splitOn "\n" | none
+  guard (h == "study\tcontrast\tday_m\tday_y\tmediator\toutcome\ttransform" && !rows.isEmpty)
+  let mut table : Std.HashMap Path String := {}
+  for row in rows do
+    let [s,c,m,y,k,o,t] := row.splitOn "\t" | none
+    let key := Path.mk s c (← m.toNat?) (← y.toNat?) k o
+    guard (key.early > 0 && key.early < key.horizon && !table.contains key)
+    guard (["level","log_level","weight_change","change","log_ratio"].contains t)
+    table := table.insert key t
+  return table
+
+def Path.transform (k : Path) := registry.bind fun t => t[k]?
+def Path.valid (k : Path) : Bool := k.transform.isSome
 
 structure Baseline where
   weight : Float
@@ -76,29 +81,27 @@ structure Early where
 /-- Only fields recorded through the intermediate visit are read. -/
 def Entry.early (r : Entry) : Option Early := do
   let v := r.values
-  guard (r.key.valid && v.size == 7)
+  let transform ← r.key.transform
+  guard (v.size == 7)
   let w ← v[0]!
   let early ← v[2]!
   let y ← v[3]!
   let base ← if r.key.endpoint == "homa" then (fun i => y*i/405) <$> v[5]! else some y
   guard (w > 0 && base > 0)
-  let name := r.key.marker
-  let level := ["cgm_mean","cgm_peak","cgm_cv","activity","session_fat"].contains name
-  let fold := ["muscle_glut4","muscle_pdk4","adipose_glut4","adipose_hsl"].contains name
   let mut prior : Option Float := none
   let mut m := early
-  if fold then
+  if transform == "log_level" then
     guard (early > 0)
     m := Float.log early
-  else if !level then
+  else if transform != "level" then
     let x ← v[1]!
     guard (x > 0)
-    if name == "weight" then
+    if transform == "weight_change" then
       guard ((x-w).abs < 1e-6)
       m := early - x
     else
       prior := some x
-      if ["fat","waist","peak_fat"].contains name then m := early - x
+      if transform == "change" then m := early - x
       else
         guard (early > 0)
         m := Float.log (early/x)
@@ -141,9 +144,34 @@ def load : IO (Option (Array Group)) := do
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Prepare the ordered records using scripts/prepare_mediation.py"
     return none
-  let h :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless h == header do return none
-  return (lines.toArray.mapM parse).bind groups
+  let lines ← IO.FS.lines path
+  unless lines[0]? == some header do
+    IO.eprintln s!"{path}:1: expected TSV columns {header}"
+    return none
+  let some plans := registry | do IO.eprintln "Invalid compiled mediation study schedule."; return none
+  let mut entries := #[]
+  let mut seen : Std.HashSet (Path × Nat) := {}
+  let mut counts : Std.HashMap Path (Nat × Nat) := {}
+  for i in [1:lines.size] do
+    let some r := parse lines[i]! | do
+      IO.eprintln s!"{path}:{i+1}: invalid record, check registered pathway, dates, assignment and nonnegative values"
+      return none
+    if seen.contains (r.key,r.id) then
+      IO.eprintln s!"{path}:{i+1}: duplicate participant within {r.key.label}"
+      return none
+    seen := seen.insert (r.key,r.id)
+    entries := entries.push r
+    if r.complete.isSome then
+      let (a,b) := counts.getD r.key (0,0)
+      counts := counts.insert r.key (if r.active then (a+1,b) else (a,b+1))
+  let mut failed := false
+  for (key,_) in plans do
+    let (a,b) := counts.getD key (0,0)
+    if a < 4 || b < 4 then
+      IO.eprintln s!"{path}: {key.label}: need ≥4 complete cases per arm, found {a} and {b}"
+      failed := true
+  if failed then return none
+  return groups entries
 
 def design (x : Baseline) (active : Bool) : Vec :=
   #[1,if active then 1 else 0, Float.log (x.weight/80),Float.log x.y] ++

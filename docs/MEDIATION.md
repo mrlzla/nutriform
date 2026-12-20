@@ -85,6 +85,8 @@ Unless stated otherwise, ± values are stratified delete-one-participant jackkni
 
 ## Data and temporal alignment
 
+The [pathway registry](../data/curated/studies/mediation-paths.tsv) specifies the trial, contrast, measurement days, mediator, outcome and transformation for each single-marker fit. Lean embeds the registry at build time. Rebuild after edits. The preparer checks exact pathway coverage and the NumPy reference uses the same definitions. Study-specific source extraction and joint analysis plans remain explicit in code. The loader rejects incomplete panels with a diagnostic so silent loss of difficult contrasts cannot improve a report.
+
 The [preparation script](../scripts/prepare_mediation.py) uses one record per person per pathway. Missing observations remain missing. Each pathway uses its own complete cases. Counts across pathways cannot be added.
 
 | Dataset | Assignment and intermediate | Later measurement |
