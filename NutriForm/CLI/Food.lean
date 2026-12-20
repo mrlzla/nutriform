@@ -261,7 +261,7 @@ def probe (p : Profile) (form : Matrix.Form) (opts : List String) (course : Opti
     let some effect := contribution p t | return ← invalid
     IO.println s!"Scenario · {t.label} changes uptake by {IR.fmt (-100*effect)} percentage points before clipping."
   if let some (duration,mode) := course then
-    let some fit := NutriForm.Validation.Sugar.best | return ← error "Fit unavailable."
+    let some fit := NutriForm.Validation.Sugar.best.get | return ← error "Fit unavailable."
     let x : Integration.Day := {food, grams := dose*3, mode}
     let some endState := Integration.run fit.model (List.replicate duration x) | return ← error "Invalid simulation. Check replacement dose."
     IO.println s!"{duration} days, three equal servings/day. Sugar-only ledger. Liver lipid Δ {IR.fmt (Feeding.liverChange endState.body.tissue.lipid)}%, insulin signal {IR.fmt endState.body.tissue.insulin} pmol/L."

@@ -182,7 +182,7 @@ private def expenditureRow (trial : Trial) (observed : Rat) (window : Nat) : Row
   let predicted := meanDaily true
   ⟨trial.study, trial.arm, observed, meanDaily false, predicted, predicted, predicted⟩
 
-private def expenditureSuite : Suite :=
+private def expenditureSuite : Thunk (Suite) := Thunk.mk fun _ =>
   ⟨"Adaptive expenditure in controlled feeding: expenditure", "Change in daily energy expenditure",
     "kcal/day", "Mass feedback plus thermic effect", "Adaptive expenditure",
     calibration.zipWith (fun t x => expenditureRow t x 14) [gain.total, loss.total],
@@ -190,13 +190,13 @@ private def expenditureSuite : Suite :=
       bray.map (fun (t, x) => expenditureRow t x 14),
     "de Boer uses the final two days of restriction. Bray and both calibration studies use the final 14 days."⟩
 
-def suites : Option (List Suite) := do
+def suites : Thunk (Option (List Suite)) := Thunk.mk fun _ => do
   let all := [
     suite "Adaptive expenditure in controlled feeding: weight" "Change in weight" MassChange.weightKg false,
     suite "Adaptive expenditure in controlled feeding: fat" "Change in fat mass" MassChange.fatKg false,
     suite "Adaptive expenditure in UPF trials: weight" "Difference in weight change" MassChange.weightKg true,
     suite "Adaptive expenditure in UPF trials: fat" "Difference in fat mass change" MassChange.fatKg true,
-    expenditureSuite]
+    expenditureSuite.get]
   guard (all.all Suite.valid)
   return all
 
@@ -217,7 +217,7 @@ def suites : Option (List Suite) := do
        tissueEnergy day.closing.mass - tissueEnergy opening.mass == day.storedKcal
 #guard ((run State.rested (List.replicate 7 500)).getLast?.map (·.closing.mass)) ==
   some (project 7 500)
-#guard (suites.getD []).map (fun s => (studies s.train, studies s.test)) ==
+#guard (suites.get.getD []).map (fun s => (studies s.train, studies s.test)) ==
   List.replicate 2 (["Levine 1999", "CALERIE phase 1"], ["Bouchard 1990", "de Boer 1986", "Bray 2012"]) ++
   List.replicate 2 (["Levine 1999", "CALERIE phase 1"], ["Hamano 2024", "UPDATE 2025"]) ++
   [(["Levine 1999", "CALERIE phase 1"], ["de Boer 1986", "Bray 2012"])]

@@ -64,8 +64,8 @@ def update (energyTraining : List Row) (diary : Bool) : Option Suite := do
                      (if diary then "Uses diary intake." else "Uses Hall intake.") ++
                      " Same UPDATE outcome. The 95% CI includes zero."}
 
-def suites : Option (List Suite) := do
-  let energy ← AdaptiveEnergy.suites
+def suites : Thunk (Option (List Suite)) := Thunk.mk fun _ => do
+  let energy ← AdaptiveEnergy.suites.get
   let weight ← energy.find? (·.name == "Adaptive expenditure in UPF trials: weight")
   let fat ← energy.find? (·.name == "Adaptive expenditure in UPF trials: fat")
   let scenarios := [← blinded weight MassChange.weightKg, ← blinded fat MassChange.fatKg,

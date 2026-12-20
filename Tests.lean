@@ -358,9 +358,9 @@ open NutriForm.Insulin NutriForm.Insulin.Integration NutriForm.Validation.Sugar
   ({food := orange.food {}, grams := 50, session := ⟨.walk,30,70,6,1/2⟩} : Integration.Day))).any
   fun s => s.body.total == initial.body.total + 3*(200-63) && s.memory.sleepDebt > 0 &&
     s.memory.fitness > 0
-#guard profile.any fun xs => best.any fun fit =>
+#guard profile.get.any fun xs => best.get.any fun fit =>
   fit.model.retention == 7/100 && xs.length == 21 && xs.all (fun x => decide (fit.error ≤ x.error))
-#guard forecasts.any fun fs => Id.run do
+#guard forecasts.get.any fun fs => Id.run do
   let some [legacy,matched,tracer,matrix,adaptation,fitted] := fs.mapM score | return false
   return fitted.fructoseAE < legacy.fructoseAE && fitted.hfcsMAE < legacy.hfcsMAE &&
     fitted.glucoseAE > legacy.glucoseAE && fitted.liverMAE < matched.liverMAE &&
@@ -958,7 +958,7 @@ open Validation
 #guard (AdaptiveProcessing.protein 12 2000 15).any (·.adaptive.weightKg == 0)
 #guard (AdaptiveProcessing.protein 12 2000 30).any (·.adaptive.weightKg < 0)
 #guard (AdaptiveProcessing.protein 12 2000 2).isNone
-#guard AdaptiveProcessing.suites.any fun ss =>
+#guard AdaptiveProcessing.suites.get.any fun ss =>
   ss.length == 34 && ss.all Benchmark.Suite.valid && (ss.map (·.test.length)).sum == 107
 #guard (AdaptiveProcessing.fastingByHormone .ghrelin).test.length == 5
 #guard (DietaryGlycation.portion .cel 30 1 ⟨0.3,some 1⟩ ⟨0.9,none⟩).isSome
@@ -972,7 +972,7 @@ end AdaptiveProcessingTests
 namespace PanelTests
 open Validation
 
-#guard CLI.LongitudinalPanel.pooled.any (fun ss => ss.length == 5 && ss.all Benchmark.Suite.valid)
+#guard CLI.LongitudinalPanel.pooled.get.any (fun ss => ss.length == 5 && ss.all Benchmark.Suite.valid)
 #guard FeedingPanel.comparisons.length == 41
 #guard !CLI.FeedingPanel.complete #[]
 #guard (CLI.FeedingPanel.parse "0\t1").isNone

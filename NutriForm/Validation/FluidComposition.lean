@@ -136,7 +136,7 @@ private def bestOnGrid (loss : Rat → Rat) (initial increment : Rat) (intervals
 
 /-- Sequential calibration on DASH-Sodium low-minus-high weight contrasts, then
 on the Hall 2015 reduced-carbohydrate minus reduced-fat scale-weight contrast. -/
-def calibrated : Parameters :=
+def calibrated : Thunk (Parameters) := Thunk.mk fun _ =>
   let sodium := bestOnGrid (fun response =>
     ([true, false].map fun dashDiet =>
       let residual := ((dashSodium dashDiet).predict ⟨0, response⟩).weightKg - dashWeight dashDiet
@@ -149,17 +149,17 @@ def calibrated : Parameters :=
   ⟨glycogen, sodium⟩
 
 /-- Advance one day from any opening state on the same baseline reference. -/
-def step (b : Baseline) (opening : State) (food : Intake) : Day := advance calibrated b opening food
+def step (b : Baseline) (opening : State) (food : Intake) : Day := advance calibrated.get b opening food
 
 /-- End-of-day ledgers in schedule order. -/
 def run (b : Baseline) (opening : State) (food : List Intake) : List Day :=
-  let parameters := calibrated
+  let parameters := calibrated.get
   (food.foldl (fun (state, days) entry =>
     let day := advance parameters b state entry
     (day.closing, day :: days)) (opening, [])).2.reverse
 
 /-- End state after a constant diet from the opening reference state. -/
-def project (b : Baseline) (food : Intake) (days : Nat) : State := constant calibrated b food days
+def project (b : Baseline) (food : Intake) (days : Nat) : State := constant calibrated.get b food days
 
 private structure Trial where
   study : String
@@ -221,8 +221,8 @@ private def suite (p : Parameters) (endpoint : String) (getMass : MassChange →
     "Hall 2016 uses pre-switch DLW expenditure. Buga uses prescribed restriction with assumed pre-trial carbohydrate and sodium. " ++
     "Fat-free mass is scale weight minus DXA fat."⟩
 
-def suites : Option (List Suite) := do
-  let p := calibrated
+def suites : Thunk (Option (List Suite)) := Thunk.mk fun _ => do
+  let p := calibrated.get
   let all := [suite p "scale weight" MassChange.weightKg ([true, false].map (dashRow p)),
     suite p "fat mass" MassChange.fatKg, suite p "fat-free mass" MassChange.fatFreeKg]
   guard (all.all Suite.valid)
@@ -251,11 +251,11 @@ private def testBaseline : Baseline := ⟨2500, 300, 3000, 30⟩
 #guard let b := testBaseline
        let food : Intake := ⟨2400, 100, 3500⟩
        (run b (State.rested b) (List.replicate 4 food)).getLast?.map (·.closing) == some (project b food 4)
-#guard (suites.getD []).map (fun s => (studies s.train, studies s.test)) ==
+#guard (suites.get.getD []).map (fun s => (studies s.train, studies s.test)) ==
   [(["Hall 2015", "DASH-Sodium"], ["Hall 2016", "Buga 2021"]),
    (["Hall 2015"], ["Hall 2016", "Buga 2021"]), (["Hall 2015"], ["Hall 2016", "Buga 2021"])]
 
-#guard (suites.getD []).map (fun s => (Benchmark.score s.test).map fun score =>
+#guard (suites.get.getD []).map (fun s => (Benchmark.score s.test).map fun score =>
     (decide (score.upper < score.baseline), decide (score.model < score.baseline))) ==
   [some (true, true), some (false, false), some (true, true)]
 

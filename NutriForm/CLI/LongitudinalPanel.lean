@@ -13,8 +13,8 @@ open NutriForm.Validation
 def help := "nutriform diet validate longitudinal-panel [csv|rows|feeding|fluid|genotype|exercise|exercise-csv|appetite]\n" ++
   "nutriform diet compartments DAYS MAINTENANCE_KCAL BASE_CARB_G BASE_SODIUM_MG FAT_KG DAILY_KCAL CARB_G SODIUM_MG"
 
-def pooled : Option (List Benchmark.Suite) := do
-  let all := (← FluidComposition.suites) ++ (← IntegratedAppetite.suites)
+def pooled : Thunk (Option (List Benchmark.Suite)) := Thunk.mk fun _ => do
+  let all := (← FluidComposition.suites.get) ++ (← IntegratedAppetite.suites)
   guard (all.all Benchmark.Suite.valid)
   return all
 
@@ -43,7 +43,7 @@ def run (args : List String) : IO UInt32 := do
     let some lines := controls | return 1
     for line in lines do IO.println line
   | [] | ["csv"] | ["rows"] =>
-    let some all := pooled | return 1
+    let some all := pooled.get | return 1
     return ← CLI.UPF.render all args false
   | _ => do IO.eprintln help; return 2
   return 0

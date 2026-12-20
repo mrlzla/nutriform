@@ -26,7 +26,7 @@ def validate (args : List String) : IO UInt32 := do
       IO.println (CLI.UPF.csv [name,CLI.UPF.fmt r.baseline,CLI.UPF.fmt r.model,toString r.nStudies])
     return 0
   unless [[],["rows"],["csv"]].contains args do return ← invalid
-  let some ss := AdaptiveProcessing.suites | return 1
+  let some ss := AdaptiveProcessing.suites.get | return 1
   CLI.UPF.render ss args false
 
 def energy (r : AdaptiveProcessing.Projection) : IO Unit := do

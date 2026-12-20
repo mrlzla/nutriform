@@ -38,7 +38,7 @@ def sensitivityLine (rho : Rat) : Option String := do
   let le := FirstHour.nonlinear HFCSInteraction.le.glucoseGrams HFCSInteraction.le.fructoseGrams rho
   return s!"{fmt rho} | {label s} | {describe gap} | {describe altGap} | {precise (← mae alt)} | {fmt pat.se} | {fmt le.se}"
 
-def uncertainty : Option String := do
+def uncertainty : Thunk (Option String) := Thunk.mk fun _ => do
   let lines ← (← primary (1/2)).mapM primaryLine
   let acute ← FirstHour.rows (1/2)
   let checks ← ([0,1/2,9/10] : List Rat).mapM sensitivityLine
@@ -57,8 +57,8 @@ def uncertainty : Option String := do
     "Ranges condition on the chosen shapes. They omit external-study variation, reading error and model selection.",
     ← Jackknife.summary])
 
-def transfer : Option String := do
-  let results ← KineticTransfer.forecasts
+def transfer : Thunk (Option String) := Thunk.mk fun _ => do
+  let results ← KineticTransfer.forecasts.get
   let lines ← results.mapM fun (b,f) => do
     let r ← Sugar.score f
     let xs := [b.model.retention,b.predicted,r.fructoseAE,r.glucoseAE,r.hfcsMAE,r.liverMAE,r.matsudaMAE]
@@ -75,7 +75,7 @@ def csvLine (endpoint name : String) (rho : Rat) (r : Score) : String :=
     precise r.fitted.center,precise r.error,precise r.fitted.se,
     precise (r.fitted.center-width),precise (r.fitted.center+width)]
 
-def csv : Option String := do
+def csv : Thunk (Option String) := Thunk.mk fun _ => do
   let blocks ← ([0,1/2,9/10] : List Rat).mapM fun rho => do
     let specs ← primary rho
     let ms ← specs.mapM fun s => do
@@ -91,12 +91,12 @@ def report (args : List String) : IO UInt32 := do
     | ["dose"] => some DoseResponse.summary
     | ["fiber"] => some FiberKinetics.summary
     | ["factorial"] => some Factorial.summary
-    | ["uncertainty"] => uncertainty
-    | ["transfer"] => transfer
-    | ["csv"] => csv
+    | ["uncertainty"] => uncertainty.get
+    | ["transfer"] => transfer.get
+    | ["csv"] => csv.get
     | [] => do
-      return String.intercalate "\n\n" [← transfer,DoseResponse.summary,FiberKinetics.summary,
-        Factorial.summary,← uncertainty]
+      return String.intercalate "\n\n" [← transfer.get,DoseResponse.summary,FiberKinetics.summary,
+        Factorial.summary,← uncertainty.get]
     | _ => none
   let some output := result | do
     if args.isEmpty || [["transfer"],["uncertainty"],["csv"]].contains args then

@@ -25,10 +25,10 @@ def precise (x : Rat) : String :=
   s!"{sign}{n / 10000}.{part}"
 
 def verify (csv : Bool) : IO UInt32 := do
-  let some fitted := best | do
+  let some fitted := best.get | do
     IO.eprintln "No feasible calibration."
     return 1
-  let some fs := forecasts | do
+  let some fs := forecasts.get | do
     IO.eprintln "A simulation or readout was infeasible. No test cases were dropped."
     return 1
   if csv then
@@ -131,7 +131,7 @@ def activity : String → Option Context.Activity
 
 def course (prod : Product) (grams : Rat) (mode : Drinks.Mode) (days : Nat)
     (session : Context.Session) (rest : Nat) : IO UInt32 := do
-  let some fitted := best | return 1
+  let some fitted := best.get | return 1
   let intervention : Integration.Day := {food := prod.food {}, grams, session, mode}
   let recovery : Integration.Day := {food := prod.food {}, grams := 0, session := quiet}
   if days == 0 || grams ≤ 0 || (mode == .replace && grams > 250) then

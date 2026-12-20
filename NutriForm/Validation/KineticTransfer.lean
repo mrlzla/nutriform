@@ -59,6 +59,6 @@ def forecast (label : String) (m : Mechanisms) : Option (Sugar.Fit × Sugar.Fore
   let sugar ← signal m b.model sucrose 25
   return (b,⟨label,liver,l.intercept + l.slope*juice,l.intercept + l.slope*sugar⟩)
 
-def forecasts := variants.mapM fun (label,m) => forecast label m
+def forecasts : Thunk (Option (List (Sugar.Fit × Sugar.Forecast))) := Thunk.mk fun _ => variants.mapM fun (label,m) => forecast label m
 
 end NutriForm.Validation.KineticTransfer

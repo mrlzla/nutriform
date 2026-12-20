@@ -32,13 +32,13 @@ def retentionGrid : List Rat := (List.range 21).map (fun n : Nat => (n : Rat) / 
 
 def choose (a b : Fit) := if b.error < a.error then b else a
 
-def profile : Option (List Fit) :=
+def profile : Thunk (Option (List Fit)) := Thunk.mk fun _ =>
   retentionGrid.mapM fun retention => do
     let m := {full with retention}
     return ⟨m, ← relativeLiver m trainingPlan⟩
 
-def best : Option Fit := do
-  let first :: rest ← profile | none
+def best : Thunk (Option Fit) := Thunk.mk fun _ => do
+  let first :: rest ← profile.get | none
   return rest.foldl choose first
 
 /-- Clamp requirement is an uncalibrated predictor. An affine observation
@@ -96,8 +96,8 @@ def forecast (label : String) (m : Model) (legacySchedule : Bool := false) : Opt
   let l ← fitReadout m n
   return ⟨label, liver, ← matsuda m l orange n, ← matsuda m l sucrose n⟩
 
-def forecasts : Option (List Forecast) := do
-  let c ← best
+def forecasts : Thunk (Option (List Forecast)) := Thunk.mk fun _ => do
+  let c ← best.get
   let arms := [("prior", original), ("tracer", tracerOnly), ("matrix", withMatrix),
     ("adaptation", full), ("fitted", c.model)]
   let legacy ← forecast "legacy" original true
