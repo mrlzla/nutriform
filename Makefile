@@ -17,9 +17,7 @@ test-python: build
 
 # Downloads are opt-in. The first three steps populate the feeding archive,
 # Framingham cache and Edinburgh measurements used by the panel builder.
-prepare-mediation:
-	$(PYTHON) -B scripts/prepare_feeding_panel.py
-	$(PYTHON) -B scripts/prepare_causal_diet.py
+prepare-mediation: prepare-feeding prepare-diets
 	$(PYTHON) -B scripts/prepare_mediation_extra.py
 	$(PYTHON) -B scripts/prepare_mediation.py
 	$(PYTHON) -B scripts/prepare_mediation_ward.py
@@ -99,3 +97,37 @@ check-data: test-lean
 	$(PYTHON) -B scripts/mediation_report.py
 	cmp docs/mediation.html data/build/mediation.html
 	$(MAKE) replay-nonlinear
+
+# Shared release dependencies. The source archives are only fetched by
+# preparation targets. Serial execution avoids overlapping cache writes.
+.NOTPARALLEL:
+.PHONY: prepare-feeding prepare-diets prepare-trials prepare-tracers prepare-pancreas \
+        prepare-intervention prepare-artery prepare-diabetes prepare-nonlinear
+prepare-feeding:
+	$(PYTHON) -B scripts/prepare_feeding_panel.py
+
+prepare-diets:
+	$(PYTHON) -B scripts/prepare_causal_diet.py
+
+prepare-trials: prepare-feeding prepare-diets
+	$(PYTHON) -B scripts/prepare_causal_panel.py
+
+prepare-tracers:
+	$(PYTHON) -B scripts/prepare_tracer_ir.py
+
+prepare-pancreas: prepare-feeding prepare-tracers
+	$(PYTHON) -B scripts/prepare_pancreas.py
+
+prepare-intervention: prepare-feeding prepare-tracers
+	$(PYTHON) -B scripts/prepare_intervention_ir.py
+
+prepare-artery:
+	$(PYTHON) -B scripts/prepare_artery.py
+
+NLSY79 ?= data/build/incident-diabetes/source/nlsy79.zip
+prepare-diabetes:
+	$(PYTHON) -B scripts/prepare_incident_diabetes.py --nlsy "$(NLSY79)"
+
+prepare-nonlinear: prepare-diabetes prepare-vascular prepare-artery prepare-intervention
+	$(PYTHON) -B scripts/prepare_challenge_dynamics.py
+	$(PYTHON) -B scripts/prepare_personal_mass.py
