@@ -1,0 +1,233 @@
+module
+public import NutriForm.Validation.MealHistory
+
+/-! Single-mediator, additive structural regressions on ordered observations.
+    A nonzero product alone does not establish a causal mechanism. -/
+@[expose] public section
+namespace NutriForm.Validation.SequentialMediation
+open VascularRisk (Vec)
+open MealHistory (scalar mean)
+
+structure Path where
+  study : String
+  contrast : String
+  early : Nat
+  horizon : Nat
+  marker : String
+  endpoint : String
+  deriving BEq, Hashable, Inhabited
+
+def Path.label (k : Path) :=
+  s!"{k.study},{k.contrast},{k.early},{k.horizon},{k.marker},{k.endpoint}"
+
+def Path.valid (k : Path) : Bool :=
+  k.early > 0 && k.early < k.horizon &&
+  (match k.study with
+   | "Bath" => ["lower_carb","lower_sugar"].contains k.contrast &&
+       ((k.early == 7 && k.horizon == 28) || (k.early == 28 && k.horizon == 84))
+   | "Hall" => k.contrast == "lower_carb" && k.early == 7 && k.horizon == 14
+   | "Framingham" => k.contrast == "lower_carb" && k.early == 70 && k.horizon == 140
+   | "Breakfast" => k.contrast == "fasting" && k.early == 7 && k.horizon == 42
+   | "Edinburgh" => k.contrast == "exercise_first" && (k.early == 7 || k.early == 21) && k.horizon == 42
+   | _ => false)
+
+structure Baseline where
+  weight : Float
+  y : Float
+  marker : Option Float
+  deriving Inhabited
+
+structure Case where
+  id : Nat
+  active : Bool
+  x : Baseline
+  m : Float
+  change : Float
+  deriving Inhabited
+
+structure Entry where
+  key : Path
+  id : Nat
+  active : Bool
+  values : Array (Option Float)
+  deriving Inhabited
+
+def header := "study\tcontrast\tperson\tassigned\tday_m\tday_y\tmediator\toutcome\tweight0\tm0\tm1\ty0\ty1\tinsulin0\tinsulin1"
+
+def parse (line : String) : Option Entry := do
+  let s :: c :: i :: a :: m :: y :: k :: o :: xs := line.splitOn "\t" | none
+  let p := Path.mk s c (← m.toNat?) (← y.toNat?) k o
+  let id ← i.toNat?
+  guard (p.valid && id > 0 && ["0","1"].contains a && xs.length == 7)
+  let v ← xs.toArray.mapM fun t => if t == "NA" then some none else some <$> scalar t
+  guard (v.all (fun z => z.all (· ≥ 0)))
+  return ⟨p,id,a == "1",v⟩
+
+def Entry.complete (r : Entry) : Option Case := do
+  let v := r.values
+  guard (r.key.valid && v.size == 7)
+  let w ← v[0]!
+  let early ← v[2]!
+  let y ← v[3]!
+  let finalY ← v[4]!
+  let base ← if r.key.endpoint == "homa" then (do
+      let i ← v[5]!
+      let j ← v[6]!
+      return (y*i/405,finalY*j/405) : Option (Float × Float))
+    else some (y,finalY)
+  guard (w > 0 && base.1 > 0 && base.2 > 0)
+  let name := r.key.marker
+  let level := ["cgm_mean","cgm_peak","cgm_cv","activity","session_fat"].contains name
+  let fold := ["muscle_glut4","muscle_pdk4","adipose_glut4","adipose_hsl"].contains name
+  let mut prior : Option Float := none
+  let mut m := early
+  if fold then
+    guard (early > 0)
+    m := Float.log early
+  else if !level then
+    let x ← v[1]!
+    guard (x > 0)
+    if name == "weight" then
+      guard ((x-w).abs < 1e-6)
+      m := early - x
+    else
+      prior := some x
+      if ["fat","waist","peak_fat"].contains name then m := early - x
+      else
+        guard (early > 0)
+        m := Float.log (early/x)
+  let outcome := Float.log (base.2/base.1)
+  guard (outcome.isFinite && m.isFinite)
+  return ⟨r.id,r.active,⟨w,base.1,prior⟩,m,outcome⟩
+
+abbrev Panel := Array Case
+structure Group where
+  key : Path
+  roster : Nat
+  active : Nat
+  rows : Panel
+  deriving Inhabited
+
+def groups (data : Array Entry) : Option (Array Group) := do
+  let mut table : Std.HashMap Path (Array Entry) := {}
+  let mut order := #[]
+  for r in data do
+    if !table.contains r.key then order := order.push r.key
+    table := table.insert r.key ((table.getD r.key #[]).push r)
+  order.mapM fun k => do
+    let all := table[k]!
+    guard ((all.map (·.id)).toList.eraseDups.length == all.size)
+    let rows := all.filterMap Entry.complete
+    guard (rows.countP (·.active) ≥ 4 && rows.countP (!·.active) ≥ 4)
+    return Group.mk k all.size (all.countP (·.active)) rows
+
+def load : IO (Option (Array Group)) := do
+  let path := "data/build/mediation/panel.tsv"
+  unless ← System.FilePath.pathExists path do
+    IO.eprintln "Prepare the ordered records using scripts/prepare_mediation.py"
+    return none
+  let h :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
+  unless h == header do return none
+  return (lines.toArray.mapM parse).bind groups
+
+def design (x : Baseline) (active : Bool) : Vec :=
+  #[1,if active then 1 else 0, Float.log (x.weight/80),Float.log x.y] ++
+    (x.marker.map (fun v => #[Float.log v])).getD #[]
+
+def dot (a b : Vec) : Float := (a.zipWith (· * ·) b).sum
+
+def ols (xs : Array Vec) (y : Vec) : Option Vec := do
+  let k := xs[0]!.size
+  guard (xs.size == y.size && xs.all (·.size == k) && y.size > k + 1)
+  let cols := (Array.range k).map fun j => xs.map (·[j]!)
+  let gram := cols.flatMap fun a => cols.map (dot a)
+  VascularRisk.solve gram (cols.map (dot · y))
+
+structure Fit where
+  mediator : Vec
+  reduced : Vec
+  beta : Float
+  residualRatio : Float
+  deriving Inhabited
+
+def Fit.a (f : Fit) := f.mediator[1]!
+def Fit.total (f : Fit) := f.reduced[1]!
+def Fit.indirect (f : Fit) := f.a * f.beta
+def Fit.direct (f : Fit) := f.total - f.indirect
+
+/-- Forecast using the realized intermediate measurement. Until it arrives
+    the fitted conditional mean of M recovers the reduced forecast exactly. -/
+def Fit.forecast (f : Fit) (x : Baseline) (active : Bool) (measured : Option Float) : Option Float := do
+  let z := design x active
+  guard (z.size == f.reduced.size && z.size == f.mediator.size)
+  let expected := dot z f.mediator
+  return dot z f.reduced + f.beta*(measured.getD expected - expected)
+
+def fit (rows : Panel) : Option Fit := do
+  guard (rows.size ≥ 7 && rows.any (·.active) && rows.any (!·.active))
+  let xs := rows.map fun r => design r.x r.active
+  let m := rows.map Case.m
+  let y := rows.map Case.change
+  let alpha ← ols xs m
+  let reduced ← ols xs y
+  let u := m.zipWith (fun v x => v-dot alpha x) xs
+  let v := y.zipWith (fun a x => a-dot reduced x) xs
+  let s := dot u u
+  guard (s > 1e-10)
+  let b := dot u v / s
+  let e := v.zipWith (fun j k => j-b*k) u
+  let ratio := (dot e e / s).sqrt
+  guard (ratio.isFinite && ratio > 0)
+  return ⟨alpha,reduced,b,ratio⟩
+
+/-- Under correlated structural errors, rho is an assumption. Its value
+    cannot be estimated from the two observed regressions. -/
+def Fit.atRho (f : Fit) (rho : Float) : Option Float := do
+  guard (rho.abs < 1)
+  return f.a * (f.beta - rho*f.residualRatio/(1-rho*rho).sqrt)
+
+def Fit.tipping (f : Fit) := f.beta / (f.beta*f.beta + f.residualRatio*f.residualRatio).sqrt
+
+def jackknife (rows : Panel) : Option Vec := do
+  let mut variance := Array.replicate 3 (0.0 : Float)
+  for active in [true,false] do
+    let mut scores := #[]
+    for i in [:rows.size] do
+      if rows[i]!.active == active then
+        let f ← fit (rows.eraseIdx! i)
+        scores := scores.push #[f.total,f.direct,f.indirect]
+    for j in [:3] do
+      let v := scores.map (·[j]!)
+      let n := v.size.toFloat
+      guard (n > 1)
+      let mu := mean v
+      variance := variance.modify j (· + (v.map fun a => (a-mu)*(a-mu)).sum*((n-1)/n))
+  return variance.map Float.sqrt
+
+def overlap (xs : Panel) : Option Float := do
+  let a := (xs.filter (·.active)).map Case.m
+  let b := (xs.filter (!·.active)).map Case.m
+  let lo := max (← a.min?) (← b.min?)
+  let hi := min (← a.max?) (← b.max?)
+  return (xs.countP fun x => x.m ≥ lo && x.m ≤ hi).toFloat / xs.size.toFloat
+
+def outHeader := "study,contrast,day_m,day_y,mediator,outcome,assigned_n,reference_n,used_active,used_reference,overlap,a,b,total,direct,indirect,se_total,se_direct,se_indirect,rho_zero,indirect_rho_minus_03,indirect_rho_plus_03"
+
+def report (gs : Array Group) : Option (Array String) := do
+  let mut lines := #[outHeader]
+  for g in gs do
+    let f ← fit g.rows
+    let se ← jackknife g.rows
+    let n := g.rows.countP (·.active)
+    let info := s!"{g.key.label},{g.active},{g.roster-g.active},{n},{g.rows.size-n},{← overlap g.rows}"
+    let effects := s!"{f.a},{f.beta},{f.total},{f.direct},{f.indirect},{se[0]!},{se[1]!},{se[2]!}"
+    let sensitivity := s!"{f.tipping},{← f.atRho (-0.3)},{← f.atRho 0.3}"
+    lines := lines.push s!"{info},{effects},{sensitivity}"
+  return lines
+
+def run : IO UInt32 := do
+  let some data ← load | return 2
+  let some scores := report data | return 1
+  for s in scores do IO.println s
+  return 0
+end NutriForm.Validation.SequentialMediation
