@@ -1,0 +1,8 @@
+endpoint,unit,pooled_n,reweighted_arm_baseline,published_pooled_baseline,reweighted_arm_followup,published_pooled_followup,baseline_check,followup_check
+hepatic_triglycerides,percent,47,12.561702,12.6,10.421277,10.4,compatible,compatible
+fasting_glucose,mmol/L,47,5.455319,5.4,5.253191,5.3,compatible,compatible
+fasting_insulin,uU/mL,41,17.804878,17.7,14.900000,12.9,discordant,discordant
+homa_ir,index,41,4.429268,4.5,2.963415,3.3,compatible,discordant
+body_weight,kg,47,91.668085,91.7,89.210638,89.2,compatible,compatible
+fat_mass,kg,47,36.542553,36.6,35.144681,35.2,compatible,compatible
+visceral_fat_score,score,NA,NA,NA,NA,NA,unavailable,unavailable
