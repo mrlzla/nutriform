@@ -47,6 +47,8 @@ The [evaluation code](../NutriForm/ClaimEvaluation.lean) never turns a successfu
 
 ### 1. Glucose, fat type and insulin resistance
 
+The [longitudinal tests](INTERVENTIONS.md) compare follow-up forecasts based on diet and weight, tissue lipids, fasting fatty acids and pancreatic markers. The additional measurements did not consistently improve predictions in excluded studies.
+
 The [physiological tests](PHYSIOLOGY.md) estimate insulin resistance against measured suppression and clamp outcomes. These studies cannot distinguish the causal effects of long-term glucose and fat intake.
 
 In [Aeberli](https://pmc.ncbi.nlm.nih.gov/articles/PMC3526231/), nine men had greater insulin-mediated suppression of liver glucose production after glucose than after fructose. The direction of fasting insulin differed between this study and [Kuzma](https://pmc.ncbi.nlm.nih.gov/articles/PMC6395516/). Fasting insulin, clamp response and insulin resistance are distinct. In an [isocaloric feeding review](https://doi.org/10.1371/journal.pmed.1002087), replacing 5% of energy from saturated fat with polyunsaturated fat lowered HOMA-IR by 4.1% on average. A separate minimal-model sensitivity analysis was inconclusive. No exact year-long pure glucose versus saturated fat clamp study appears in the library.

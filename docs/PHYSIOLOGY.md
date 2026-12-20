@@ -1,5 +1,7 @@
 # Can we estimate insulin resistance from an oral glucose test?
 
+See [longitudinal intervention tests](INTERVENTIONS.md) for prospective timing, repeated measurements and comparisons on excluded studies.
+
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/physiology.html) · [Suppression-test scores](suppression-transfer.csv) · [Tracer measurements](TRACER_IR.md) · [Clamp results](CLAMP_TRANSFER.md) · [C-peptide](CHALLENGE_DYNAMICS.md)
 
 **Fasting insulin information plus the shape of the glucose response helped estimate an independently measured insulin-resistance marker in two small study samples.** The best-supported use is comparing methods. The errors were too large to diagnose an individual. These tests describe physiological responses at particular visits. The cause of insulin resistance, including the relative roles of glucose, fructose and dietary fat, remains unresolved.

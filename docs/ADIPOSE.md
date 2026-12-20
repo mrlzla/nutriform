@@ -1,5 +1,7 @@
 # Adipose expansion, mobilization and ectopic fat
 
+See [longitudinal intervention tests](INTERVENTIONS.md) for prospective timing, repeated measurements and comparisons on excluded studies.
+
 There are three distinct tests here. A feeding experiment measures lipid distribution after overfeeding. A longitudinal study estimates the association of measured visceral adiposity with subsequent diabetes. A six-hour accounting model tracks transfers between stores. Only the first two have independent empirical comparisons. Their parameters do not identify a personal storage ceiling.
 
 ## Human calibration and excluded trial

@@ -2,6 +2,17 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## Longitudinal insulin resistance
+
+[Results, sources and limitations](docs/INTERVENTIONS.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/intervention.html) · [Synthetic follow-up history](examples/synthetic-intervention.tsv)
+
+Across three held-out diet studies, history, early diet and weight change improved average fasting HOMA1-IR error from 0.566 to 0.472. Adding adipose and pancreatic markers together raised it to 0.512. The separate [surgery analysis](docs/SURGERY_IR.md) follows measured clamp sensitivity through 52 weeks. The [liver and muscle fat](docs/ECTOPIC_TRANSFER.md), [lipid signaling](docs/LIPID_SIGNALS.md), [fatty acid suppression](docs/ADIPOSE_LONG.md) and [pancreatic](docs/PANCREAS_TRANSFER.md) reports give component results and measurement limits.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform ir physiology followup examples/synthetic-intervention.tsv
+```
+
 ## Physiological estimates of insulin resistance
 
 [Results, sources and limitations](docs/PHYSIOLOGY.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/physiology.html) · [Tracer measurements](docs/TRACER_IR.md)
