@@ -1,8 +1,8 @@
-study	week	active	control	family
-Hall	2	low	high	primary
-Bath	4	low	high	primary
-Framingham	20	low	high	primary
-Bath	12	low	high	secondary
-Bath	4	sugar	high	secondary
-Bath	12	sugar	high	secondary
-Framingham	20	moderate	high	secondary
+study	week	active	control	family	profiles	heterogeneity
+Hall	2	low	high	primary	fasting+liver_lipids	1
+Bath	4	low	high	primary	fasting+muscle_adipose	1
+Framingham	20	low	high	primary	metabolic	0
+Bath	12	low	high	secondary	fasting	0
+Bath	4	sugar	high	secondary	fasting+muscle_adipose	0
+Bath	12	sugar	high	secondary	fasting	0
+Framingham	20	moderate	high	secondary	metabolic	0

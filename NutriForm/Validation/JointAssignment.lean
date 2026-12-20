@@ -10,12 +10,11 @@ open MealHistory (mean)
 
 def core := ["glucose","insulin","peptide","nefa","weight","fat","homa"]
 def profiles (d : Design) : List (String × List String) :=
-  if d.study == "Hall" then
-    [("fasting",core),("liver_lipids",core ++ ["liver","lpir","bcaa"])]
-  else if d.study == "Bath" then
-    [("fasting",core)] ++ (if d.week == 4 then
-      [("muscle_adipose",core ++ ["bcaa"] ++ tissue)] else [])
-  else [("metabolic",["weight","leptin","tg","hdl","lpir"])]
+  d.profiles.map fun
+    | .fasting => ("fasting",core)
+    | .liverLipids => ("liver_lipids",core ++ ["liver","lpir","bcaa"])
+    | .muscleAdipose => ("muscle_adipose",core ++ ["bcaa"] ++ tissue)
+    | .metabolic => ("metabolic",["weight","leptin","tg","hdl","lpir"])
 
 def matched (r : Row) (fields : List String) : Bool :=
   fields.all fun k => (r.measure k false).isSome && (r.measure k true).isSome

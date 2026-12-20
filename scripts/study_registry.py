@@ -90,7 +90,8 @@ def trial_design(directory=DIRECTORY):
         if previous and counts.get((study, previous, name)) != people:
             raise ValueError(f"trial-arms.tsv: no matching prior roster for {(study, week, name)}")
     designs = read("trial-contrasts.tsv",
-                   dict(study=token, week=natural, active=token, control=token, family=token),
+                   dict(study=token, week=natural, active=token, control=token, family=token,
+                        profiles=labels, heterogeneity=flag),
                    TRIAL_CONTRAST, directory)
     covered = set()
     seen = set()
@@ -100,10 +101,18 @@ def trial_design(directory=DIRECTORY):
         selected = {(study, week, active), (study, week, control)}
         if active == control or comparison in seen or not selected <= counts.keys():
             raise ValueError(f"trial-contrasts.tsv: invalid contrast {contrast}")
+        profiles = contrast["profiles"]
+        if (len(set(profiles)) != len(profiles)
+                or not set(profiles) <= {"fasting","liver_lipids","muscle_adipose","metabolic"}):
+            raise ValueError(f"trial-contrasts.tsv: invalid profiles {profiles}")
         seen.add(comparison)
         covered.update(selected)
     if {row["family"] for row in designs} != {"primary", "secondary"} or covered != counts.keys():
         raise ValueError("trial-contrasts.tsv: invalid families or incomplete arm coverage")
+    transfer = [d for d in designs if d["heterogeneity"]]
+    if (len(transfer) != 2 or len({d["study"] for d in transfer}) != 2
+            or any(d["family"] != "primary" for d in transfer)):
+        raise ValueError("trial-contrasts.tsv: expected two different primary studies for heterogeneity")
     return arms, designs
 
 

@@ -41,11 +41,24 @@ structure Arm where
   priorWeek : Nat
   deriving Inhabited
 
+inductive Profile where
+  | fasting | liverLipids | muscleAdipose | metabolic
+  deriving BEq, Inhabited
+
+def Profile.parse : String → Option Profile
+  | "fasting" => some .fasting
+  | "liver_lipids" => some .liverLipids
+  | "muscle_adipose" => some .muscleAdipose
+  | "metabolic" => some .metabolic
+  | _ => none
+
 structure Design where
   study : String
   week : Nat
   active : String
   control : String := "high"
+  profiles : List Profile
+  heterogeneity : Bool
   deriving Inhabited
 
 def armRegistry : Except String (List Arm) := do
@@ -70,11 +83,14 @@ def designRegistry : Except String (List (Design × String)) := do
   let found := fun s w a => arms.any (fun x => x.study == s && x.week == w && x.arm == a)
   let plans ← StudyRegistry.read name
     (include_str "../../data/curated/studies/trial-contrasts.tsv")
-    ["study","week","active","control","family"] fun fields => do
-      let [s,w,a,c,f] := fields | none
+    ["study","week","active","control","family","profiles","heterogeneity"] fun fields => do
+      let [s,w,a,c,f,panels,transfer] := fields | none
+      let profiles ← (panels.splitOn "+").mapM Profile.parse
+      let eligible ← StudyRegistry.flag transfer
+      guard (!profiles.isEmpty && StudyRegistry.unique profiles id && (!eligible || f == "primary"))
       let w ← w.toNat?
       guard (a != c && ["primary","secondary"].contains f && found s w a && found s w c)
-      return (⟨s,w,a,c⟩,f)
+      return (⟨s,w,a,c,profiles,eligible⟩,f)
   unless StudyRegistry.unique plans (fun (d,_) =>
       (d.study,d.week,if d.active < d.control then (d.active,d.control) else (d.control,d.active))) do
     throw s!"{name}: repeated contrast"
@@ -82,6 +98,9 @@ def designRegistry : Except String (List (Design × String)) := do
       arms.all (fun a => plans.any (fun (d,_) => d.study == a.study && d.week == a.week &&
         (d.active == a.arm || d.control == a.arm))) do
     throw s!"{name}: missing contrast family or registered arm"
+  let transfer := plans.filter (fun (d,_) => d.heterogeneity)
+  unless transfer.length == 2 && StudyRegistry.unique transfer (fun (d,_) => d.study) do
+    throw s!"{name}: expected two different primary studies for heterogeneity transfer"
   return plans
 
 #guard armRegistry.isOk

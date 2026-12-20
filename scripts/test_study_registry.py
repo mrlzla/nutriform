@@ -57,6 +57,18 @@ class StudyRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no matching prior roster"):
             trial_design(self.directory)
 
+    def test_heterogeneity_is_explicit(self):
+        for name in ("trial-arms.tsv", "trial-contrasts.tsv"):
+            shutil.copyfile(DIRECTORY / name, self.directory / name)
+        file = self.directory / "trial-contrasts.tsv"
+        header, *rows = file.read_text().splitlines()
+        file.write_text("\n".join([header, rows[2], *rows[:2], *rows[3:]]) + "\n")
+        _, contrasts = trial_design(self.directory)
+        self.assertEqual([d["study"] for d in contrasts if d["heterogeneity"]], ["Hall", "Bath"])
+        file.write_text(file.read_text().replace("\t1\n", "\t0\n", 1))
+        with self.assertRaisesRegex(ValueError, "heterogeneity"):
+            trial_design(self.directory)
+
     def test_joint_schedule_references_single_mediator_paths(self):
         path = self.directory / "joint-mediation.tsv"
         shutil.copyfile(DIRECTORY / path.name, path)

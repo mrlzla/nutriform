@@ -84,7 +84,8 @@ def potential (x : Profile) (m : Features) (f : Fit) (t : Bool) :=
 
 def report (rows : Array Row) : Option (Array String) := do
   let mut out := #["train,test,train_n,target_baselines,test_n,penalty,scale,model,observed_adjusted,predicted,absolute_effect_error,carry_mae,assigned_mae,gain_vs_homa,paired_se,negative_predictions"]
-  for (source,target) in [(primary[0]!,primary[1]!),(primary[1]!,primary[0]!)] do
+  let [a,b] := primary.filter (·.heterogeneity) | none
+  for (source,target) in [(a,b),(b,a)] do
     let train := complete rows source
     let baseline := (target.rows rows).filterMap profile
     let test := complete rows target
