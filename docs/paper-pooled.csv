@@ -1,0 +1,13 @@
+endpoint,visit,n,pooled,arm_lo,arm_hi,conflict
+hepatic_triglycerides,baseline,47,12.6,12.511702,12.611702,0
+hepatic_triglycerides,followup,47,10.4,10.371277,10.471277,0
+fasting_glucose,baseline,47,5.4,5.405319,5.505319,0
+fasting_glucose,followup,47,5.3,5.203191,5.303191,0
+fasting_insulin,baseline,41,17.7,17.754878,17.854878,1
+fasting_insulin,followup,41,12.9,14.850000,14.950000,1
+homa_ir,baseline,41,4.5,4.379268,4.479268,0
+homa_ir,followup,41,3.3,2.913415,3.013415,1
+body_weight,baseline,47,91.7,91.618085,91.718085,0
+body_weight,followup,47,89.2,89.160638,89.260638,0
+fat_mass,baseline,47,36.6,36.492553,36.592553,0
+fat_mass,followup,47,35.2,35.094681,35.194681,0

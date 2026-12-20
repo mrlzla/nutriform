@@ -20,7 +20,7 @@ For the Hall mean glucose path, adding the marker increased excluded-study mean 
 
 ## Do the prepared panels reproduce the publications?
 
-[Published values and discrepancies](PAPER_CHECKS.md) · [All 60 comparisons](mediation-papers.csv). All six single-marker studies have checks. The Edinburgh index labelled HOMA-IR is QUICKI, and the prepared glucose and insulin reproduce it. The Bath CGM window remains ambiguous and the Hall release is a subset.
+[Published values and discrepancies](PAPER_CHECKS.md) · [All 60 comparisons](mediation-papers.csv). All six single-marker studies have checks. The Edinburgh index labelled HOMA-IR is [consistent with QUICKI](PAPER_CONSISTENCY.md). The authors’ exact calculation remains uncertain. The Bath CGM window remains ambiguous and the Hall release is a subset.
 
 ## What held up in excluded studies?
 
