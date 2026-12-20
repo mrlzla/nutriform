@@ -63,19 +63,22 @@ def parse (line : String) : Option Entry := do
   guard (v.all (fun z => z.all (· ≥ 0)))
   return ⟨p,id,a == "1",v⟩
 
-def Entry.complete (r : Entry) : Option Case := do
+structure Early where
+  id : Nat
+  active : Bool
+  x : Baseline
+  m : Float
+  deriving Inhabited
+
+/-- Only fields recorded through the intermediate visit are read. -/
+def Entry.early (r : Entry) : Option Early := do
   let v := r.values
   guard (r.key.valid && v.size == 7)
   let w ← v[0]!
   let early ← v[2]!
   let y ← v[3]!
-  let finalY ← v[4]!
-  let base ← if r.key.endpoint == "homa" then (do
-      let i ← v[5]!
-      let j ← v[6]!
-      return (y*i/405,finalY*j/405) : Option (Float × Float))
-    else some (y,finalY)
-  guard (w > 0 && base.1 > 0 && base.2 > 0)
+  let base ← if r.key.endpoint == "homa" then (fun i => y*i/405) <$> v[5]! else some y
+  guard (w > 0 && base > 0)
   let name := r.key.marker
   let level := ["cgm_mean","cgm_peak","cgm_cv","activity","session_fat"].contains name
   let fold := ["muscle_glut4","muscle_pdk4","adipose_glut4","adipose_hsl"].contains name
@@ -96,9 +99,17 @@ def Entry.complete (r : Entry) : Option Case := do
       else
         guard (early > 0)
         m := Float.log (early/x)
-  let outcome := Float.log (base.2/base.1)
-  guard (outcome.isFinite && m.isFinite)
-  return ⟨r.id,r.active,⟨w,base.1,prior⟩,m,outcome⟩
+  guard m.isFinite
+  return ⟨r.id,r.active,⟨w,base,prior⟩,m⟩
+
+def Entry.complete (r : Entry) : Option Case := do
+  let p ← r.early
+  let y ← r.values[4]!
+  let finalY ← if r.key.endpoint == "homa" then (fun i => y*i/405) <$> r.values[6]! else some y
+  guard (finalY > 0)
+  let outcome := Float.log (finalY/p.x.y)
+  guard outcome.isFinite
+  return ⟨r.id,r.active,p.x,p.m,outcome⟩
 
 abbrev Panel := Array Case
 structure Group where
@@ -106,6 +117,7 @@ structure Group where
   roster : Nat
   active : Nat
   rows : Panel
+  intermediates : Array Early
   deriving Inhabited
 
 def groups (data : Array Entry) : Option (Array Group) := do
@@ -119,7 +131,7 @@ def groups (data : Array Entry) : Option (Array Group) := do
     guard ((all.map (·.id)).toList.eraseDups.length == all.size)
     let rows := all.filterMap Entry.complete
     guard (rows.countP (·.active) ≥ 4 && rows.countP (!·.active) ≥ 4)
-    return Group.mk k all.size (all.countP (·.active)) rows
+    return Group.mk k all.size (all.countP (·.active)) rows (all.filterMap Entry.early)
 
 def load : IO (Option (Array Group)) := do
   let path := "data/build/mediation/panel.tsv"
