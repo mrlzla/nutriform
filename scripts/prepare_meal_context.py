@@ -12,7 +12,7 @@ import zipfile
 from prepare_meal_history import history
 from prepare_personal_glucose import context, field
 from prepare_sensor_panel import (
-    DAY, ROOT, SOURCE, arizona, brno, cgmacros, dict_rows, hupa, minute, number,
+    DAY, ROOT, SOURCE, brno, cgmacros, dict_rows, hupa, minute, number, registered_sources,
 )
 
 PERSONAL_HEADER = "study person session minute pre trend carbs change peak clock activity sleep bolus".split()
@@ -138,8 +138,9 @@ def session_rows(session, person, session_index, selected, nutrients, exercise):
 
 def collect():
     records = []
-    for source, supplement in ((cgmacros, cgmacros_context), (brno, brno_context),
-                               (hupa, hupa_context), (arizona, None)):
+    supplements = {cgmacros: cgmacros_context, brno: brno_context, hupa: hupa_context}
+    for source in registered_sources():
+        supplement = supplements.get(source)
         people = {}
         sessions = defaultdict(int)
         paired = (zip(source(), supplement(), strict=True) if supplement is not None

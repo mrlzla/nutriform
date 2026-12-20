@@ -1,7 +1,7 @@
 """Turn public sensor recordings into local chronological sequences for Lean."""
 from collections import defaultdict
 import csv
-from prepare_sensor_panel import ROOT, Windows, cgmacros, brno, hupa, arizona
+from prepare_sensor_panel import ROOT, Windows, registered_sources
 
 
 def history(session):
@@ -23,7 +23,7 @@ def history(session):
 def main():
     ROOT.mkdir(exist_ok=True, parents=True)
     records = []
-    for source in (cgmacros, brno, hupa, arizona):
+    for source in registered_sources():
         people = {}
         sessions = defaultdict(int)
         total = 0

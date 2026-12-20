@@ -1,6 +1,7 @@
 """Numerical cross-checks for the hierarchical forecasts and held-out ledgers."""
 from pathlib import Path
 import subprocess
+import prepare_sensor_panel as sensors
 import tempfile
 import unittest
 
@@ -15,7 +16,7 @@ CGM = DATA / "sensor-panel/personal.tsv"
 REPEATS = DATA / "repeated/visits.tsv"
 INTAKE = DATA / "feeding/personal-intake.tsv"
 BIN = ROOT / ".lake/build/bin/nutriform"
-STUDIES = ["AZT1D", "BUT-CGM", "CGMacros", "HUPA-UCM"]
+STUDIES = list(sensors.STUDIES.values())
 
 
 def check(x, y, tol=1.2e-6):
@@ -33,7 +34,10 @@ def group_means(data, loss):
 class NumericalChecks(unittest.TestCase):
     def test_inner_search_is_source_only(self):
         scores = read("glucose-parameters")
-        self.assertEqual(len(scores), 360)
+        self.assertEqual(list(scores.columns[-len(STUDIES):]),STUDIES)
+        self.assertEqual(set(scores.test),set(STUDIES) | {"deployment"})
+        self.assertEqual({r.__name__ for r in sensors.registered_sources()},set(sensors.STUDIES))
+        self.assertEqual(len(scores), 2 * 36 * (len(STUDIES)+1))
         for (excluded, target), rows in scores.groupby(["test", "target"]):
             self.assertEqual(len(rows), 36)
             self.assertEqual(rows.selected.sum(), 1)

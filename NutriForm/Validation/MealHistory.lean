@@ -21,7 +21,22 @@ structure Meal where
   delta : Float
   deriving Inhabited
 
-def studies := ["AZT1D","BUT-CGM","CGMacros","HUPA-UCM"]
+def registry : Option (List String) := do
+  let text := include_str "../../data/curated/studies/sensor-studies.tsv"
+  let h :: rows := text.trimAscii.toString.splitOn "\n" | none
+  guard (h == "study\treader" && !rows.isEmpty)
+  let pairs ← rows.mapM fun row => do
+    let [study,reader] := row.splitOn "\t" | none
+    guard (!study.isEmpty && !reader.isEmpty && !study.contains ',' && study != "deployment")
+    return (study,reader)
+  let names := pairs.map Prod.fst
+  guard (names.eraseDups.length == rows.length &&
+    (pairs.map Prod.snd).eraseDups.length == rows.length)
+  return names
+
+#guard registry.isSome
+
+def studies := registry.getD []
 
 def scalar (s : String) : Option Float := do
   let r ← CLI.parseRat s

@@ -29,6 +29,22 @@ ORIGIN = datetime(2000, 1, 1)
 DAY = 1440
 
 
+def read_registry(path=ROOT.parents[1] / "curated/studies/sensor-studies.tsv"):
+    with path.open(encoding="utf-8",newline="") as src:
+        reader = csv.DictReader(src,delimiter="\t")
+        if reader.fieldnames != ["study","reader"]:
+            raise ValueError("Unexpected sensor study registry columns")
+        pairs = [(r["reader"],r["study"]) for r in reader]
+    names = dict(pairs)
+    if (not pairs or len(pairs) != len(names) or len(set(names.values())) != len(pairs)
+            or not all(k and v and "," not in v and v != "deployment" for k,v in pairs)):
+        raise ValueError("Invalid sensor study identifiers")
+    return names
+
+
+STUDIES = read_registry()
+
+
 def fetch(url, dest, sha=None):
     if not dest.is_file() or dest.stat().st_size == 0:
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -125,7 +141,7 @@ def cgmacros():
                     return float(sum(v >= 30 for v in observed) >= 10)
                 return None
 
-            yield Session("CGMacros", Path(name).stem.split("-")[-1], glucose, meals, 5, activity)
+            yield Session(STUDIES["cgmacros"], Path(name).stem.split("-")[-1], glucose, meals, 5, activity)
 
 
 def brno():
@@ -182,7 +198,7 @@ def brno():
         def prior_sleep(t, sleep=sleep):
             return latest_sleep(t, sleep)
 
-        yield Session("BUT-CGM", recording[:3], glucose, meals, 5, activity, prior_sleep)
+        yield Session(STUDIES["brno"], recording[:3], glucose, meals, 5, activity, prior_sleep)
 
 
 def latest_sleep(t, nights):
@@ -233,7 +249,7 @@ def hupa():
                     return float(sum(v >= 100 for v in available) >= 10)
                 return None
 
-            yield Session("HUPA-UCM", person[4:-1], glucose, carbs, 5, activity,
+            yield Session(STUDIES["hupa"], person[4:-1], glucose, carbs, 5, activity,
                           lambda t, sleep=sleep: latest_sleep(t, sleep), bolus_window(bolus))
 
 
@@ -284,7 +300,7 @@ def arizona():
                         carbs[t] = carbs.get(t, 0) + c
                     if (b := number(r["TotalBolusInsulinDelivered"])) is not None and b > 0:
                         bolus[t] = bolus.get(t, 0) + b
-            yield Session("AZT1D", pattern.fullmatch(name)[1], glucose, carbs, 5,
+            yield Session(STUDIES["arizona"], pattern.fullmatch(name)[1], glucose, carbs, 5,
                           insulin=bolus_window(bolus))
 
 
@@ -367,9 +383,17 @@ def matched(session):
             break
 
 
+def registered_sources():
+    # Keep extraction order stable even if the reporting order changes.
+    readers = (cgmacros, brno, hupa, arizona)
+    if {r.__name__ for r in readers} != set(STUDIES):
+        raise ValueError("Sensor registry does not match available readers")
+    return readers
+
+
 def main():
     ROOT.mkdir(parents=True, exist_ok=True)
-    sources = (cgmacros, brno, hupa, arizona)
+    sources = registered_sources()
     totals = defaultdict(int)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=ROOT,
                                      delete=False) as output:

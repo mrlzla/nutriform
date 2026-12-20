@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 
 from prepare_meal_history import history
-from prepare_sensor_panel import ROOT, DAY, cgmacros, brno, hupa, arizona
+from prepare_sensor_panel import ROOT, DAY, registered_sources
 
 
 def field(value):
@@ -22,7 +22,7 @@ def context(s, minute):
 
 def collect():
     records = []
-    for source in (cgmacros, brno, hupa, arizona):
+    for source in registered_sources():
         people = {}
         sessions = defaultdict(int)
         for s in source():

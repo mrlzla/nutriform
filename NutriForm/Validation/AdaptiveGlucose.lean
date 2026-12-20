@@ -100,10 +100,7 @@ def personMeans {α : Type} (rows : Array α) (person : α → Nat) (value : α 
     sums := sums.insert id (z + value row, n+1)
   return sums.toArray.map fun (_,s,n) => s / Float.ofNat n
 
-def pairedSE (values : Vec) : Float :=
-  let avg := MealHistory.mean values
-  let n := Float.ofNat values.size
-  ((values.map fun x => (x-avg)*(x-avg)).sum / (n*(n-1))).sqrt
+abbrev pairedSE := NutriForm.Statistics.seMean
 
 /-- Stronger shrinkage wins an exact tie. The grid crosses all three blocks. -/
 def candidates : List Prior :=
@@ -187,7 +184,8 @@ def report (data : Panel) : Option (List String) := do
 /-- All candidates and their held-study scores, including the paired dispersion
     in the score gap against the selected candidate across the source studies. -/
 def parameterReport (data : Panel) : Option (List String) := do
-  let mut lines := ["test,target,selected,intercept_precision,core_precision,context_precision,source_mae,gap_to_selected,gap_se,AZT1D,BUT-CGM,CGMacros,HUPA-UCM"]
+  let mut lines := ["test,target,selected,intercept_precision,core_precision,context_precision,source_mae,gap_to_selected,gap_se," ++
+    String.intercalate "," MealHistory.studies]
   for target in [Target.average,.peak] do
     for study in MealHistory.studies ++ ["deployment"] do
       let calibration ← calibrate (data.filter (·.study != study)) study target
