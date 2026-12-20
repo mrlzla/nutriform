@@ -120,28 +120,66 @@ private def Study.valid (s : Study) : Bool :=
     let orders := (s.reference :: s.candidates).map Arm.order
     orders.eraseDups.length == orders.length
 
-private def equations (split : Bool) (source : List Study) := source.flatMap fun s =>
+structure Equation where
+  vegetable : Rat
+  protein : Rat
+  response : Rat
+  weight : Rat
+
+def Equation.design (e : Equation) (split : Bool) : List Rat :=
+  if split then [e.vegetable, e.protein] else [e.vegetable + e.protein]
+
+@[expose] def Equation.residual (e : Equation) (m : Model) : Rat :=
+  e.vegetable * m.vegetable + e.protein * m.protein - e.response
+
+/-- Cross-multiplying each observed ratio produces a linear residual.
+    Every study contributes total weight one within a window. -/
+def equations (source : List Study) : List Equation := source.flatMap fun s =>
   let (rv, rp) := s.reference.order.features
   let weight := 1 / (s.candidates.length : Rat)
   s.candidates.map fun c =>
     let (cv, cp) := c.order.features
     let ratio := c.meanIAUC/s.reference.meanIAUC
-    let v := cv - ratio * rv
-    let p := cp - ratio * rp
-    (if split then [v, p] else [v+p], ratio-1, weight)
+    ⟨cv - ratio * rv, cp - ratio * rp, ratio - 1, weight⟩
+
+@[expose] def moment (rows : List Equation) (m : Model) (feature : Equation → Rat) : Rat :=
+  (rows.map fun e => e.weight * feature e * e.residual m).sum
+
+/-- Check the exact weighted normal equations for the chosen coefficient space. -/
+@[expose] def normal (split : Bool) (rows : List Equation) (m : Model) : Bool :=
+  let v := moment rows m Equation.vegetable
+  let p := moment rows m Equation.protein
+  if split then v == 0 && p == 0 else v + p == 0 && m.vegetable == m.protein
+
+private def decodeModel (split : Bool) (coefficients : List Rat) : Option Model :=
+  match split, coefficients with
+  | false, [b] => some ⟨b, b⟩
+  | true, [v, p] => some ⟨v, p⟩
+  | _, _ => none
 
 def fit (split : Bool) (source : List Study) : Option Model := do
   let first ← source.head?
   guard (source.all fun s => s.valid && s.minutes == first.minutes)
   guard ((source.map Study.id).eraseDups.length == source.length)
-  let eqs := equations split source
-  let b ← Interactions.weightedLS (eqs.map (·.1)) (eqs.map (·.2.1)) (eqs.map (·.2.2))
-  let m ← match b with
-    | [b] => some (Model.mk b b)
-    | [v, p] => some (Model.mk v p)
-    | _ => none
+  let eqs := equations source
+  let b ← Interactions.weightedLS (eqs.map (·.design split))
+    (eqs.map (·.response)) (eqs.map (·.weight))
+  let m ← decodeModel split b
+  guard (eqs.all (0 ≤ ·.weight))
+  guard (normal split eqs m)
   guard (orders.all (fun order => m.factor order > 0))
   return m
+
+private theorem passedGuard {ok : Bool} {a : Unit} (h : (guard ok : Option Unit) = some a) :
+    ok = true := by
+  cases ok <;> simp [guard] at *
+
+theorem fit_checks {split : Bool} {source : List Study} {m : Model} (h : fit split source = some m) :
+    (∀ e ∈ equations source, 0 ≤ e.weight) ∧ normal split (equations source) m = true := by
+  simp only [fit, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,weights,_,stationary,_,_,rfl⟩ := h
+  exact ⟨by simpa only [List.all_eq_true, decide_eq_true_eq] using passedGuard weights,
+    passedGuard stationary⟩
 
 private def fitModels (source : List Study) : Option (List (String × Model)) := do
   let pooled ← fit false source
@@ -158,7 +196,7 @@ private def record (analysis : String) (s : Study) (c : Arm) (name : String) (y 
   let candidate := if s.exactOrderKnown then c.order.label else "carb-last"
   String.intercalate "," [analysis, s.id, toString s.minutes, reference, candidate, name, decimal actual, decimal y, decimal (y - actual).abs]
 
-private def scoreStudy (analysis : String) (s : Study) (train : List Study) :
+def scoreStudy (analysis : String) (s : Study) (train : List Study) :
     Option (List String × List Rat) := do
   guard (s.valid && train.all (fun source => source.id != s.id && source.minutes == s.minutes))
   let models ← fitModels train
@@ -168,6 +206,16 @@ private def scoreStudy (analysis : String) (s : Study) (train : List Study) :
     let lines := List.zipWith (fun c y => record analysis s c name y) s.candidates predictions
     return (lines, errors.sum / s.candidates.length)
   return (rows.flatMap Prod.fst, rows.map Prod.snd)
+
+/-- A scored holdout never contributes a source row to its own fit, and all
+training trials use the held-out endpoint window. -/
+theorem scoreStudy_excludes {analysis : String} {heldOut : Study} {train : List Study}
+    {scores : List String × List Rat} (h : scoreStudy analysis heldOut train = some scores) :
+    ∀ s ∈ train, s.id ≠ heldOut.id ∧ s.minutes = heldOut.minutes := by
+  simp only [scoreStudy, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
+  obtain ⟨_,guarded,_,_,_⟩ := h
+  have selected := passedGuard guarded
+  simpa using (Bool.and_eq_true_iff.mp selected).2
 
 /-- Other order pairs share the same held-out arm means. Keep their errors out
     of the main carb-first score, which has one contrast per candidate. -/

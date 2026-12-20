@@ -1,5 +1,6 @@
 module
 public import NutriForm.Validation.Artery
+public import NutriForm.Validation.TurnoverUncertainty
 
 /-! Effective appearance and disappearance rates for binary OCT readings.
     A two-state observation model, independent of the continuous burden scale. -/
@@ -18,15 +19,41 @@ structure Rates where
   offRate : Float
   deriving Repr
 
+open Sensitivity (binary64)
+open TurnoverUncertainty (decayBounds)
+
+def rateTolerance : Rat := 1/100000000
+
+/-- Verify both coefficient errors on the decoded probabilities and horizon.
+    The proposed logarithm only locates a candidate bracket. -/
+def checkRates (onProb offProb years decay : Float) (r : Rates) : Option Unit := do
+  let a ← binary64 onProb
+  let b ← binary64 offProb
+  let t ← binary64 years
+  let proposal ← binary64 decay
+  let on ← binary64 r.onRate
+  let off ← binary64 r.offRate
+  let total := a+b
+  guard (0 ≤ a && 0 ≤ b && 0 < t && total < 1 && 0 ≤ on && 0 ≤ off)
+  let (lo,hi) ← decayBounds (1-total) proposal
+  let onWeight := a/(t*total)
+  let offWeight := b/(t*total)
+  let e := rateTolerance
+  guard (on-e ≤ lo*onWeight && hi*onWeight ≤ on+e &&
+    off-e ≤ lo*offWeight && hi*offWeight ≤ off+e)
+
 /-- Invert a homogeneous two-state transition matrix. Nonpositive second
     eigenvalue cannot arise from finite continuous-time transition rates. -/
 def identify (onProb offProb years : Float) : Option Rates := do
   let sum := onProb+offProb
   guard (onProb ≥ 0 && offProb ≥ 0 && sum < 1 && years.isFinite && years > 0)
-  if sum == 0 then return ⟨0,0⟩
-  let rate := -Float.log (1-sum)/years
-  guard rate.isFinite
-  return ⟨rate*(onProb/sum),rate*(offProb/sum)⟩
+  let decay := -Float.log (1-sum)
+  let r ← if sum == 0 then pure ⟨0,0⟩ else do
+    let rate := decay/years
+    guard rate.isFinite
+    pure (Rates.mk (rate*(onProb/sum)) (rate*(offProb/sum)))
+  let _ ← checkRates onProb offProb years decay r
+  return r
 
 def probability (r : Rates) (present : Bool) (years : Float) : Float :=
   let v := r.onRate+r.offRate
