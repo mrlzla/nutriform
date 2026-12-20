@@ -73,6 +73,13 @@ class Reliability(unittest.TestCase):
         fn = math.log if float(r["null"]) else float
         return tuple(fn(self.sources[r["family"],c]) for c in ids)
 
+    def test_offline_explorer(self):
+        from reliability_report import build
+        html = build()
+        self.assertEqual(html,(DOC/"reliability.html").read_text())
+        self.assertNotIn("__DATA__",html)
+        self.assertNotIn("<script src=",html)
+
     def test_external_and_rotating_fits(self):
         rows = read("reliability-rows")
         seen = set()

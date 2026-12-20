@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriForm · Evidence reliability</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#182f33;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:42px 28px}h1,h2,h3,p{margin:0 0 12px}
+h1{font:normal clamp(33px,4vw,47px)/1.14 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:23px;margin-top:30px;line-height:1.2}h3{font-size:17px}
+p{max-width:80ch}a{color:#00635b}small,.note{font-size:14px;color:#405c5f}
+.kicker{font-size:12px;letter-spacing:.14em;font-weight:720;color:#116a61;margin-bottom:14px}
+.controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:20px 0}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #c1cdca;border-radius:6px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#075952;border-color:#075952}
+select{max-width:100%;padding-right:20px}button:hover,select:hover{border-color:#075952}
+.summary{background:#e2eee7;border-left:4px solid #107569;padding:14px 18px;font-size:16px;margin:15px 0}
+.columns{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start}
+aside{padding:21px;background:white;border:1px solid #dfe4df;border-radius:9px}
+.row{width:100%;display:grid;grid-template-columns:1fr 30%;gap:10px;text-align:left;align-items:center;margin-bottom:6px;padding:12px;font-size:15px}
+.row[aria-expanded=true]{border:2px solid #107569;padding:11px;background:#edf5ee}
+.row small{display:block;font-size:13px;margin-top:4px}
+.meter{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;font-weight:650}
+.track{display:block;height:8px;margin:6px 0;background:#e5ebe8;position:relative}
+.track:after{content:"";position:absolute;left:90%;top:-3px;height:14px;border-left:2px solid #304648}
+.fill{display:block;height:100%;background:#167469}.miss{background:#a3642a}
+article{border-top:1px solid #d1dcd7;padding-top:12px;margin:14px 0;font-size:14px;overflow-wrap:anywhere}
+article p{margin:4px 0}article a{font-weight:650}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;background:white;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #dde4de}
+th:first-child,td:first-child{text-align:left;min-width:174px}
+th{background:#e2eae5;color:#2d494a;font-size:13px}td:last-child{font-weight:700}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #c6d3ce}
+@media(max-width:780px){main{padding:24px 14px}.columns{grid-template-columns:1fr}.row{font-size:14px}.controls{gap:7px}button{padding:8px 10px}}
+</style>
+<main>
+<div class="kicker">NUTRIFORM &nbsp; / &nbsp; 27 COHORTS &nbsp; / &nbsp; 11 COMPARISONS</div>
+<h1>Which findings keep their direction?</h1>
+<p>Choose a hypothetical chance that a cohort’s treatment and comparison groups were reversed. Each cohort can flip independently. A tie loses the original majority.</p>
+<div class="controls" id="rates" role="group" aria-label="Reversal probability"></div>
+<div class="summary" id="headline" aria-live="polite"></div>
+<p class="note">The line marks 90% retention. Passing also requires agreement on every excluded estimate and a stable majority after any one cohort is removed. These percentages measure sensitivity to the scenario, not the chance a claim is true.</p>
+<div class="columns"><div id="rows"></div><aside id="detail" aria-live="polite"></aside></div>
+<h2>Did robust calibration predict excluded studies better?</h2>
+<p>Here the same rate applies to the model’s wide component and to any simulated errors in training data. The 14 excluded results stay unchanged. Choose the input scenario and model scale.</p>
+<div class="controls">
+<label>Training data<select id="scenario"><option value="original">As published</option><option value="reverse">Reversed comparisons</option><option value="gross">Large positive or negative errors</option></select></label>
+<label>Assumed scale<select id="scale"><option value="0.5">Half</option><option value="1" selected>Reference</option><option value="2">Double</option></select></label>
+</div>
+<div class="summary" id="wins" aria-live="polite"></div>
+<p class="note">Mean absolute errors. Lower is better within each row. The regular model uses the same effect scale as the robust fit but sets the wide-component probability to zero. The cautious model is the existing forecast.</p>
+<div class="scroll"><table><thead><tr><th>Comparison</th><th>Unit</th><th>No change</th><th>Average</th><th>Cautious</th><th>Regular</th><th>Robust</th></tr></thead><tbody id="results"></tbody></table></div>
+<footer class="note">These are retrospective tests. The model uses stipulated scales because many records lack comparable uncertainty intervals.
+<a href="https://github.com/mrlzla/nutriform/blob/main/docs/RELIABILITY.md">Methods and limits</a></footer>
+</main>
+<script>
+const data=__DATA__;
+const names={sugar:"Glucose vs fructose · fasting insulin","fat-type":"Saturated vs monounsaturated fat · insulin sensitivity",lifestyle:"Diet and activity program · diabetes incidence",walking:"Walking breaks · glucose iAUC",sleep:"Sleep restriction · liver glucose production",heart:"Modified fat diet · coronary death",spf:"SPF 50+ vs 100+ · excess worse sunburn",meat:"Plant substitutes vs meat · LDL-C",plants:"Vegan vs comparison diets · LDL-C",macros:"Low-fat vs low-carb · 12-month weight change",keto:"Very low carb, high saturated fat · LDL-C"};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+let rate=10, selected="meat";
+for(const p of [0,5,10,15,20]){
+ const b=document.createElement("button");b.textContent=p+"%";b.onclick=()=>{rate=p;draw()};b.dataset.p=p;$("rates").append(b);
+}
+function details(){
+ const q=data.questions.find(x=>x.families.includes(selected)), group=data.sources.filter(x=>x.transfer_family===selected);
+ $("detail").innerHTML='<div class="kicker">'+esc(q.title)+'</div><h3>'+esc(names[selected])+'</h3><p class="note">'+esc(q.limit)+'</p>'+
+ group.map(r=>'<article><a href="'+esc(r.source)+'">'+esc(r.cohort)+'</a> · '+(r.fixed_record_role==="training"?"Calibration":"Excluded")+
+ '<p>'+esc(r.scope)+'</p><b>'+esc(r.estimate)+' '+esc(r.unit)+'</b><p class="note">'+(r.ci_lower?'95% interval ['+esc(r.ci_lower)+', '+esc(r.ci_upper)+']':'No contrast interval in catalog')+'</p></article>').join("");
+ for(const b of $("rows").children)b.setAttribute("aria-expanded",String(b.dataset.family===selected));
+}
+function errors(){
+ const rows=data.loss.filter(r=>+r.pct===rate && r.scenario===$("scenario").value && +r.multiplier===+$("scale").value);
+ const better=k=>rows.filter(r=>+r.robust_mae<+r[k+"_mae"]-1e-6).length;
+ $("wins").textContent="At "+rate+"%, the robust fit improves on the regular model in "+better("regular")+" of 11 comparisons and on the cautious forecast in "+better("cautious")+" of 11.";
+ $("results").innerHTML=rows.map(r=>'<tr><td>'+esc(names[r.family])+'</td><td>'+esc(r.unit)+'</td>'+["null","average","cautious","regular","robust"].map(k=>'<td>'+(+r[k+"_mae"]).toFixed(3)+'</td>').join("")+'</tr>').join("");
+}
+function draw(){
+ for(const b of $("rates").children)b.setAttribute("aria-pressed",String(+b.dataset.p===rate));
+ const rows=data.votes.filter(r=>+r.pct===rate);
+ $("headline").textContent=rows.filter(r=>r.passes==="true").length+" of 11 comparisons pass at "+rate+"%. Select a comparison to see its studies.";
+ $("rows").replaceChildren();
+ for(const r of rows){
+  const b=document.createElement("button"),pass=r.passes==="true",tie=r.majority==="tie";
+  b.className="row";b.dataset.family=r.family;b.setAttribute("aria-controls","detail");
+  b.innerHTML='<span>'+esc(names[r.family])+'<small>'+((+r.training)+(+r.excluded))+' cohorts · '+(tie?"Disagreement":r.majority+" · "+(pass?"passes":"below threshold"))+'</small></span><span class="meter">'+
+  (tie?"No majority":(100*r.retained).toFixed(2)+'%<span class="track"><span class="fill '+(pass?"":"miss")+'" style="width:'+(100*r.retained)+'%"></span></span>')+'</span>';
+  b.onclick=()=>{selected=r.family;details();if(innerWidth<781)$("detail").scrollIntoView({block:"start"})};$("rows").append(b);
+ }
+ details();errors();
+}
+$("scenario").onchange=errors;$("scale").onchange=errors;draw();
+</script></html>
