@@ -16,6 +16,10 @@ The clinical studies randomized the intervention. They did not randomize the cha
 
 [Numerical accuracy checks](REGRESSION.md) cover the ordinary least-squares coefficients, including the reconstructed full outcome regression. [The certificate table](regression-certificates.csv) reports all 1,306 coefficient bounds for the 94 sequential paths.
 
+## Do the prepared panels reproduce the publications?
+
+[Published values and discrepancies](PAPER_CHECKS.md) · [All 54 comparisons](mediation-papers.csv). All six single-marker studies have checks. Edinburgh HOMA values do not reproduce the reported index. The Bath CGM window remains ambiguous and the Hall release is a subset.
+
 ## What held up in excluded studies?
 
 We compared lower carbohydrate with the trial's own reference diet, using the [randomized rosters](CAUSAL.md). For each target trial we fit coefficients using only other trials with the same intermediate and endpoint. The first forecast uses assignment and baseline measurements. The second uses the observed intermediate as well. The carry comparator predicts zero change. These errors are mean absolute errors of **natural-log follow-up/baseline** ratios. Lower is better. The paired SE measures variation in the gain across test participants.
@@ -125,13 +129,16 @@ The first five arguments identify a row of [the single-marker table](mediation-s
 
 Both the CLI and the offline explorer use the [packaged fit](../data/curated/studies/mediation-fit.tsv). Its six numeric fields ending in `_bits` preserve IEEE 754 binary64 values as unsigned decimal bit patterns. The residual standard deviation ratio comes directly from the fit. The rounded CSV probes are for comparison only. Near either boundary the denominator approaches zero, so extreme components can cancel to a small total even with full precision. The CLI warns above |ρ| = 0.99.
 
-To regenerate the research tables, use the Lean toolchain and Python with pandas, NumPy, requests and openpyxl. Original workbooks and participant files remain under the ignored `data/build/` directory. The clamp command refreshes its three aggregate files under `data/build/reports/`. The other reporting commands print CSV.
+To regenerate the research tables, use the Lean toolchain and Python with pandas, NumPy, SciPy, requests and openpyxl. Original workbooks and participant files remain under the ignored `data/build/` directory. The clamp command refreshes its three aggregate files under `data/build/reports/`. The other reporting commands print CSV.
 
 ```sh
 python3 -B scripts/prepare_feeding_panel.py
 python3 -B scripts/prepare_causal_diet.py
 python3 -B scripts/prepare_mediation_extra.py
 python3 -B scripts/prepare_mediation.py
+python3 -B scripts/prepare_causal_crossover.py
+python3 -B scripts/prepare_paper_checks.py
+python3 -B scripts/mediation_papers.py
 python3 -B scripts/prepare_mediation_ward.py
 python3 -B scripts/prepare_mediation_clamp.py
 lake build

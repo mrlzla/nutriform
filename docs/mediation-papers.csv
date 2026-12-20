@@ -1,0 +1,55 @@
+study,locator,group,measure,paper,prepared,half_print_unit,status
+Breakfast,Table 1,breakfast,n completers,16,16.0,0.0,match
+Breakfast,Table 1,breakfast,baseline kg,67.0,66.975,0.05,match
+Breakfast,Fig 1,breakfast,n both weeks,15,15.0,0.0,match
+Breakfast,Fig 1,breakfast,m1 activity kcal/d,1455,1454.530263,0.5,match
+Breakfast,Fig 1,breakfast,week6 activity kcal/d,1443,1443.10658,0.5,match
+Breakfast,Fig 1,breakfast,average activity kcal/d,1449,1448.818421,0.5,match
+Breakfast,Table 1,fasting,n completers,17,17.0,0.0,match
+Breakfast,Table 1,fasting,baseline kg,66.5,66.458824,0.05,match
+Breakfast,Fig 1,fasting,n both weeks,15,15.0,0.0,match
+Breakfast,Fig 1,fasting,m1 activity kcal/d,1015,1015.221845,0.5,match
+Breakfast,Fig 1,fasting,week6 activity kcal/d,998,997.782107,0.5,match
+Breakfast,Fig 1,fasting,average activity kcal/d,1007,1006.501976,0.5,match
+Breakfast,Abstract,breakfast minus fasting,activity kcal/d,442,442.316445,0.5,match
+Bath,Table S1,MODSUG,n week 4,18,18.0,0.0,match
+Bath,Table S1,MODSUG,baseline kg week 4 completers,72.1,72.166667,0.05,review
+Bath,Table S1,LOWCHO,n week 4,18,18.0,0.0,match
+Bath,Table S1,LOWCHO,baseline kg week 4 completers,73.4,73.433333,0.05,match
+Bath,Table S1,LOWSUG,n week 4,17,17.0,0.0,match
+Bath,Table S1,LOWSUG,baseline kg week 4 completers,69.4,69.417647,0.05,match
+Bath,Fig 1,all,n randomized,60,60.0,0.0,match
+Bath,Fig 2A,LOWCHO minus MODSUG,week4 adjusted PAEE kcal/d,46,45.786747,0.5,match
+Bath,Fig 2A,LOWSUG minus MODSUG,week4 adjusted PAEE kcal/d,-133,-132.864605,0.5,match
+Bath,Fig 2A,LOWCHO minus MODSUG,week12 adjusted PAEE kcal/d,-6,-6.119793,0.5,match
+Bath,Fig 2A,LOWSUG minus MODSUG,week12 adjusted PAEE kcal/d,-65,-65.065044,0.5,match
+Edinburgh,Table 1,control,n training,9,9.0,0.0,match
+Edinburgh,Table 1,control,baseline kg,101.1,101.072222,0.05,match
+Edinburgh,Table 2,control,baseline glucose mmol/L,5.39,5.392778,0.005,match
+Edinburgh,Table 2,control,baseline HOMA1 vs reported HOMA-IR,0.35,3.722146,0.005,definition unresolved
+Edinburgh,Table 1,carb_before_exercise,n training,12,12.0,0.0,match
+Edinburgh,Table 1,carb_before_exercise,baseline kg,95.2,95.158333,0.05,match
+Edinburgh,Table 2,carb_before_exercise,baseline glucose mmol/L,5.48,5.479583,0.005,match
+Edinburgh,Table 2,carb_before_exercise,baseline HOMA1 vs reported HOMA-IR,0.37,1.742891,0.005,definition unresolved
+Edinburgh,Abstract,carb_before_exercise,OGIS change mL/min/m2,-21,-21.181575,0.5,match
+Edinburgh,Table 1,exercise_before_carb,n training,9,9.0,0.0,match
+Edinburgh,Table 1,exercise_before_carb,baseline kg,98.0,97.994444,0.05,match
+Edinburgh,Table 2,exercise_before_carb,baseline glucose mmol/L,5.72,5.723889,0.005,match
+Edinburgh,Table 2,exercise_before_carb,baseline HOMA1 vs reported HOMA-IR,0.37,2.032123,0.005,definition unresolved
+Edinburgh,Abstract,exercise_before_carb,OGIS change mL/min/m2,25,25.226885,0.5,match
+Framingham,Table 1,all,n randomized,164,164.0,0.0,match
+Framingham,Table 1,all,pre-run-in kg,91.5,91.460477,0.05,match
+Framingham,Table 2,low,n LPIR pairs,53,53.0,0.0,match
+Framingham,Table 2,low,LPIR change,-5.3,-5.339623,0.05,match
+Framingham,Table 2,moderate,n LPIR pairs,48,48.0,0.0,match
+Framingham,Table 2,moderate,LPIR change,-0.02,-0.020833,0.005,match
+Framingham,Table 2,high,n LPIR pairs,46,46.0,0.0,match
+Framingham,Table 2,high,LPIR change,3.6,3.586957,0.05,match
+Framingham,Table 2,low minus high,LPIR change,-8.9,-8.926579,0.05,match
+UPF,Abstract,both diets,n pairs,20,20.0,0.0,match
+UPF,Abstract,all,baseline age years,31.2,31.2,0.05,match
+UPF,Abstract,processed minus unprocessed,intake kcal/d,508,507.732429,0.5,match
+UPF,Table 3,all,baseline glucose mg/dL,90.5,90.45,0.05,match
+Hall,Abstract,both diets,n pairs,20,16.0,0.0,released subset
+Hall,Abstract,all,baseline age years,29.9,29.375,0.05,released subset
+Hall,Abstract,low carb minus low fat,intake kcal/d,689,694.89908,0.5,released subset

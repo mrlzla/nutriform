@@ -20,6 +20,8 @@ test-python: build
 prepare-mediation: prepare-feeding prepare-diets
 	$(PYTHON) -B scripts/prepare_mediation_extra.py
 	$(PYTHON) -B scripts/prepare_mediation.py
+	$(PYTHON) -B scripts/prepare_causal_crossover.py
+	$(PYTHON) -B scripts/prepare_paper_checks.py
 	$(PYTHON) -B scripts/prepare_mediation_ward.py
 	$(PYTHON) -B scripts/prepare_mediation_clamp.py
 
