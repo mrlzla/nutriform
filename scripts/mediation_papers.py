@@ -68,17 +68,28 @@ def audit():
         for arm, value, printed in [("LOWCHO",beta[2],low),("LOWSUG",beta[3],sugar_effect)]:
             add("Bath Fig 2A",arm+" minus MODSUG",visit+" adjusted PAEE kcal/d",value,printed)
 
+    def quicki(glucose, insulin):
+        # Table 2 prints this index as "HOMA-IR (au)". All six of its means and
+        # SDs reproduce QUICKI, 1/(log10 insulin µU/mL + log10 glucose mg/dL),
+        # with the published pmol/L insulin divided by 6.945. The assay factor
+        # of 6, which the panel uses, misses all six printed means. No HOMA
+        # index fits: the arm with twice the insulin has the lowest value.
+        return (1/(np.log10(6*insulin/6.945)+np.log10(18*glucose))).mean()
+
     e = path("Edinburgh","exercise_first",7,"session_fat","ogis")
-    for a, arm, n, kg, glucose, homa, change in [
-            (None,"control","9","101.1","5.39","0.35",None),
-            (0,"carb_before_exercise","12","95.2","5.48","0.37","-21"),
-            (1,"exercise_before_carb","9","98.0","5.72","0.37","25")]:
+    for a, arm, n, kg, glucose, insulin, index0, index6, change in [
+            (None,"control","9","101.1","5.39","95","0.35","0.34",None),
+            (0,"carb_before_exercise","12","95.2","5.48","43","0.37","0.37","-21"),
+            (1,"exercise_before_carb","9","98.0","5.72","49","0.37","0.37","25")]:
         d = exercise[exercise.arm == arm]
         add("Edinburgh Table 1",arm,"n training",len(d),n)
         add("Edinburgh Table 1",arm,"baseline kg",d.weight_0.mean(),kg)
         add("Edinburgh Table 2",arm,"baseline glucose mmol/L",d.glucose_0.mean(),glucose)
-        add("Edinburgh Table 2",arm,"baseline HOMA1 vs reported HOMA-IR",
-            (d.glucose_0*d.insulin_0/22.5).mean(),homa,"definition unresolved")
+        add("Edinburgh Table 2",arm,"baseline insulin pmol/L",(6*d.insulin_0).mean(),insulin)
+        add("Edinburgh Table 2",arm,"baseline QUICKI printed as HOMA-IR",
+            quicki(d.glucose_0,d.insulin_0),index0)
+        add("Edinburgh Table 2",arm,"week 6 QUICKI printed as HOMA-IR",
+            quicki(d.glucose_6,d.insulin_6),index6)
         if change:
             r = e[e.assigned==a]
             add("Edinburgh Abstract",arm,"OGIS change mL/min/m2",(r.y1-r.y0).mean(),change)

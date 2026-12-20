@@ -26,16 +26,22 @@ Bath,Fig 2A,LOWSUG minus MODSUG,week12 adjusted PAEE kcal/d,-65,-65.065044,0.5,m
 Edinburgh,Table 1,control,n training,9,9.0,0.0,match
 Edinburgh,Table 1,control,baseline kg,101.1,101.072222,0.05,match
 Edinburgh,Table 2,control,baseline glucose mmol/L,5.39,5.392778,0.005,match
-Edinburgh,Table 2,control,baseline HOMA1 vs reported HOMA-IR,0.35,3.722146,0.005,definition unresolved
+Edinburgh,Table 2,control,baseline insulin pmol/L,95,94.908181,0.5,match
+Edinburgh,Table 2,control,baseline QUICKI printed as HOMA-IR,0.35,0.34648,0.005,match
+Edinburgh,Table 2,control,week 6 QUICKI printed as HOMA-IR,0.34,0.33902,0.005,match
 Edinburgh,Table 1,carb_before_exercise,n training,12,12.0,0.0,match
 Edinburgh,Table 1,carb_before_exercise,baseline kg,95.2,95.158333,0.05,match
 Edinburgh,Table 2,carb_before_exercise,baseline glucose mmol/L,5.48,5.479583,0.005,match
-Edinburgh,Table 2,carb_before_exercise,baseline HOMA1 vs reported HOMA-IR,0.37,1.742891,0.005,definition unresolved
+Edinburgh,Table 2,carb_before_exercise,baseline insulin pmol/L,43,42.819366,0.5,match
+Edinburgh,Table 2,carb_before_exercise,baseline QUICKI printed as HOMA-IR,0.37,0.369611,0.005,match
+Edinburgh,Table 2,carb_before_exercise,week 6 QUICKI printed as HOMA-IR,0.37,0.369833,0.005,match
 Edinburgh,Abstract,carb_before_exercise,OGIS change mL/min/m2,-21,-21.181575,0.5,match
 Edinburgh,Table 1,exercise_before_carb,n training,9,9.0,0.0,match
 Edinburgh,Table 1,exercise_before_carb,baseline kg,98.0,97.994444,0.05,match
 Edinburgh,Table 2,exercise_before_carb,baseline glucose mmol/L,5.72,5.723889,0.005,match
-Edinburgh,Table 2,exercise_before_carb,baseline HOMA1 vs reported HOMA-IR,0.37,2.032123,0.005,definition unresolved
+Edinburgh,Table 2,exercise_before_carb,baseline insulin pmol/L,49,49.49301,0.5,match
+Edinburgh,Table 2,exercise_before_carb,baseline QUICKI printed as HOMA-IR,0.37,0.367107,0.005,match
+Edinburgh,Table 2,exercise_before_carb,week 6 QUICKI printed as HOMA-IR,0.37,0.372008,0.005,match
 Edinburgh,Abstract,exercise_before_carb,OGIS change mL/min/m2,25,25.226885,0.5,match
 Framingham,Table 1,all,n randomized,164,164.0,0.0,match
 Framingham,Table 1,all,pre-run-in kg,91.5,91.460477,0.05,match
