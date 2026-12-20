@@ -46,8 +46,10 @@ def complete (data : Panel) : Bool := Id.run do
         p.baseHoma != q.baseHoma || p.baseCRP != q.baseCRP || p.ree != q.ree || p.fat != q.fat || p.weight != q.weight then return false
   return true
 
+def inputPath := NutriForm.Paths.data "build/feeding/panel.tsv"
+
 def loadPanel : IO (Option Panel) := do
-  let path ← NutriForm.Paths.data "build/feeding/panel.tsv"
+  let path ← inputPath
   unless ← System.FilePath.pathExists path do
     IO.eprintln s!"{path}: missing feeding panel. Prepare the two public archives with python3 -B scripts/prepare_feeding_panel.py."
     return none
@@ -64,8 +66,12 @@ def loadPanel : IO (Option Panel) := do
 
 def run : IO UInt32 := do
   let some data ← loadPanel | return 2
-  let some lines := report data | do IO.eprintln "Panel estimation failed"; return 1
-  for line in lines do IO.println line
-  return 0
+  match checkedReport data with
+  | .error msg =>
+    IO.eprintln s!"{← inputPath}: {msg}"
+    return 1
+  | .ok lines =>
+    for line in lines do IO.println line
+    return 0
 
 end CLI.FeedingPanel

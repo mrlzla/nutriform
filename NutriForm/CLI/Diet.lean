@@ -53,7 +53,7 @@ def csv (xs : List String) := String.intercalate "," (xs.map quoted)
 def cells (xs : List Rat) := String.intercalate " | " (xs.map precise)
 
 def folds : IO UInt32 := do
-  let some groups := StudyFolds.results () | error "Cannot fit all study folds."
+  let some groups := StudyFolds.results () | error "Cannot fit all diet study folds. Check the remaining training arms and endpoint variation after each study exclusion."
   IO.println "Leave one complete study out per fit. All rows included. LDL bounds refit the tracer slope at ±25%."
   IO.println "Outcome | excluded study | unit | baseline MAE | model MAE | lower | upper"
   for (name,unit,rs) in groups do
@@ -69,7 +69,7 @@ def folds : IO UInt32 := do
 def validate (args : List String) : IO UInt32 := do
   if args == ["folds"] then return ← folds
   if ![[],["details"],["csv"],["rows"]].contains args then return ← invalid
-  let some all := Registry.suites () | error "Invalid study split, duplicate identifier or missing data."
+  let some all := Registry.suites () | error "Cannot assemble the diet benchmarks. Each registered endpoint needs a unique identifier, disjoint training and held-out studies, and complete comparison rows."
   let raw := args == ["rows"]
   let tabular := args == ["csv"]
   if raw then
@@ -233,8 +233,8 @@ def menu (args : List String) (file : Option String) : IO UInt32 := do
   | ["compare",a,b,target,ldl] =>
     let some [k,x] := [target,ldl].mapM parseRat | invalid
     let rs ← load file k
-    let some first := rs.find? (·.name == a) | error "Unknown reference."
-    let some second := rs.find? (·.name == b) | error "Unknown candidate."
+    let some first := rs.find? (·.name == a) | error "Unknown reference menu. Run nutriform diet list with the same menu file."
+    let some second := rs.find? (·.name == b) | error "Unknown candidate menu. Run nutriform diet list with the same menu file."
     comparePlans first second x
   | "simulate" :: name :: target :: duration :: surplus :: opts =>
     let some n := duration.toNat? | invalid
@@ -245,7 +245,7 @@ def menu (args : List String) (file : Option String) : IO UInt32 := do
       | [a,b] => some (a,b,none)
       | [a,b,c] => some (a,b,some c)
       | _ => none) | invalid
-    let some p := (← load file k).find? (·.name == name) | error "Unknown menu."
+    let some p := (← load file k).find? (·.name == name) | error "Unknown menu. Run nutriform diet list with the same menu file."
     simulate p n e a b c
   | _ => invalid
 
@@ -292,7 +292,7 @@ def main (args : List String) : IO UInt32 := do
     for (name,result) in [("Rotate original three",StudyFolds.lipidRotation false),
         ("Rotate all four",StudyFolds.lipidRotation true),
         ("Use achieved SFA differences with planned replacement ratios",StudyFolds.achievedSensitivity)] do
-      let some s := result | return ← error "Failed LDL sensitivity fit."
+      let some s := result | return ← error s!"LDL sensitivity check could not score '{name}'. Check the tracer slope and recorded saturated-fat exchanges."
       IO.println s!"{name}, simple / detailed MAE (points): {precise s.baseline} / {precise s.model}."
     IO.println "For matched hard-cheese vs butter fat, use diet dairy GRAMS. That comparison is separate from the fat-class model."
     IO.println s!"Observed LDL-C, butter {fmt Validation.Cholesterol.butterLDL}, cheese {fmt Validation.Cholesterol.cheeseLDL} mmol/L."

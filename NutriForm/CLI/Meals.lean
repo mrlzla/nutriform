@@ -91,19 +91,23 @@ def timing (_ : Unit) : Option String := do
 def report (args : List String) : IO UInt32 := do
   if ![[],["timing"],["order"],["pairing"],["energy"],["individual"],["csv"]].contains args then
     return ← invalid
-  let output := match args with
-    | ["csv"] => csv ()
-    | ["timing"] => timing ()
-    | ["order"] => orders
-    | ["pairing"] => pairing
-    | ["energy"] => energy
-    | ["individual"] => individual
-    | _ => do
-      return String.intercalate "\n\n" [← timing (),← orders,← pairing,← energy,← individual]
-  let some s := output | do
-    IO.eprintln "A fit or protocol failed. No incomplete comparison was scored."
-    return 1
-  IO.println s
+  let reports : List (String × (Unit → Option String) × String) := [
+    ("timing", fun () => timing (), "Check the Price, Hohenheim and Davis timing protocols."),
+    ("order", fun () => orders, "Check the carbohydrate-first reference and held-out meal orders."),
+    ("pairing", fun () => pairing, "Check the Meng training doses and Giuntini carbohydrate, fat and protein contrasts."),
+    ("energy", fun () => energy, "Check the Kuzma displacement fit and the Davis and preload comparisons."),
+    ("individual", fun () => individual, "Check paired 25 g and 75 g responses in the Meyer-Gerspach cohorts.")]
+  let selected : List (String × (Unit → Option String) × String) := if args == ["csv"] then
+      [("csv", fun () => csv (), "Check the meal pairing, compensation, individual-response and timing comparisons.")]
+    else if let [name] := args then reports.filter (fun (key,_,_) => key == name)
+    else reports
+  let mut output := []
+  for (name, render, detail) in selected do
+    let some text := render () | do
+      IO.eprintln s!"Cannot generate the meal {name} report. {detail}"
+      return 1
+    output := text :: output
+  IO.println (String.intercalate "\n\n" output.reverse)
   return 0
 
 open Insulin.Integration Insulin.MealSchedule in
@@ -160,10 +164,16 @@ def main (args : List String) : IO UInt32 := do
     let some grams := parseRat dose | invalid
     let some n := days.toNat? | invalid
     let some t := minutes.toNat? | invalid
-    let some c := (match opts with
-      | [] => Compensation.fitted
-      | [a] => parseRat a
-      | _ => none) | invalid
+    let c ← match opts with
+      | [] =>
+        let some c := Compensation.fitted | do
+          IO.eprintln "Cannot fit Kuzma beverage compensation. Supply a displacement fraction from 0 to 1 explicitly."
+          return 2
+        pure c
+      | [a] =>
+        let some c := parseRat a | return ← invalid
+        pure c
+      | _ => return ← invalid
     course p grams n t c
   | _ => invalid
 end CLI.IR.MealReport

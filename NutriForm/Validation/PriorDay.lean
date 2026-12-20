@@ -223,17 +223,17 @@ private def load : IO (Option (Array Meal)) := do
 
 def run : IO UInt32 := do
   let some rows ← load | return 2
-  let mut count := 0
+  let mut result := #[]
+  for f in features do
+    let output := evaluation f (comparisons f rows)
+    if output.isEmpty then
+      IO.eprintln s!"Insufficient covered folds for {f.label}. Check that the input has paired prior days and observations from the required studies."
+    result := result ++ output.toArray
+  if result.isEmpty then return 2
   IO.println ("feature,validation,holdout,train_participants,train_pairs,test_participants," ++
     "test_pairs,previous_meal_mae,baseline_mae,context_mae,context_minus_baseline_mae,paired_participant_se")
-  for f in features do
-    let data := comparisons f rows
-    let output := evaluation f data
-    if output.isEmpty then
-      IO.eprintln s!"Insufficient covered folds for {f.label}"
-    for row in output do IO.println row
-    count := count + output.length
-  return if count == 0 then 2 else 0
+  for row in result do IO.println row
+  return 0
 
 private def failure (message : String) : IO UInt32 := do
   IO.eprintln message

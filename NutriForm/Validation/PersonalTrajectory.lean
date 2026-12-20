@@ -127,7 +127,7 @@ def run : IO UInt32 := do
   let some people ← PersonalMass.loadPanel mass | return 2
   let some daily ← InputTable.read intake PersonalIntake.header PersonalIntake.parse
       "invalid study day, intake or appetite measurement" | return 2
-  let some result := report people daily | do IO.eprintln "Unpaired daily data or failed fit"; return 1
+  let some result := report people daily | do IO.eprintln s!"{mass} and {intake}: expected matching intake, participant and day keys for 36 people with 28 days each"; return 1
   for line in result do IO.println line
   return 0
 

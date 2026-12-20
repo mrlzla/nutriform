@@ -106,16 +106,23 @@ def csv : Option String := do
 def report (args : List String) : IO UInt32 := do
   if ![[],["csv"],["samples"],["curves"],["hormones"],["satiety"],["clock"]].contains args then
     return ← invalid
-  let result := match args with
-    | ["curves"] => excursionReport ()
-    | ["hormones"] => hormoneReport
-    | ["clock"] => clockReport
-    | ["satiety"] => satietyReport
-    | ["csv"] => csv
-    | ["samples"] => samples ()
-    | _ => do return String.intercalate "\n\n" [← excursionReport (),← hormoneReport,← satietyReport,← clockReport]
-  let some output := result | do IO.eprintln "Failed calibration or malformed measurements."; return 1
-  IO.println output
+  let reports : List (String × (Unit → Option String) × String) := [
+    ("curves", fun () => excursionReport (), "Check glucose and insulin measurements on the 0–120 minute grid."),
+    ("hormones", fun () => hormoneReport, "Check Yau hormone measurements for both held-out arms."),
+    ("satiety", fun () => satietyReport, "Check the compensation anchors and measured preload meals."),
+    ("clock", fun () => clockReport, "Check Qian sensitivity indices and the held-out breakfast references.")]
+  let selected : List (String × (Unit → Option String) × String) := match args with
+    | ["samples"] => [("samples", fun () => samples (), "Check measurements on the 0–120 minute challenge grid.")]
+    | ["csv"] => [("csv", fun () => csv, "Check the hormone, clock and satiety comparisons.")]
+    | [name] => reports.filter (fun (key,_,_) => key == name)
+    | _ => reports
+  let mut output := []
+  for (name, render, detail) in selected do
+    let some text := render () | do
+      IO.eprintln s!"Cannot generate the regulation {name} report. {detail}"
+      return 1
+    output := text :: output
+  IO.println (String.intercalate "\n\n" output.reverse)
   return 0
 
 def simulate (x : Plan) (n : Nat) : IO UInt32 := do

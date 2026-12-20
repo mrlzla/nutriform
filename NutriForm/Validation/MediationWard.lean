@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.Sensitivity
 public import NutriForm.Paths
 public import NutriForm.Validation.CausalCrossover
@@ -241,13 +242,8 @@ def run : IO UInt32 := do
   unless ← path.pathExists do
     IO.eprintln "Prepare the public ward data with python scripts/prepare_mediation_ward.py."
     return 2
-  let lines ← IO.FS.lines path
-  unless lines[0]? == some inputHeader do
-    IO.eprintln "Unrecognized ward mediation header."
-    return 2
-  let some records := (lines.extract 1 lines.size).mapM parse | do
-    IO.eprintln "Malformed ward mediation record."
-    return 2
+  let some records ← InputTable.read path inputHeader parse
+      "invalid feeding trial assignment, visit day or assay" | return 2
   let some output := report records | do
     IO.eprintln "Ward roster, fit, or bootstrap validation failed."
     return 1

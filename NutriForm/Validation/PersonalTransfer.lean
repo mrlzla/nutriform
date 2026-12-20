@@ -40,7 +40,20 @@ def loadPanel : IO (Option Panel) := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the public data with python3 -B scripts/prepare_personal_glucose.py"
     return none
-  InputTable.read file columns parse "invalid study, session, meal context or glucose outcome"
+  let some rows ← InputTable.read file columns parse "invalid study, session, meal context or glucose outcome" | return none
+  let mut available : Std.HashMap (String × Nat × Nat) Nat := {}
+  for h : i in [:rows.size] do
+    let r := rows[i]
+    let key := (r.study,r.person,r.session)
+    if r.x.minute < available.getD key 0 then
+      IO.eprintln s!"{file}:{i+2}: {r.study} meal is out of order or within the previous 120-minute response window"
+      return none
+    available := available.insert key (r.x.minute+120)
+  for study in MealHistory.studies do
+    unless rows.any (·.study == study) do
+      IO.eprintln s!"{file}: missing registered glucose study {study}"
+      return none
+  return some rows
 
 inductive Target where
   | average | peak
@@ -215,7 +228,7 @@ def report (data : Panel) : Option (List String) := do
 
 def run : IO UInt32 := do
   let some data ← loadPanel | return 2
-  let some result := report data | do IO.eprintln "Failed calibration, time ordering or validation"; return 1
+  let some result := report data | do IO.eprintln "Personal glucose replay needs repeated meals from at least two participants in each held-out group and a positive source loss."; return 1
   for line in result do IO.println line
   return 0
 

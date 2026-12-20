@@ -167,7 +167,7 @@ def report (data : Panel) : Option (Array String) := do
 def run : IO UInt32 := do
   let some data ← PersonalTransfer.loadPanel | return 2
   let some result := report data | do
-    IO.eprintln "Could not fit, calibrate, or evaluate the prediction bands."
+    IO.eprintln "Prediction bands need training and calibration participants in each source study and complete evaluation windows."
     return 1
   for line in result do IO.println line
   return 0
@@ -183,12 +183,12 @@ def exportModel (target : Target) (m : Calibrated) : String :=
 def calibrate : IO UInt32 := do
   let some data ← PersonalTransfer.loadPanel | return 2
   let some (training,calibration) := split data MealHistory.studies | do
-    IO.eprintln "Could not split the panel into training and calibration participants."
+    IO.eprintln "Prediction band calibration requires at least two participants in each registered study."
     return 1
   let some fitted := [Target.average,.peak].mapM (fun t => do
     let result ← train t "deployment" training calibration
     return exportModel t result.forecast) | do
-    IO.eprintln "Could not fit or calibrate the deployment model."
+    IO.eprintln "Band calibration requires positive source loss and a finite positive error quantile for both targets."
     return 1
   IO.println modelHeader
   for row in fitted do IO.println row
@@ -294,8 +294,8 @@ def scenario (file : String) : IO UInt32 := do
   let some peak := parseModel .peak peakRow | do IO.eprintln s!"{modelFile}:3: invalid peak model"; return 1
   let some records ← MealInput.read file | return 2
   let rows := records.map fun r => (r.x,r.y)
-  let some a := predict .average avg rows | do IO.eprintln "Mean model update failed."; return 1
-  let some b := predict .peak peak rows | do IO.eprintln "Peak model update failed."; return 1
+  let some a := predict .average avg rows | do IO.eprintln s!"{file}: mean forecast could not produce a finite estimate and ordered band. Check {modelFile}:2 and the completed meals."; return 1
+  let some b := predict .peak peak rows | do IO.eprintln s!"{file}: peak forecast could not produce a finite estimate and ordered band. Check {modelFile}:3 and the completed meals."; return 1
   IO.println s!"Research forecast after {rows.size-1} completed meals. Changes relative to the pre-meal mean."
   IO.println (describe "Two-hour mean" a)
   IO.println (describe "Sampled peak" b)

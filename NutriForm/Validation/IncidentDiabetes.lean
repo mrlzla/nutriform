@@ -112,8 +112,14 @@ def pairedBrier (base added : Array VascularRisk.Score) : Option (Float × Float
 def table (label : String) (predictions : Model → Option (Array VascularRisk.Score))
     (showPaired : Bool := true) : IO Unit := do
   let models := #[Model.constant, .demographics, .bmi, .nonlinearBmi]
-  let some predictions := models.mapM predictions | throw <| IO.userError s!"Model fit failed: {label}"
-  let some stats := predictions.mapM summarize | throw <| IO.userError s!"Evaluation failed: {label}"
+  let predictions ← models.mapM fun model => do
+    let some values := predictions model
+      | throw <| IO.userError s!"{label}, {model.name}: logistic fit failed. Check both outcome classes in each training fold."
+    return values
+  let stats ← predictions.mapIdxM fun i values => do
+    let some metrics := summarize values
+      | throw <| IO.userError s!"{label}, {models[i]!.name}: cannot score probabilities. Check for cases and noncases in the test set."
+    return metrics
   let m := stats[0]!
   IO.println s!"\n{label} | n={m.participants}, cases={m.cases}, observed={100*m.observed}%"
   IO.println "Model | ROC AUC | Mean predicted (%) | Brier x 1000"
@@ -129,9 +135,9 @@ def table (label : String) (predictions : Model → Option (Array VascularRisk.S
 def load (path : String) : IO (Array Person) := do
   let source ← IO.FS.lines path
   unless source[0]? == some header do
-    throw <| IO.userError "Expected prepared incident diabetes TSV header"
+    throw <| IO.userError s!"{path}:1: expected TSV header {header}"
   let rows ← (source.extract 1 source.size).mapIdxM fun i line => do
-    let some r := parse line | throw <| IO.userError s!"Invalid incident diabetes record at line {i+2}"
+    let some r := parse line | throw <| IO.userError s!"{path}:{i+2}: invalid cohort, fold, age, BMI or diagnosis year"
     return r
   return rows
 

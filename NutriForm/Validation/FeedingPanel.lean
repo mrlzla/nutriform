@@ -230,18 +230,25 @@ def measures (train test : Panel) (c : Comparison) (m : Model) : Option (List Me
 
 def header := "train,test,n_train,n_test,periods_test,outcome,reference,model,ridge,first_only,base_mae,model_mae,gain,gain_se,people_better,bias,base_covered,covered,base_width,width,base_interval_score,interval_score"
 
-def report (data : Panel) : Option (List String) := do
+def checkedReport (data : Panel) : Except String (List String) := do
   let mut out := [header]
   for source in [true,false] do
     for c in comparisons do
       let paired := data.filter (eligible c)
       let train := paired.filter (·.upf == source)
       let test := paired.filter (·.upf != source)
-      let ref ← measures train test c c.ref
-      let model ← measures train test c c.added
+      let direction := if source then "UPF → LCLF" else "LCLF → UPF"
+      let label := s!"{direction}, {c.y.label}"
+      let fit (m : Model) : Except String (List Measure) := do
+        let some scores := measures train test c m |
+          throw s!"{label}, {m.label}: cannot fit or score the crossover model. Check complete measurements for both periods, eligible participants and training variation."
+        return scores
+      let ref ← fit c.ref
+      let model ← fit c.added
       let gains := (ref.zipWith (fun a b => a.loss-b.loss) model).toArray
       let n := Float.ofNat gains.size
-      guard (n ≥ 2)
+      unless n ≥ 2 do
+        throw s!"{label}: at least two eligible held-out participants are needed for paired errors."
       let gain := mean gains
       let se := ((gains.map fun x => (x-gain)*(x-gain)).sum/(n*(n-1))).sqrt
       let pair := if source then "UPF,LCLF" else "LCLF,UPF"
@@ -252,5 +259,7 @@ def report (data : Panel) : Option (List String) := do
       let bands := s!"{hit ref},{hit model},{avg ref (·.width)},{avg model (·.width)},{avg ref (·.intervalLoss)},{avg model (·.intervalLoss)}"
       out := out ++ [prefixText ++ "," ++ points ++ "," ++ bands]
   return out
+
+def report (data : Panel) : Option (List String) := (checkedReport data).toOption
 
 end NutriForm.Validation.FeedingPanel

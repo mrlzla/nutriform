@@ -18,10 +18,10 @@ def readNumbers (line : String) : Option (List Float) := do
 def loadTable {α : Type} (file : String) (parse : List Float → Option α) : IO (Array α) := do
   let path := (← NutriForm.Paths.data s!"build/artery/{file}.tsv")
   unless ← System.FilePath.pathExists path do
-    throw <| IO.userError "Run python3 scripts/prepare_artery.py first"
+    throw <| IO.userError s!"{path}: missing prepared artery data. Run python3 scripts/prepare_artery.py."
   let mut out := #[]
   for line in (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" do
-    let some r := (readNumbers line).bind parse | throw <| IO.userError s!"Invalid input {file}, row {out.size+1}"
+    let some r := (readNumbers line).bind parse | throw <| IO.userError s!"{path}:{out.size+1}: invalid artery observation. Check the expected numeric columns and value ranges."
     out := out.push r
   return out
 
@@ -102,7 +102,12 @@ def scenario (args : List String) : IO UInt32 := do
   let mut out := ["Scenario only. State indices are dimensionless. Breach and clot are not event probabilities."]
   for arg in args do
     let some [years,a,b,c,d] := readNumbers (arg.replace "=" "\t") | return ← invalid
-    let some state := run {} s [(years,⟨a,b,c,d⟩)] | return ← invalid
+    unless 0 < years && years ≤ 120 && validNumbers [a,b,c,d] do
+      IO.eprintln "Use more than 0 and at most 120 years per period, with nonnegative supply, inflammation, erosion and coagulability."
+      return 2
+    let some state := run {} s [(years,⟨a,b,c,d⟩)] | do
+      IO.eprintln "Artery simulation could not keep the state finite. Use smaller drive values or shorter periods."
+      return 2
     s := state
     out := out ++ [s!"After +{years} y retained {s.retained} lipid {s.lipid} immune {s.immune} cap {s.cap} mineral {s.mineral} breach {s.breach} clot {s.clot}"]
   for line in out do IO.println line

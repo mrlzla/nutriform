@@ -127,10 +127,12 @@ def load (file : Option String) (target : Rat) : IO (List Plan) := do
   let mut rs := recipes
   if let some path := file then
     let mut custom := []
-    for line in ← IO.FS.lines path do
-      let line := line.trimAscii.toString
+    let lines ← IO.FS.lines path
+    for i in [:lines.size] do
+      let line := lines[i]!.trimAscii.toString
       if line.isEmpty || line.startsWith "#" then continue
-      let some recipe := parseRecipe line | throw (IO.userError s!"Invalid menu row: {line}")
+      let some recipe := parseRecipe line |
+        throw (IO.userError s!"{path}:{i+1}: invalid menu row. Use a name followed by USDA food IDs as usID=GRAMS, with positive grams.")
       custom := recipe :: custom
     rs := custom.reverse
   let names := rs.map Recipe.name
@@ -139,18 +141,22 @@ def load (file : Option String) (target : Rat) : IO (List Plan) := do
   let ids := (rs.flatMap (fun r => r.portions.map Prod.fst)).eraseDups
   let mut cols : Array Fact := #[]
   let mut catalog := []
-  for line in ← readLines "us.tsv" do
+  let (path, lines) ← readTable "us.tsv"
+  for i in [:lines.size] do
+    let line := lines[i]!
     if line.startsWith "@\t" then
-      let some col := parseColumn line | throw (IO.userError "Invalid USDA header.")
+      let some col := parseColumn line |
+        throw (IO.userError s!"{path}:{i+1}: invalid USDA nutrient column. Check its definition and unit.")
       cols := cols.push col
     else if ids.contains (line.takeWhile (· != '\t')).toString then
-      let some p := parseRow "us.tsv" cols line | throw (IO.userError "Invalid USDA row.")
+      let some p := parseRow "us.tsv" cols line |
+        throw (IO.userError s!"{path}:{i+1}: invalid USDA record. Check the nutrient amounts and column count.")
       catalog := (p.id,p) :: catalog
   for id in ids do
-    if (catalog.lookup id).isNone then throw (IO.userError s!"Unknown USDA food {id}")
+    if (catalog.lookup id).isNone then throw (IO.userError s!"{path}: unknown USDA food {id}. Run nutriform food find TEXT us to look up IDs.")
   let mut plans := []
   for r in rs do
-    let some p := build catalog target r | throw (IO.userError s!"Unusable energy or macro data for {r.name}")
+    let some p := build catalog target r | throw (IO.userError s!"Cannot build menu {r.name}. Use a positive calorie target and foods with compatible energy, macronutrient, fiber and fatty-acid measurements.")
     plans := p :: plans
   return plans.reverse
 

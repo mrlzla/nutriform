@@ -57,7 +57,7 @@ def main (args : List String) : IO UInt32 := do
     IO.println CardioLong.summary
     return 0
   let some results := checks () | do
-    IO.eprintln "Missing, incompatible or rank-deficient study data."
+    IO.eprintln "Cannot fit the Mitsuke-to-Godwin longitudinal glucose comparison. Check matched OGTT measurements, paired follow-up endpoints and sufficient training variation."
     return 1
   if args == ["csv"] then
     IO.println (csv results)

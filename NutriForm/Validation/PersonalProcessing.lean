@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Numbers
 
@@ -56,12 +57,9 @@ private def scalar (value : String) : Option Float := do
   guard number.isFinite
   return number
 
-private def parsePairs (contents : String) : Option (List (Float × Float)) := do
-  let header :: lines := contents.trimAscii.toString.splitOn "\n" | none
-  guard (header.trimAscii.toString == "whole_mg_dl\tblend_mg_dl" && lines.length == 15)
-  lines.mapM fun line => do
-    let [reference, alternative] := line.trimAscii.toString.splitOn "\t" | none
-    return (← scalar reference, ← scalar alternative)
+private def parsePair (line : String) : Option (Float × Float) := do
+  let [reference, alternative] := line.trimAscii.toString.splitOn "\t" | none
+  return (← scalar reference, ← scalar alternative)
 
 private def mean (values : List Float) : Float :=
   values.sum / Float.ofNat values.length
@@ -101,8 +99,10 @@ def calibrate : IO UInt32 := do
   if !(← path.pathExists) then
     IO.eprintln "Run python3 scripts/prepare_personal_processing.py --export-pairs first."
     return 2
-  let some fitted := parsePairs (← IO.FS.readFile path) >>= fitPairs | do
-    IO.eprintln s!"Invalid paired glucose data in {path}."
+  let some pairs ← InputTable.read path "whole_mg_dl\tblend_mg_dl" parsePair
+      "expected two finite meal glucose measurements" | return 2
+  let some fitted := fitPairs pairs.toList | do
+    IO.eprintln s!"{path}: expected 15 paired whole and blended glucose measurements, found {pairs.size}"
     return 2
   let actual := metrics fitted
   let expected := metrics hutchinsFit

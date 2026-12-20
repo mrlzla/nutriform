@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import Lean
 
@@ -160,13 +161,8 @@ def run : IO UInt32 := do
   unless ← path.pathExists do
     IO.eprintln "Run python scripts/prepare_causal_crossover.py first."
     return 2
-  let lines ← IO.FS.lines path
-  unless lines[0]? == some inputHeader do
-    IO.eprintln "Unrecognized crossover input header."
-    return 2
-  let some rows := (lines.extract 1 lines.size).mapM parse | do
-    IO.eprintln "Malformed crossover inputs."
-    return 2
+  let some rows ← InputTable.read path inputHeader parse
+      "invalid crossover study, endpoint, arm order or measurement" | return 2
   let some output := report rows | do
     IO.eprintln "Invalid crossover roster or insufficient endpoint observations."
     return 2

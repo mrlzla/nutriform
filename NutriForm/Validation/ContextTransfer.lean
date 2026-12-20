@@ -123,20 +123,24 @@ def fold (data : MealContext.Panel) (study : String) (target : Target)
         results := results ++ [← fiberCheck test target base model subset]
   return results
 
-def report (data : MealContext.Panel) : Option (List String) := do
+def report (data : MealContext.Panel) : Except String (List String) := do
   let mut result := [header]
   for subset in ["all","1_to_200g"] do
     let rows := if subset == "all" then data else
       data.filter (fun r => 1 ≤ r.old.x.carbs && r.old.x.carbs ≤ 200)
     for target in [Target.average,.peak] do
       for study in MealHistory.studies do
-        result := result ++ (← fold rows study target subset)
+        let some output := fold rows study target subset
+          | throw s!"{study}, {target.label}, {subset}: context fold needs paired follow-up meals and a verified training fit"
+        result := result ++ output
   return result
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some results := report data | do IO.eprintln "Incomplete cohorts or failed context calibration"; return 1
-  for line in results do IO.println line
-  return 0
+  match report data with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok results =>
+    for line in results do IO.println line
+    return 0
 
 end NutriForm.Validation.ContextTransfer

@@ -97,8 +97,14 @@ def quantity (raw : String) : Option (Quantity × String) := do
 def dataDir : IO System.FilePath := do
   return (← NutriForm.Paths.root) / "foods"
 
+def readTable (file : String) : IO (System.FilePath × Array String) := do
+  let path := (← dataDir) / file
+  unless ← path.pathExists do
+    throw <| IO.userError s!"{path}: missing packaged food data. Point NUTRIFORM_DATA_ROOT to the data directory containing foods/."
+  return (path, ← IO.FS.lines path)
+
 def readLines (file : String) : IO (Array String) := do
-  IO.FS.lines ((← dataDir) / file)
+  return (← readTable file).2
 
 def category : String → String
   | "Dairy and Egg Products" => "1"
@@ -129,22 +135,31 @@ def description : String → String
   | "oatHusk" => "Oat husk, dry weight"
   | id => "Orange tissue, experimental fraction " ++ id
 
-def assay (id : String) : IO (Option Profile) := do
+def checkedAssay (id : String) : IO (Except String Profile) := do
   let volume := id.startsWith "lab"
   let file := if volume then "trial.csv" else "fiber.csv"
-  let lines ← readLines file
-  let some h := lines[0]? | return none
-  let names := h.splitOn ","
+  let (path, lines) ← readTable file
+  let names := (lines[0]?.getD "").splitOn ","
   let i := names.idxOf id
-  if i < 4 || i ≥ names.length then return none
+  if i < 4 || i ≥ names.length then
+    return .error s!"{path}:1: missing assay column for {id}. Restore the packaged assay table."
+  if lines.size < 2 then
+    return .error s!"{path}: no assay measurements for {id}. Restore the packaged assay table."
   let mut facts := []
-  for line in lines[1:] do
-    let fields := line.splitOn ","
-    let some unit := unitOf (fields[2]?.getD "") | return none
-    let some (x,_) := quantity (fields[i]?.getD "") | return none
+  for j in [1:lines.size] do
+    let fields := lines[j]!.splitOn ","
+    let some unit := unitOf (fields[2]?.getD "") |
+      return .error s!"{path}:{j+1}: invalid assay measurement unit. Check the unit column."
+    let some value := fields[i]? |
+      return .error s!"{path}:{j+1}: missing assay field for {id}. Use an empty field for an unreported amount."
+    let some (x,_) := quantity value |
+      return .error s!"{path}:{j+1}: invalid assay amount for {id}. Use a nonnegative amount or a supported qualifier."
     facts := Fact.mk (fields[0]?.getD "") (fields[1]?.getD "") unit (fields[3]?.getD "") x "" :: facts
-  return some {id, title := description id, volume, basis := if volume then 300 else 100,
-               source := file, facts := facts.reverse}
+  return .ok {id, title := description id, volume, basis := if volume then 300 else 100,
+              source := file, facts := facts.reverse}
+
+def assay (id : String) : IO (Option Profile) := do
+  return (← checkedAssay id).toOption
 
 def assayIDs := ["lab100","lab50","lab0","labglu","tissuePeel","tissueMembrane","tissueSac",
                   "tissueSeed","oatHusk","oatBran"]
@@ -165,29 +180,46 @@ def parseRow (file : String) (cols : Array Fact) (line : String) : Option Profil
   return {id, title, basis := 100, source := file ++ " · " ++ group ++ " · " ++ detail,
           category := category group, facts := facts.reverse}
 
-def lookup (id : String) : IO (Option Profile) := do
-  if assayIDs.contains id then return ← assay id
+def checkedLookup (id : String) : IO (Except String Profile) := do
+  if assayIDs.contains id then return ← checkedAssay id
   let file := tableFor id
-  let lines ← readLines file
+  let (path, lines) ← readTable file
   let mut cols : Array Fact := #[]
-  for line in lines do
+  for i in [:lines.size] do
+    let line := lines[i]!
     if line.startsWith "@\t" then
-      let some col := parseColumn line | return none
+      let some col := parseColumn line |
+        return .error s!"{path}:{i+1}: invalid food column. Check the column definition and unit."
       cols := cols.push col
     else if line.startsWith (id ++ "\t") then
-      return parseRow file cols line
-  return none
+      let some profile := parseRow file cols line |
+        return .error s!"{path}:{i+1}: invalid record for food {id}. Check the nutrient amounts and column count."
+      return .ok profile
+  if cols.isEmpty then
+    return .error s!"{path}: missing nutrient columns. Restore the packaged food table."
+  return .error s!"Food ID '{id}' was not found in {path}. Run nutriform food find TEXT to look up IDs."
 
-def processRow (id : String) : IO (Option Process) := do
-  for line in ← readLines "retention.tsv" do
+def lookup (id : String) : IO (Option Profile) := do
+  return (← checkedLookup id).toOption
+
+def checkedProcessRow (id : String) : IO (Except String Process) := do
+  let (path, lines) ← readTable "retention.tsv"
+  for i in [:lines.size] do
+    let line := lines[i]!
     if line.startsWith (id ++ "\t") then
-      let [_,group,title,row] := line.splitOn "\t" | return none
+      let [_,group,title,row] := line.splitOn "\t" |
+        return .error s!"{path}:{i+1}: invalid USDA retention row. Check the rule columns."
       let mut factors := []
       for field in row.splitOn "," do
-        let [k,v] := field.splitOn "=" | return none
-        let some pct := CLI.parseRat v | return none
+        let [k,v] := field.splitOn "=" |
+          return .error s!"{path}:{i+1}: invalid USDA retention factor. Use KEY=PERCENT."
+        let some pct := CLI.parseRat v |
+          return .error s!"{path}:{i+1}: invalid USDA retention percentage. Supply a number."
         factors := (keyOf k,pct/100) :: factors
-      return some ⟨id,group,title,factors⟩
-  return none
+      return .ok ⟨id,group,title,factors⟩
+  return .error s!"USDA retention rule '{id}' was not found in {path}. Run nutriform food rules TEXT to find rule codes."
+
+def processRow (id : String) : IO (Option Process) := do
+  return (← checkedProcessRow id).toOption
 
 end NutriForm.Food

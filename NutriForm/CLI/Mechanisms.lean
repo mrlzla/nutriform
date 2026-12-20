@@ -87,23 +87,33 @@ def csv : Thunk (Option String) := Thunk.mk fun _ => do
 def invalid : IO UInt32 := do IO.eprintln usage; return 2
 
 def report (args : List String) : IO UInt32 := do
-  let result := match args with
-    | ["dose"] => some DoseResponse.summary
-    | ["fiber"] => some FiberKinetics.summary
-    | ["factorial"] => some Factorial.summary
-    | ["uncertainty"] => uncertainty.get
-    | ["transfer"] => transfer.get
-    | ["csv"] => csv.get
-    | [] => do
-      return String.intercalate "\n\n" [← transfer.get,DoseResponse.summary,FiberKinetics.summary,
-        Factorial.summary,← uncertainty.get]
-    | _ => none
-  let some output := result | do
-    if args.isEmpty || [["transfer"],["uncertainty"],["csv"]].contains args then
-      IO.eprintln "Calibration failed. No missing fits excluded."
-      return 1
-    invalid
-  IO.println output
+  unless [[],["dose"],["fiber"],["factorial"],["uncertainty"],["transfer"],["csv"]].contains args do
+    return ← invalid
+  let checked (out : Option String) (msg : String) : Except String String :=
+    match out with
+    | some text => .ok text
+    | none => .error msg
+  let render : Except String String := do
+    let transferReport := fun () =>
+      checked transfer.get "Cannot build the kinetics transfer report. Check the Sobrecases calibration and excluded liver-fat and Matsuda protocols."
+    let uncertaintyReport := fun () =>
+      checked uncertainty.get "Cannot build the uncertainty report. Check the Davis arms, first-hour glucose estimates and leave-one-arm-out fits."
+    match args with
+    | ["dose"] => pure DoseResponse.summary
+    | ["fiber"] => pure FiberKinetics.summary
+    | ["factorial"] => pure Factorial.summary
+    | ["uncertainty"] => uncertaintyReport ()
+    | ["transfer"] => transferReport ()
+    | ["csv"] =>
+      checked csv.get "Cannot export the mechanisms CSV. Check the Matsuda and first-hour glucose fits for correlations 0, 0.5 and 0.9."
+    | _ =>
+      return String.intercalate "\n\n" [← transferReport (),DoseResponse.summary,FiberKinetics.summary,
+        Factorial.summary,← uncertaintyReport ()]
+  match render with
+  | .error msg =>
+    IO.eprintln msg
+    return 1
+  | .ok output => IO.println output
   return 0
 
 open Insulin.Integration in

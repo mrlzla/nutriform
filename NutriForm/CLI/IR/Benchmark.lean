@@ -113,7 +113,7 @@ def main (c : Rat) : IO UInt32 := do
     IO.eprintln "Compensation must lie between 0 and 1."
     return 1
   let some r := validate c | do
-    IO.eprintln "One or more simulations failed. No studies were dropped."
+    IO.eprintln "The liver-fat holdout could not be simulated at this compensation. Check treatment energy exposure and feasible tissue states in the Luukkonen and LIPOGAIN protocols."
     return 1
   let p := r.chosen.params
   IO.println "Retrospective study holdout. Fit on Luukkonen only. Outcomes are group summaries."

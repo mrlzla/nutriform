@@ -204,7 +204,7 @@ def parameterReport (data : Panel) : Option (List String) := do
 def runReport (makeReport : Panel → Option (List String)) : IO UInt32 := do
   let some data ← PersonalTransfer.loadPanel | return 2
   let some result := makeReport data | do
-    IO.eprintln "Failed grouped glucose calibration or validation"
+    IO.eprintln "Grouped glucose fitting requires completed repeat meals in each inner fold and a valid ridge fit for both endpoints."
     return 1
   for line in result do IO.println line
   return 0

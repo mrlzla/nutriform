@@ -149,7 +149,7 @@ def report (data : Panel) : Option (Array String) := do
 
 def run : IO UInt32 := do
   let some data ← CLI.FeedingPanel.loadPanel | return 2
-  let some lines := report data | do IO.eprintln "Personal marker estimation failed"; return 1
+  let some lines := report data | do IO.eprintln "Personal marker transfer needs matched first and second periods, complete marker panels in both trials and a verified ridge fit."; return 1
   for line in lines do IO.println line
   return 0
 

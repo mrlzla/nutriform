@@ -155,10 +155,10 @@ def scenario (args : List String) : IO UInt32 := do
   let [name,a,b,c] := args | do IO.eprintln help; return 2
   let some t := endpoint name | do IO.eprintln help; return 2
   let some first := MealHistory.scalar a | do
-    IO.eprintln s!"Invalid first response '{a}'. Use a finite number."
+    IO.eprintln "Invalid first response. Use a finite number."
     return 2
   let some [start,now] := [b,c].mapM MealHistory.scalar | do
-    IO.eprintln s!"Invalid fasting glucose in '{b}' or '{c}'. Use finite numbers."
+    IO.eprintln "Invalid first or current fasting glucose. Use finite numbers."
     return 2
   unless start > 0 && now > 0 && start ≤ 600 && now ≤ 600 do
     IO.eprintln "Both fasting glucose values must be above 0 and at most 600 mg/dL."

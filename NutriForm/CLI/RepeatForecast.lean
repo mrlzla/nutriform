@@ -65,15 +65,15 @@ def scenario (args : List String) : IO UInt32 := do
   let next :: history := values.reverse | do IO.eprintln help; return 2
   unless history.length == 1 || history.length == 2 do IO.eprintln help; return 2
   let some u := startLevel next | do
-    IO.eprintln s!"Invalid next fasting glucose '{next}'. Use more than 0 and at most 600 mg/dL."
+    let detail := if (MealHistory.scalar next).isSome then s!" '{next}'" else ""
+    IO.eprintln s!"Invalid next fasting glucose{detail}. Use more than 0 and at most 600 mg/dL."
     return 2
   let mut observed := []
-  for visit in history do
+  for (visit,i) in history.reverse.zipIdx do
     let some pair := parseVisit t visit | do
-      IO.eprintln s!"Invalid visit '{visit}' for {label}. Provide fasting glucose and a feasible response as G0=RESPONSE."
+      IO.eprintln s!"Invalid history visit {i+1} for {label}. Provide fasting glucose above 0 and at most 600 mg/dL and a feasible response as G0=RESPONSE."
       return 2
     observed := pair :: observed
-  observed := observed.reverse
   let file ← NutriForm.Paths.data "curated/studies/hier-repeat.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln s!"{file}: missing packaged repeat coefficients. Check NUTRIFORM_DATA_ROOT."

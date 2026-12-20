@@ -97,12 +97,29 @@ def display (ps : List Profile) (group : String) (meal : Bool := false) : IO UIn
   IO.println "Unknown is not zero. ≈ marks estimated or assumed entries. Related forms and totals may overlap."
   return 0
 
-def portion (id size : String) : IO (Option Profile) := do
-  let some x := parseRat size | return none
-  let some p ← lookup id | return none
-  return p.portion x
+def diagnosed (read : IO (Except String α)) : IO (Option α) := do
+  match ← read with
+  | .ok value => return some value
+  | .error msg => IO.eprintln msg; return none
 
-def failLookup := error "Unknown food, invalid table or nonpositive serving. Use food find TEXT."
+def checkedPortion (id : String) (size : Rat) : IO (Except String Profile) := do
+  match ← checkedLookup id with
+  | .error msg => return .error msg
+  | .ok p =>
+    if size ≤ 0 then return .error "Serving size must be positive."
+    let some scaled := p.portion size |
+      return .error "Food record has an invalid basis. Restore the packaged food table."
+    return .ok scaled
+
+def portion (id size : String) : IO (Option Profile) := do
+  let some g := parseRat size | return none
+  return (← checkedPortion id g).toOption
+
+def readPortion (id size : String) : IO (Option Profile) := do
+  let some g := parseRat size | do
+    IO.eprintln "Serving size must be a positive number in grams (mL for lab drinks)."
+    return none
+  diagnosed (checkedPortion id g)
 
 def find (query : String) (tables : List String) : IO UInt32 := do
   let mut count := 0
@@ -141,7 +158,7 @@ def transform (initial : Profile) (steps : List String) : IO UInt32 := do
     | ["cook",args] =>
       let [key,output] := args.splitOn "@" | return ← invalid
       let some g := parseRat output | return ← invalid
-      let some rule ← processRow key | return ← error "Unknown USDA rule. Try food rules TEXT."
+      let some rule ← diagnosed (checkedProcessRow key) | return 1
       let some q := p.process rule g | return ← error "Require a USDA food in the rule's food group and a positive yield."
       p := q
     | _ => return ← invalid
@@ -181,8 +198,8 @@ def bio (p : Profile) : IO UInt32 := do
   return 0
 
 def challenge : IO UInt32 := do
-  let some a ← lookup "lab100" | return ← failLookup
-  let some b ← lookup "lab50" | return ← failLookup
+  let some a ← diagnosed (checkedLookup "lab100") | return 1
+  let some b ← diagnosed (checkedLookup "lab50") | return 1
   IO.println "Exploratory, within one trial. Attribute the full 100%-juice peak difference to one component at a time."
   IO.println "Assume zero marker in control. Change in glucose peak vs control (mg/dL)."
   IO.println s!"Training {IR.fmt (-Challenge.fullDrop)}. Target at 50% juice {IR.fmt (-Challenge.observedDrop)}."
@@ -230,7 +247,7 @@ at a time. A zero contrast is a consequence of a missing coefficient, not
 evidence that an ingredient is inactive. -/
 def isolate (p : Profile) (opts : List String) : IO UInt32 := do
   let some terms := termsFor p opts | return ← error "Require quantified serving amounts and KEY=RATE."
-  let some (dose,share) := sugarDose p | return ← error "Missing glucose, fructose or sucrose analysis."
+  let some (dose,share) := sugarDose p | return ← error "Choose a food with quantified glucose, fructose and sucrose and a positive total."
   IO.println (card p)
   IO.println s!"Matched {decimal dose} g sugars. Fructose equivalent {IR.fmt (100*share)}%."
   IO.println "Scenario | first 30 min (g) | total by 120 min (g) | residual (g)"
@@ -243,7 +260,9 @@ def isolate (p : Profile) (opts : List String) : IO UInt32 := do
     unless subset.isEmpty do runs := runs ++ [("juice + " ++ group,.juice,subset)]
   unless terms.isEmpty do runs := runs ++ [("juice + all supplied terms",.juice,terms)]
   for (label,form,ts) in runs do
-    let some a := curve p form dose ts | return ← invalid
+    let some a := curve p form dose ts | do
+      IO.eprintln s!"Cannot compute absorption for the {label} scenario. Check the serving and coefficient terms."
+      return 2
     IO.println s!"{label} | {IR.fmt (a.bins.headD 0)} | {IR.fmt a.bins.sum} | {IR.fmt a.residual}"
   IO.println "Forms are timing scenarios. Only explicit coefficients change the ingredient effects."
   return 0
@@ -252,18 +271,22 @@ def probe (p : Profile) (form : Matrix.Form) (opts : List String) (course : Opti
     IO UInt32 := do
   let some terms := termsFor p opts | return ← error "Coefficients require quantified mass amounts. Use KEY=RATE in the displayed unit."
   let some (food,dose) := p.toFood form terms | return ← error "Need quantified glucose, fructose and sucrose, with positive total."
-  let some a := curve p form dose terms | return ← invalid
+  let some a := curve p form dose terms | do
+    IO.eprintln "Cannot compute absorption. Check the serving and coefficient terms."
+    return 2
   if course.isSome then IO.println "Per serving, one third of the daily input"
   IO.println (card p)
   IO.println s!"Three sugars {IR.fmt dose} g, fructose equivalent {IR.fmt (100*food.fructoseShare)}%."
   IO.println s!"Absorption in 30-minute bins (g) {a.bins.map IR.fmt}, remaining {IR.fmt a.residual} g."
   for t in terms do
-    let some effect := contribution p t | return ← invalid
+    let some effect := contribution p t | do
+      IO.eprintln s!"Cannot compute the contribution for {t.label}. Check that the selected food reports both amounts in the displayed units."
+      return 2
     IO.println s!"Scenario · {t.label} changes uptake by {IR.fmt (-100*effect)} percentage points before clipping."
   if let some (duration,mode) := course then
-    let some fit := NutriForm.Validation.Sugar.best.get | return ← error "Fit unavailable."
+    let some fit := NutriForm.Validation.Sugar.best.get | return ← error "Cannot calibrate the sugar-only liver response model. Check the Sobrecases calibration protocols."
     let x : Integration.Day := {food, grams := dose*3, mode}
-    let some endState := Integration.run fit.model (List.replicate duration x) | return ← error "Invalid simulation. Check replacement dose."
+    let some endState := Integration.run fit.model (List.replicate duration x) | return ← error "Cannot simulate the requested course. In replace mode, the daily sugar dose must fit within 250 g of background carbohydrate."
     IO.println s!"{duration} days, three equal servings/day. Sugar-only ledger. Liver lipid Δ {IR.fmt (Feeding.liverChange endState.body.tissue.lipid)}%, insulin signal {IR.fmt endState.body.tissue.insulin} pmol/L."
     IO.println s!"Energy residual {endState.body.total - Integration.initial.body.total - duration*x.net} kcal."
   IO.println "Only the three sugars supply energy here. Effects are hypothetical, with no default micronutrient coefficients."
@@ -292,23 +315,31 @@ def audit (exportRows : Bool) : IO UInt32 := do
   for file in ["us.tsv","uk.tsv","jp.tsv","au.tsv"] do
     let mut cols : Array Fact := #[]
     let mut header := true
-    for line in ← readLines file do
+    let (path, lines) ← readTable file
+    for i in [:lines.size] do
+      let line := lines[i]!
+      let location := s!"{path}:{i+1}"
       if line.startsWith "@\t" then
-        let some col := parseColumn line | return ← error s!"Bad column in {file}"
-        if cols.any (fun f => f.key == col.key) then return ← error s!"Repeated key {col.key}"
+        let some col := parseColumn line |
+          return ← error s!"{location}: invalid food column. Check the column definition and unit."
+        if cols.any (fun f => f.key == col.key) then
+          return ← error s!"{location}: duplicate nutrient key {col.key}. Keep one column per key."
         if let some u := units[col.key]? then
-          if u != col.unit then return ← error s!"Incompatible units for {col.key}"
+          if u != col.unit then
+            return ← error s!"{location}: incompatible unit for {col.key}. Use {u.symbol}."
         units := units.insert col.key col.unit
         cols := cols.push col
       else
-        let some p := parseRow file cols line | return ← error s!"Bad row {line.take 45}"
-        if seen.contains p.id then return ← error s!"Duplicate {p.id}"
+        let some p := parseRow file cols line |
+          return ← error s!"{location}: invalid food record. Check the nutrient amounts and column count."
+        if seen.contains p.id then return ← error s!"{location}: duplicate food ID {p.id}. Keep one record per ID."
         seen := seen.insert p.id
         if exportRows then emit p header
         header := false
         count := count + 1
+    if header then return ← error s!"{path}: no food records. Restore the packaged food table."
   for id in assayIDs do
-    let some p ← assay id | return ← error s!"Bad assay {id}"
+    let some p ← diagnosed (checkedAssay id) | return 1
     if exportRows then emit p true
     count := count + 1
   if !exportRows then IO.println s!"Checked {count} food records and {units.size} national table keys."
@@ -325,44 +356,47 @@ def main (args : List String) : IO UInt32 := do
     find q [src ++ ".tsv"]
   | ["rules",q] => find q ["retention.tsv"]
   | "show" :: id :: size :: rest =>
-    let some p ← portion id size | return ← failLookup
+    let some p ← readPortion id size | return 1
     match rest with
     | [] => display [p] "summary"
     | [group] => display [p] group
     | _ => invalid
   | "compare" :: a :: x :: b :: y :: rest =>
-    let some p ← portion a x | return ← failLookup
-    let some q ← portion b y | return ← failLookup
+    let some p ← readPortion a x | return 1
+    let some q ← readPortion b y | return 1
     match rest with
     | [] => display [p,q] "summary"
     | [group] => display [p,q] group
     | _ => invalid
   | "match" :: first :: second :: grams :: tail =>
     let some g := parseRat grams | return ← invalid
-    let some a ← lookup first | return ← failLookup
-    let some b ← lookup second | return ← failLookup
-    let some x := a.atSugars g | return ← error "Require quantified positive total sugars and a positive target."
-    let some y := b.atSugars g | return ← error "Require quantified positive total sugars and a positive target."
+    let some a ← diagnosed (checkedLookup first) | return 1
+    let some b ← diagnosed (checkedLookup second) | return 1
+    if g ≤ 0 then return ← error "Target sugar grams must be positive."
+    let some x := a.atSugars g | return ← error s!"{a.id}: choose a food with quantified positive total sugars."
+    let some y := b.atSugars g | return ← error s!"{b.id}: choose a food with quantified positive total sugars."
+    let group := match tail with
+      | [] => "summary"
+      | [group] => group
+      | _ => ""
+    if !groups.contains group && group != "summary" then return ← invalid
     IO.println s!"Each serving supplies {decimal g} g reported total sugars. Other quantities may differ."
-    match tail with
-    | [] => display [x,y] "summary"
-    | [group] => display [x,y] group
-    | _ => invalid
+    display [x,y] group
   | "meal" :: group :: inputs =>
     let mut ps := []
     for i in [:inputs.length:2] do
       let some id := inputs[i]? | return ← invalid
       let some size := inputs[i+1]? | return ← invalid
-      let some p ← portion id size | return ← failLookup
+      let some p ← readPortion id size | return 1
       ps := p :: ps
     if ps.isEmpty then return ← invalid
     display ps.reverse group true
   | "process" :: id :: size :: steps =>
-    let some p ← portion id size | return ← failLookup
+    let some p ← readPortion id size | return 1
     if steps.isEmpty then return ← invalid
     transform p steps
   | ["bio",id,size] =>
-    let some p ← portion id size | return ← failLookup
+    let some p ← readPortion id size | return 1
     bio p
   | ["storage",mg,n] =>
     let some x := parseRat mg | return ← invalid
@@ -372,17 +406,17 @@ def main (args : List String) : IO UInt32 := do
     return 0
   | ["challenge"] => challenge
   | "isolate" :: id :: size :: opts =>
-    let some p ← portion id size | return ← failLookup
+    let some p ← readPortion id size | return 1
     isolate p opts
   | "probe" :: id :: size :: shape :: opts =>
-    let some p ← portion id size | return ← failLookup
+    let some p ← readPortion id size | return 1
     let some form := formOf shape | return ← invalid
     probe p form opts none
   | "course" :: id :: size :: shape :: n :: mode :: opts =>
     let some duration := n.toNat? | return ← invalid
     let some form := formOf shape | return ← invalid
     let some daily := parseRat size | return ← invalid
-    let some p ← portion id (toString (daily/3)) | return ← failLookup
+    let some p ← diagnosed (checkedPortion id (daily/3)) | return 1
     let some action := (match mode with | "add" => some Drinks.Mode.add | "replace" => some .replace | _ => none) | return ← invalid
     if duration = 0 then return ← invalid
     probe p form opts (some (duration,action))

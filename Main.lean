@@ -183,9 +183,13 @@ def demo : IO UInt32 := do
   IO.println ""
   hall 36
 
-def invalid : IO UInt32 := do
-  IO.eprintln usage
+def invalid (message : String) : IO UInt32 := do
+  IO.eprintln message
+  IO.eprintln "See nutriform --help for the available commands and argument forms."
   return 2
+
+def invalidNumber (field : String) : IO UInt32 :=
+  invalid s!"{field} must be an integer, decimal, or fraction with a positive denominator."
 
 end CLI
 
@@ -211,8 +215,8 @@ def dispatch (args : List String) : IO UInt32 := do
   | ["--help"] | ["-h"] => IO.println usage; return 0
   | "ir" :: rest => IR.main rest
   | ["reconcile", balance, dxa] =>
-    let some b := parseRat balance | invalid
-    let some d := parseRat dxa | invalid
+    let some b := parseRat balance | invalidNumber "Balance error"
+    let some d := parseRat dxa | invalidNumber "DXA error"
     if b < 0 || d < 0 then
       IO.eprintln "Both error bounds must be nonnegative."
       return 1
@@ -225,22 +229,22 @@ def dispatch (args : List String) : IO UInt32 := do
     return 0
   | ["necessity"] => IO.println Hall.report; return 0
   | ["necessity", e, c] =>
-    let some le := parseRat e | invalid
-    let some ce := parseRat c | invalid
+    let some le := parseRat e | invalidNumber "Mean loss error"
+    let some ce := parseRat c | invalidNumber "Carbohydrate change error"
     necessity le ce
   | ["uv", minutes, index] =>
-    let some m := parseRat minutes | invalid
-    let some u := parseRat index | invalid
+    let some m := parseRat minutes | invalidNumber "Minutes"
+    let some u := parseRat index | invalidNumber "UV index"
     uv m u
   | ["keto", ldl, tg] =>
-    let some l := parseRat ldl | invalid
-    let some t := parseRat tg | invalid
+    let some l := parseRat ldl | invalidNumber "LDL weight"
+    let some t := parseRat tg | invalidNumber "Triglyceride weight"
     keto l t 0 0
   | ["keto", ldl, tg, le, te] =>
-    let some l := parseRat ldl | invalid
-    let some t := parseRat tg | invalid
-    let some a := parseRat le | invalid
-    let some b := parseRat te | invalid
+    let some l := parseRat ldl | invalidNumber "LDL weight"
+    let some t := parseRat tg | invalidNumber "Triglyceride weight"
+    let some a := parseRat le | invalidNumber "LDL error"
+    let some b := parseRat te | invalidNumber "Triglyceride error"
     keto l t a b
   | ["macros"] => IO.println Macros.summary; return 0
   | ["claims"] => listTopics; return 0
@@ -250,56 +254,62 @@ def dispatch (args : List String) : IO UInt32 := do
         IO.println Claims.help
         return 0
       return ← Claims.run (verb :: opts)
-    let [index] := [verb] ++ opts | invalid
-    let some n := index.toNat? | invalid
-    if n == 0 then return ← invalid
-    let some topic := Evidence.topics[n-1]? | invalid
+    let topicRange := s!"Use one topic number from 1 to {Evidence.topics.length}, or run nutriform claims to list the topics."
+    unless opts.isEmpty do return ← invalid topicRange
+    let some n := verb.toNat? | invalid topicRange
+    if n == 0 then return ← invalid topicRange
+    let some topic := Evidence.topics[n-1]? | invalid topicRange
     IO.println "Draft evidence. CIs describe statistical uncertainty and are not guarantees."
     IO.println (review topic)
     IO.println s!"See claims evaluate {n} for the expanded evaluation and validation."
     return 0
   | ["check", id, mode, threshold] =>
-    let some t := parseRat threshold | invalid
+    let some t := parseRat threshold | invalidNumber "Threshold"
     match mode with
     | "point" => query id .displayed t
     | "ci" => query id .confidenceRange t
     | "randomized" => query id .randomizedReport t
-    | _ => invalid
+    | _ => invalid "Use point, ci, randomized, or bound with an absolute error."
   | ["check", id, "bound", threshold, error] =>
-    let some t := parseRat threshold | invalid
-    let some e := parseRat error | invalid
+    let some t := parseRat threshold | invalidNumber "Threshold"
+    let some e := parseRat error | invalidNumber "Absolute error"
     query id (.sensitivity e) t
   | ["glucose", dose, stomach, cap, target] =>
-    let some d := parseRat dose | invalid
-    let some s := parseRat stomach | invalid
-    let some t := parseRat target | invalid
+    let some d := parseRat dose | invalidNumber "Dose"
+    let some s := parseRat stomach | invalidNumber "Stomach amount"
+    let some t := parseRat target | invalidNumber "Threshold"
     if cap == "unknown" then return ← glucose (emptyingOnly d s) t
-    let some c := parseRat cap | invalid
+    let some c := parseRat cap | invalidNumber "Cap"
     glucose ⟨d, s, c⟩ t
   | ["hall", error] =>
-    let some e := parseRat error | invalid
+    let some e := parseRat error | invalidNumber "Absolute error"
     hall e
-  | _ => invalid
+  | command :: _ =>
+    if ["demo","meal-history","sensor-panel","incident-diabetes","logistic-certificates","reconcile",
+        "necessity","uv","keto","macros","check","glucose","hall"].contains command then
+      invalid s!"Wrong number or form of arguments for nutriform {command}."
+    else
+      invalid "Unknown nutriform command."
 
-/-- Preserve streaming for large CSVs. Only add a fallback if the command
-    returned a failure code without writing to either stream. -/
+/-- Track diagnostics independently of streamed reports. A report may write
+    partial results before returning a failure status. -/
 private def monitor (stream : IO.FS.Stream) (wrote : IO.Ref Bool) : IO.FS.Stream :=
   { stream with
-    putStr := fun s => do wrote.set true; stream.putStr s
-    write := fun bytes => do wrote.set true; stream.write bytes }
+    putStr := fun s => do
+      stream.putStr s
+      unless s.isEmpty do wrote.set true
+    write := fun bytes => do
+      stream.write bytes
+      unless bytes.isEmpty do wrote.set true }
 
 def main (args : List String) : IO UInt32 := do
   try
     let wrote ← IO.mkRef false
-    let out := monitor (← IO.getStdout) wrote
     let err := monitor (← IO.getStderr) wrote
-    let code ← IO.withStdout out (IO.withStderr err (dispatch args))
+    let code ← IO.withStderr err (dispatch args)
     if code != 0 && !(← wrote.get) then
       let command := args.headD "demo"
-      if code == 2 then
-        IO.eprintln s!"nutriform {command}: invalid arguments or missing input. Check --help and NUTRIFORM_DATA_ROOT."
-      else
-        IO.eprintln s!"nutriform {command}: evaluation failed. Check assumptions, model files and data coverage."
+      IO.eprintln s!"nutriform {command} exited with status {code} without a diagnostic. Check the command arguments against nutriform --help."
     return code
   catch err =>
     IO.eprintln s!"nutriform: {err}"
