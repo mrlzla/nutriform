@@ -9,6 +9,8 @@ public import NutriForm.Validation.SensitivityProofs
 public import NutriForm.Validation.ReplayProofs
 public import NutriForm.Validation.BandProofs
 public import NutriForm.Validation.PredictionProofs
+public import NutriForm.Validation.CalciumProofs
+public import NutriForm.Validation.CalciumKineticsProofs
 public import NutriForm.Validation.EstimateProofs
 public import NutriForm.Validation.LesionRiskProofs
 public import NutriForm.Validation.PancreasProofs

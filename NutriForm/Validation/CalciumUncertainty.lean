@@ -1,6 +1,7 @@
 module
 public import NutriForm.Validation.CalciumKinetics
 public import NutriForm.Validation.Prediction
+public import NutriForm.Validation.Sensitivity
 
 /-! Train-only parameter sets, model averages and interval calibration.
     The test scan is exposed only to the loss and coverage functions. -/
@@ -74,6 +75,12 @@ def Model.envelope (m : Model) (t x : Float) : Band :=
   let v := m.plausible.map fun g => CalciumKinetics.forecast g.power g.rate t x
   ⟨v.foldl min v[0]!,v.foldl max v[0]!⟩
 
+/-- Report one-based order statistics 25 and 975 of 1,000 draws. -/
+def bootstrapQuantiles (draws : Array Float) : Option (Float × Float) := do
+  guard (draws.size == 1000 && draws.all Float.isFinite)
+  let sorted := draws.mergeSort (· ≤ ·)
+  return (← sorted[24]?,← sorted[974]?)
+
 /-- Paired percentile bootstrap of external error differences, conditional
     on a frozen fit. Each index corresponds to one participant in one endpoint. -/
 def bootstrap (d : Array Float) : Option (Float × Float) := do
@@ -86,8 +93,7 @@ def bootstrap (d : Array Float) : Option (Float × Float) := do
       state := state*48271 % 2147483647
       total := total + d[state % d.size]!
     draws := draws.push (total/Float.ofNat d.size)
-  let s := draws.qsort (· < ·)
-  return (s[24]!,s[974]!)
+  bootstrapQuantiles draws
 
 def pointHeader := "train,test,assay,panel,years,n,rule,mae,rmse,bias,gainVsTuned,gainLo,gainHi,bestPower,plausiblePowers,rangeHit,rangeWidth"
 
@@ -131,14 +137,103 @@ structure Calibrated where
   style : Style
   cutoff : Float
 
+/-- Normalized nonconformity score, with the input band and scale checked
+    before division. -/
+def calibrationScore (m : Model) (rule : Rule) (style : Style) (row : CT) :
+    Option Float := do
+  let band := initialBand m rule style row.start
+  let scale := style.scale row.start
+  guard (band.valid && scale.isFinite && scale > 0)
+  return band.miss row.finish / scale
+
 def calibrate (m : Model) (rule : Rule) (style : Style) (cal : Array CT) : Option Calibrated := do
   guard (valid cal && (style != .envelope || rule == .near))
-  let scores := cal.map fun a =>
-    (initialBand m rule style a.start).miss a.finish / style.scale a.start
+  let scores ← cal.mapM (calibrationScore m rule style)
   return ⟨m,rule,style,← Prediction.cutoff90 scores⟩
 
 def Calibrated.predict (c : Calibrated) (start : Float) : Band :=
   (initialBand c.model c.rule c.style start).expand (c.cutoff*c.style.scale start)
+
+/-- Reject invalid inputs or endpoints before interpreting a band. -/
+def Calibrated.predictChecked (c : Calibrated) (start : Float) : Option Band := do
+  guard (start.isFinite && start ≥ 0)
+  let band := c.predict start
+  guard band.valid
+  return band
+
+open Sensitivity (binary64)
+
+def intervalTolerance : Rat := 1/100000000
+
+structure RationalBand where
+  lower : Rat
+  upper : Rat
+
+def RationalBand.read (b : Band) : Option RationalBand := do
+  return ⟨← binary64 b.lower, ← binary64 b.upper⟩
+
+def RationalBand.miss (b : RationalBand) (y : Rat) : Rat :=
+  max 0 (max (b.lower-y) (y-b.upper))
+
+structure ScaleBounds where
+  lower : Rat
+  upper : Rat
+
+def scaleSquare (style : Style) (x : Rat) : Rat :=
+  if style == .constant then 1 else 1+x
+
+/-- Propose a narrow enclosure of the real scale, then check both sides by
+    exact squaring. -/
+def scaleBounds (style : Style) (x estimate : Rat) : Option ScaleBounds := do
+  let d := scaleSquare style x
+  let e : Rat := 1/1000000000000
+  let lo := estimate-e
+  let hi := estimate+e
+  guard (0 < lo && lo*lo ≤ d && d ≤ hi*hi)
+  return ⟨lo,hi⟩
+
+/-- Two rational endpoints enclosing the exact normalized miss at the given
+    row. Compare the deployed score to both endpoints. -/
+def checkedScore (m : Model) (rule : Rule) (style : Style) (row : CT) :
+    Option Unit := do
+  let actual ← calibrationScore m rule style row >>= binary64
+  let start ← binary64 row.start
+  let y ← binary64 row.finish
+  let band ← RationalBand.read (initialBand m rule style row.start)
+  let scale ← binary64 (style.scale row.start) >>= scaleBounds style start
+  let miss := band.miss y
+  guard (actual - intervalTolerance ≤ miss / scale.upper &&
+    miss / scale.lower ≤ actual + intervalTolerance)
+
+/-- Check the expanded endpoints against an enclosure of exact arithmetic
+    starting with the deployed initial band and cutoff. -/
+def checkedExpansion (c : Calibrated) (start : Float) : Option Unit := do
+  let actual ← c.predictChecked start >>= RationalBand.read
+  let x ← binary64 start
+  let initial ← RationalBand.read (initialBand c.model c.rule c.style start)
+  let q ← binary64 c.cutoff
+  let scale ← binary64 (c.style.scale start) >>= scaleBounds c.style x
+  guard (0 ≤ q)
+  let lo := q*scale.lower
+  let hi := q*scale.upper
+  guard (actual.lower - intervalTolerance ≤ max 0 (initial.lower-hi) &&
+    max 0 (initial.lower-lo) ≤ actual.lower + intervalTolerance &&
+    actual.upper - intervalTolerance ≤ initial.upper+lo &&
+    initial.upper+hi ≤ actual.upper + intervalTolerance)
+
+/-- Confirm the score arithmetic once per calibration row before reporting
+    externally tested bands. -/
+def calibrateVerified (m : Model) (r : Rule) (s : Style) (rows : Array CT) :
+    Option Calibrated := do
+  let c ← calibrate m r s rows
+  guard (rows.all fun row => (checkedScore m r s row).isSome)
+  return c
+
+/-- Apply the exact endpoint check to each held-out prediction. -/
+def Calibrated.predictVerified (c : Calibrated) (start : Float) : Option Band := do
+  let band ← c.predictChecked start
+  let _ ← checkedExpansion c start
+  return band
 
 def intervalHeader := "train,test,assay,panel,seed,nFit,nCalibration,nTest,rule,style,cutoff,coverage,below,above,width,intervalScore,mae"
 
@@ -153,8 +248,9 @@ def splitRows (trainId testId : Study) (assay panel : String) (train test : Arra
     let mae := mean (test.map fun a => (m.predict r 1 a.start - a.finish).abs)
     for style in [Style.constant,.scaled,.envelope] do
       if style == .envelope && r != .near then continue
-      let fitted ← calibrate m r style cal
-      let score ← Prediction.evaluate90 (test.map fun a => fitted.predict a.start) (test.map (·.finish))
+      let fitted ← calibrateVerified m r style cal
+      let bands ← test.mapM fun a => fitted.predictVerified a.start
+      let score ← Prediction.evaluate90 bands (test.map (·.finish))
       out := (s!"{trainId.label},{testId.label},{assay},{panel},{seed},{f.size},{c.size},{test.size}," ++
         s!"{r.label},{style.label},{fitted.cutoff},{score.coverage},{score.below},{score.above}," ++
         s!"{score.width},{score.intervalScore},{mae}") :: out
@@ -179,10 +275,10 @@ def adaptationRows (trainId testId : Study) (assay : String) (train target : Arr
   for r in rules do
     for style in [Style.constant,.scaled,.envelope] do
       if style == .envelope && r != .near then continue
-      let a ← calibrate m r style old
-      let b ← calibrate m r style fresh
-      let sourceBands := test.map fun row => a.predict row.start
-      let localBands := test.map fun row => b.predict row.start
+      let a ← calibrateVerified m r style old
+      let b ← calibrateVerified m r style fresh
+      let sourceBands ← test.mapM fun row => a.predictVerified row.start
+      let localBands ← test.mapM fun row => b.predictVerified row.start
       let src ← Prediction.evaluate90 sourceBands y
       let dst ← Prediction.evaluate90 localBands y
       let diff := (sourceBands.zipWith Band.score90 y).zipWith (· - ·)
