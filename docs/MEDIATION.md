@@ -2,7 +2,15 @@
 
 [Offline sensitivity explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mediation.html) · [Single mediators](mediation-sequential.csv) · [Joint models](mediation-joint.csv) · [Excluded studies](mediation-transport.csv) · [Full mediation checks](mediation-bridge.csv)
 
-**Earlier measurements improved some forecasts. No single pathway consistently explained the effects of diet assignment on insulin resistance.** Adding an intermediate measurement reduced individual prediction error in 12 of 24 whole-study comparisons. In 10 of 24 it beat the simple rule of keeping the baseline value. A model that required one marker to explain the entire HOMA1-IR effect beat a zero-effect prediction in 18 of 46 tests.
+**68 of 94 marker slopes reach zero at an assumed residual correlation below 0.30 in magnitude. Five paths have disjoint arm ranges. None passed the 5% Benjamini–Yekutieli screen.** These analyses are exploratory.
+
+[Analysis plan and independent replication candidates](MEDIATION_PLAN.md) · [Path-level adjusted p-values, support, timing and sample sizes](mediation-screen.csv)
+
+At zero residual correlation, 8 of 94 joint tests had unadjusted p ≤ 0.05. The smallest BY-adjusted p was 0.114. Benjamini–Hochberg (BH) retained two paths. For Framingham triglycerides → LP-IR (99 people) BH gave 0.022. For Hall mean glucose → HOMA1-IR (12 people) BH gave 0.04954, with disjoint ranges. Using approximate HC3 tests, only Framingham survived BH and none survived BY. Small samples and shared measurements limit interpretation. These comparisons do not establish an indirect effect or rule one out.
+
+The [audit script](../scripts/mediation_screen.py) checks complete-case counts and coefficients against Lean. It takes the larger of the two coefficient p-values for each path, then adjusts over the full family. The 94 existing tests were selected before this reanalysis but their results were already known. The separate three-test Holm plan applies only to future independent data.
+
+Adding an intermediate measurement reduced individual prediction error in 12 of 24 whole-study comparisons. In 10 of 24 it beat the simple rule of keeping the baseline value. A model that required one marker to explain the entire HOMA1-IR effect beat a zero-effect prediction in 18 of 46 tests.
 
 The clinical studies randomized the intervention. They did not randomize the change in weight, circulating fatty acids or insulin secretion that followed it. Our indirect effects are estimates under assumptions. We can check predictions of observed outcomes in new data. The true indirect effect for those people remains unobserved.
 
@@ -83,7 +91,7 @@ indirect(ρ) = a × b(ρ)
 
 The analyst specifies this correlation. The observed data do not determine it. Among 94 single-marker fits, 68 had an absolute tipping correlation below 0.30. Five fits had no observed overlap between the arm ranges of the mediator, including mean glucose in the NIH low-carbohydrate comparison. These are extrapolations. The overlap statistic is the fraction of complete participants inside the intersection of the two marginal ranges. Even 100% marginal overlap would not guarantee overlap conditional on all baseline variables. This sensitivity calculation does not resolve selection bias or establish a valid biological intervention on a biomarker.
 
-Unless stated otherwise, ± values are stratified delete-one-participant jackknife standard errors. Each deletion refits all equations. These are exploratory analyses with small, overlapping samples, no multiplicity correction and no adjustment for unobserved missing outcomes. The biochemical markers and HOMA share physiological and sometimes algebraic inputs. Most fits are observational after the treatment assignment step. The external checks score predictions of observable quantities.
+Unless stated otherwise, ± values are stratified delete-one-participant jackknife standard errors. Each deletion refits all equations. These are exploratory analyses with small, overlapping samples and no adjustment for unobserved missing outcomes. The biochemical markers and HOMA share physiological and sometimes algebraic inputs. Most fits are observational after the treatment assignment step. The external checks score predictions of observable quantities.
 
 ## Data and temporal alignment
 
@@ -135,6 +143,7 @@ for task in sequential joint transport bridge ward; do
   "$nf" ir mediation "$task"
 done
 "$nf" ir mediation export-clamp
-python3 -B -m unittest discover -s scripts -p 'test_mediation.py'
+python3 -B -m unittest discover -s scripts -p 'test_mediation*.py'
+python3 -B scripts/mediation_screen.py
 python3 -B scripts/mediation_report.py
 ```

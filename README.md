@@ -45,7 +45,7 @@ The Lake binary locates `data/` from its installed path. A relocated binary can 
 
 [Sequential measurements and study exclusions](docs/MEDIATION.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mediation.html) · [Surgery clamp follow-up](docs/MEDIATION_CLAMP.md)
 
-Measured intermediates reduced prediction error in 12 of 24 whole-study comparisons. The treatment was randomized in the diet and exercise trials. Intermediate measurements can still share unmeasured causes with later outcomes. Explore how the modeled indirect component changes under a different assumption about that confounding.
+Across 94 [exploratory mediation tests](docs/MEDIATION.md), 68 slopes tipped at |ρ| below 0.30, five had no arm overlap and none passed a 5% Benjamini–Yekutieli correction. Measured intermediates reduced prediction error in 12 of 24 whole-study comparisons. The treatment was randomized in the diet and exercise trials. Intermediate measurements can still share unmeasured causes with later outcomes. Explore how the modeled indirect component changes under a different assumption about that confounding.
 
 ```sh
 lake build nutriform

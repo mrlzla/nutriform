@@ -28,6 +28,7 @@ output{color:#006158;font-variant-numeric:tabular-nums;font-weight:650}
 </style>
 <main><small>NUTRIFORM &nbsp; / &nbsp; SEQUENTIAL MEASUREMENTS</small>
 <h1>What might explain a treatment effect?</h1>
+<p>In 68 of 94 fits the marker slope reaches zero at |ρ| below 0.30. Five have no overlap between arm ranges. None passed the 5% Benjamini–Yekutieli screen.</p>
 <p>Randomization assigns the intervention. How much of its effect travels through an earlier measurement depends on additional assumptions.</p>
 <nav aria-label="Analysis"></nav>
 <div id="controls">
@@ -70,6 +71,9 @@ function decomposition(r,rho){
  const note=overlap===0?'The observed arm ranges do not overlap. The decomposition relies on extrapolation.':overlap<.5?'The observed ranges have limited overlap. Interpret the split cautiously.':'Range overlap alone cannot establish that the comparison is unbiased.';
  return part('Estimated difference in log change',tests[r.contrast]+'. Positive values indicate a higher outcome in the active arm, conditional on the fitted model.',
  bars+'<aside>'+note+' The slope reaches zero at ρ = '+f(r.rho_zero)+'.</aside>')+
+ part('Exploratory screen across 94 paths','These p-values always use ρ = 0. BY allows arbitrary dependence between paths. BH needs stronger assumptions. HC3 tests sensitivity to unequal variance.'+
+ (+r.timing_flag?' Bath CGM timing is uncertain. Day 28 is an upper bound.':''),
+ table(['Joint p','BY adjusted','BH adjusted','HC3 BY'],[[r.p_joint,r.by_adjusted,r.bh_adjusted,r.hc3_by_adjusted].map(x=>(+x).toPrecision(3))]))+
  part('Matched records at ρ = 0','The standard error comes from deleting one participant at a time within each arm. The two counts show how many people had complete records in each released group.',
  table(['Active','Control','Common range','Indirect','Indirect SE'],[[r.used_active+' / '+r.assigned_n,r.used_reference+' / '+r.reference_n,pct(r.overlap),signed(+r.indirect),f(r.se_indirect)]]));
 }

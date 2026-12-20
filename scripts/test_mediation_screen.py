@@ -1,0 +1,39 @@
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from mediation_screen import ARCHIVE, KEY, OUT, adjust, schedule, screen
+
+
+class Multiplicity(unittest.TestCase):
+    def test_archived_family(self):
+        d = pd.read_csv(ARCHIVE)
+        self.assertEqual(len(d), 94)
+        self.assertEqual(set(map(tuple, d[KEY].values)), set(map(tuple, schedule()[KEY].values)))
+        self.assertEqual((d.tips_below_030.sum(), d.no_overlap.sum(), d.timing_flag.sum()), (68,5,4))
+        for prefix, counts in [("", (8,0,2)), ("hc3_", (5,0,1))]:
+            p = d[prefix+"p_joint"].to_numpy()
+            np.testing.assert_array_equal(p, np.maximum(d[prefix+"p_a"], d[prefix+"p_b"]))
+            order = np.argsort(p)
+            rank = np.arange(1, len(p)+1)
+            for method, multiplier in [("bh", 1), ("by", sum(1/rank))]:
+                upper = np.minimum(1, p[order]*len(p)*multiplier/rank)
+                adjusted = np.minimum.accumulate(upper[::-1])[::-1]
+                np.testing.assert_allclose(d[prefix+method+"_adjusted"].to_numpy()[order],
+                                           adjusted, rtol=2e-10)
+            self.assertEqual(tuple((d[prefix+k] <= .05).sum()
+                                   for k in ("p_joint","by_adjusted","bh_adjusted")), counts)
+
+    def test_incomplete_family(self):
+        for p in ([.1]*93, [.1]*93+[np.nan], [.1]*93+[-.1]):
+            with self.assertRaises(ValueError):
+                adjust(p)
+
+    @unittest.skipUnless((OUT/"panel.tsv").exists(), "prepare mediation panel")
+    def test_refit(self):
+        d = pd.read_table(OUT/"panel.tsv")
+        pd.testing.assert_frame_equal(screen(d), pd.read_csv(ARCHIVE), check_dtype=False,
+                                      rtol=1e-8, atol=1e-12)
+        with self.assertRaises(ValueError):
+            screen(pd.concat([d, d.iloc[:1]]))

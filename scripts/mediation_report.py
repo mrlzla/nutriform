@@ -34,6 +34,18 @@ def build():
         with (ROOT / f"docs/mediation-{key}.csv").open(newline="") as src:
             data[key] = list(csv.DictReader(src))
     attach_fits(data["sequential"])
+    fields = ("study","contrast","day_m","day_y","mediator","outcome")
+    def identity(row):
+        return tuple(row[k] for k in fields)
+    with (ROOT / "docs/mediation-screen.csv").open(newline="") as src:
+        screen = list(csv.DictReader(src))
+    by_key = {identity(row): row for row in screen}
+    if len(screen) != len(by_key) or len(screen) != len(data["sequential"]):
+        raise ValueError("Incomplete or duplicated multiplicity results")
+    for row in data["sequential"]:
+        result = by_key.pop(identity(row))
+        for field in ("p_joint","by_adjusted","bh_adjusted","hc3_by_adjusted","timing_flag"):
+            row[field] = result[field]
     payload = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     return Path(__file__).with_name("mediation.html").read_text().replace("__DATA__",payload)
 
