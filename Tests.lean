@@ -899,6 +899,12 @@ def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Sta
   (fun a => a.same == 1 && a.studies == 2)
 #guard beverageRange.any (fun b => b.lower < 0 && b.upper > 0)
 
+#guard Validation.ReliabilityFit.smoke
+#guard Validation.Reliability.retain (1/5) 1 [1,1,1] == 112/125
+#guard Validation.Reliability.retain (1/10) (-1) [-1,-1] == 81/100
+#guard Validation.Reliability.retain 0 1 [-1,1] == 0
+#guard Validation.Reliability.reference .nmolL == none
+
 end ClaimLayerTests
 
 namespace OilContextTests

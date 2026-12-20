@@ -1,6 +1,7 @@
 module
 public import NutriForm.ClaimGuides
 public import NutriForm.Validation.ClaimTransfer
+public import NutriForm.Validation.Reliability
 public import NutriForm.Numbers
 public import NutriForm.Validation.DiabetesLong
 public import Lean.Data.Json
@@ -14,7 +15,8 @@ def help := "nutriform claims evaluate [1-7]\n" ++
   "nutriform claims judge ID lower|higher [report|randomized|clinical [MARGIN [EXTRA_ERROR]]]\n" ++
   "nutriform claims absolute ID BASELINE_PER_1000\n" ++
   "nutriform claims compare FAMILY [MARGIN]\n" ++
-  "nutriform claims validate [csv|rows|models] | claims export"
+  "nutriform claims validate [csv|rows|models] | claims export\n" ++
+  "nutriform claims reliability [directions|rows|stress]"
 
 def invalid (msg : String := "") : IO UInt32 := do
   if !msg.isEmpty then IO.eprintln msg
@@ -235,9 +237,23 @@ def topicJson (t : Topic) : Option Json := do
     ("records",toJson entries),("tests",toJson tests),("diagnostics",toJson (← diagnostics t)),
     ("models",toJson (← modelRows t))]
 
+def reliability (mode : String) : IO UInt32 := do
+  let some (header,report) := Reliability.table mode
+    | return ← invalid "Choose directions, rows or stress for the reliability report."
+  let mut output := #[header]
+  for family in families do
+    let some rows := report family | do
+      IO.eprintln s!"Reliability analysis failed for {family.id} in {mode}. Check the study split, units and model inputs."
+      return 1
+    for row in rows do output := output.push (csv row)
+  for line in output do IO.println line
+  return 0
+
 def run (args : List String) : IO UInt32 := do
   unless covered && splitValid do return ← invalid "Invalid claim coverage or study split."
   match args with
+  | ["reliability"] => reliability "directions"
+  | ["reliability",mode] => reliability mode
   | ["evaluate"] =>
     IO.println "Seven scoped answers. Use claims evaluate N for evidence, study exclusions and remaining gaps."
     for t in topics do
