@@ -84,7 +84,7 @@ def parseInput (fields : List String) (amounts : Option (Float × Extra)) : Opti
   guard (x.valid && extra.valid)
   if y == "NA" && z == "NA" then return ⟨label,x,extra,none⟩
   let observed := Outcome.mk (← MealHistory.scalar y) (← MealHistory.scalar z)
-  guard observed.valid
+  guard (observed.validFor x)
   return ⟨label,x,extra,some observed⟩
 
 def parseMeal (line : String) : IO (Option Meal) := do

@@ -727,13 +727,13 @@ def glucose (o : Observation) (t : Rat) : IO UInt32 := do
     return 0
 
 def hall (e : Rat) : IO UInt32 := do
+  if e < 0 then
+    IO.eprintln "The discrepancy bound must be nonnegative."
+    return 1
   let r := Hall2015.report
   IO.println s!"Draft sensitivity analysis (PMID {r.pmid}), carb minus fat restriction"
   IO.println s!"Reported fat loss contrast {r.contrast} g/day, assumed discrepancy ≤ {e} g/day"
   IO.println s!"Underlying contrast ≥ 0 g/day — {label (Hall2015.checkDirection e)}"
-  if e < 0 then
-    IO.println "The discrepancy bound must be nonnegative."
-    return 1
   if let some i := r.bounds e then
     IO.println s!"Possible contrast [{i.lower}, {i.upper}] g/day"
   return 0
@@ -755,7 +755,7 @@ def invalid : IO UInt32 := do
 end CLI
 
 open CLI in
-def main (args : List String) : IO UInt32 := do
+def dispatch (args : List String) : IO UInt32 := do
   match args with
   | [] | ["demo"] => demo
   | "food" :: rest => CLI.Food.main rest
@@ -844,3 +844,10 @@ def main (args : List String) : IO UInt32 := do
     let some e := parseRat error | invalid
     hall e
   | _ => invalid
+
+def main (args : List String) : IO UInt32 := do
+  try
+    dispatch args
+  catch err =>
+    IO.eprintln s!"nutriform: {err}"
+    return 2

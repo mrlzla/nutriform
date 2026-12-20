@@ -77,7 +77,7 @@ def replay (target : Target) (data : Panel) (fit : Fit) : Option (Array Predicti
   let mut states : Std.HashMap (Nat × Nat) (Profile × Float) := {}
   let mut predictions := Array.mkEmpty data.size
   for row in data do
-    guard (row.study == first.study && row.y.valid)
+    guard (row.study == first.study && row.y.validFor row.x)
     let id := (row.person, row.session)
     let (profile, pastError) := states.getD id (base, 0)
     let pending ← profile.next row.x

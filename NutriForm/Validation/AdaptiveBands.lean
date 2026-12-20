@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.MealInput
 public import NutriForm.Validation.AdaptiveGlucose
 
 /-! Participant-disjoint calibration for hierarchical forecasts. An outer study
@@ -193,19 +194,6 @@ private def parseModel (target : Target) (line : String) : Option Calibrated := 
   let _ ← AdaptiveGlucose.Profile.start model
   return ⟨model,fixedRadius,adaptiveQuantile⟩
 
-private def historyHeader := "minute\tpre\ttrend\tcarbs\tclock\tactivity\tsleep\tbolus\tchange\tpeak"
-
-private def parseHistory (line : String) : Option (Input × Option Outcome) := do
-  let [m,a,b,c,t,u,v,w,y,z] := line.splitOn "\t" | none
-  let [pre,trend,carbs] ← [a,b,c].mapM MealHistory.scalar | none
-  let input := Input.mk (← m.toNat?) pre trend carbs (← t.toNat?) (← PersonalTransfer.optional u)
-    (← PersonalTransfer.optional v) (← PersonalTransfer.optional w)
-  guard input.valid
-  if y == "NA" && z == "NA" then return (input,none)
-  let outcome := Outcome.mk (← MealHistory.scalar y) (← MealHistory.scalar z)
-  guard outcome.valid
-  return (input,some outcome)
-
 /-- First ten forecasts use the source scale. Thereafter use the empirical
     rank ceil(0.8*(n+1)). No exchangeability guarantee for a time series. -/
 def cutoff (initial : Float) (past : Vec) : Float :=
@@ -266,19 +254,11 @@ def scenario (file : String) : IO UInt32 := do
   unless header == modelHeader do return 1
   let some avg := parseModel .average meanRow | return 1
   let some peak := parseModel .peak peakRow | return 1
-  unless ← System.FilePath.pathExists file do
-    IO.eprintln "Missing local meal history."
-    return 2
-  let heading :: data ← fileLines file | return 2
-  unless heading == historyHeader do
-    IO.eprintln s!"Expected TSV columns {historyHeader}"
-    return 2
-  let some rows := data.mapM parseHistory | do IO.eprintln "Invalid meal input."; return 2
-  let some a := predict .average avg rows.toArray | do
-    IO.eprintln "Use one recording with completed meals at least 120 minutes apart, ending in one pending meal."
-    return 2
-  let some b := predict .peak peak rows.toArray | return 2
-  IO.println s!"Research forecast after {rows.length-1} completed meals. Changes relative to the pre-meal mean."
+  let some records ← MealInput.read file | return 2
+  let rows := records.map fun r => (r.x,r.y)
+  let some a := predict .average avg rows | do IO.eprintln "Mean model update failed."; return 1
+  let some b := predict .peak peak rows | do IO.eprintln "Peak model update failed."; return 1
+  IO.println s!"Research forecast after {rows.size-1} completed meals. Changes relative to the pre-meal mean."
   IO.println (describe "Two-hour mean" a)
   IO.println (describe "Sampled peak" b)
   if b.point < a.point then

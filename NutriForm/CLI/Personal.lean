@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.MealInput
 public import NutriForm.CLI.RepeatForecast
 public import NutriForm.Validation.LocalCoverage
 public import NutriForm.Validation.AdaptiveIntake
@@ -47,8 +48,6 @@ def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake
 
 def modelHeader := "target\tprior\tpenalty\tcontext\tdecay\tradius\tmae\tconstant\tpre\ttrend\tcarbs"
 
-def historyHeader := "minute\tpre\ttrend\tcarbs\tclock\tactivity\tsleep\tbolus\tchange\tpeak"
-
 def exportFit (target : Target) (f : Fit) : String :=
   String.intercalate "\t" ([target.label,toString f.rule.shift,toString f.rule.slopes,
     toString f.rule.context,toString f.rule.decay,toString f.radius,toString f.sourceMAE] ++
@@ -75,21 +74,8 @@ def parseFit (target : Target) (line : String) : Option Fit := do
   let pop ← [x,y,z,w].mapM MealHistory.scalar
   return ⟨pop.toArray,none,⟨shift,slopes,← flag c,← flag d⟩,radius,mae⟩
 
-structure History where
-  x : Input
-  y : Option Outcome
-  deriving Inhabited
-
-def parseHistory (line : String) : Option History := do
-  let [m,a,b,c,t,u,v,w,y,z] := line.splitOn "\t" | none
-  let [pre,trend,carbs] ← [a,b,c].mapM MealHistory.scalar | none
-  let x := Input.mk (← m.toNat?) pre trend carbs (← t.toNat?) (← optional u)
-    (← optional v) (← optional w)
-  guard x.valid
-  if y == "NA" && z == "NA" then return ⟨x,none⟩
-  let outcome := Outcome.mk (← MealHistory.scalar y) (← MealHistory.scalar z)
-  guard outcome.valid
-  return ⟨x,some outcome⟩
+abbrev History := MealInput.History
+def parseHistory (line : String) := (MealInput.parse line).toOption
 
 structure Track where
   model : Fit
@@ -149,14 +135,11 @@ def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
   let some avg := parseFit .average s | return 1
   let some peak := parseFit .peak t | return 1
   if alternatives then return ← MealOptions.run path avg peak
-  unless ← System.FilePath.pathExists path do IO.eprintln "Missing local meal history"; return 2
-  let heading :: data ← fileLines path | return 2
-  unless heading == historyHeader do IO.eprintln s!"Expected TSV columns {historyHeader}"; return 2
-  let some records := data.mapM parseHistory | do IO.eprintln "Invalid meal input"; return 2
-  let some (a,b) := predict avg peak records.toArray | do
-    IO.eprintln "Use completed meals at least 120 minutes apart, ending with one pending meal."
-    return 2
-  IO.println s!"Research forecast after {records.length-1} completed meals. Relative to the pre-meal mean."
+  let some records ← MealInput.read path | return 2
+  let some (a,b) := predict avg peak records | do
+    IO.eprintln "Personal model update failed."
+    return 1
+  IO.println s!"Research forecast after {records.size-1} completed meals. Relative to the pre-meal mean."
   IO.println (describe "Two-hour mean" a)
   IO.println (describe "Sampled peak" b)
   if b.personal < a.personal then IO.println "Independent forecasts disagree on ordering. Treat this forecast as unreliable."

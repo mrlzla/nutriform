@@ -28,7 +28,7 @@ def parse (line : String) : Option Record := do
   let x := Input.mk m.minute m.pre m.trend m.carbs (← clock.toNat?) (← optional a)
     (← optional s) (← optional b)
   let y := Outcome.mk m.delta (← MealHistory.scalar peak)
-  guard (x.valid && y.valid)
+  guard (x.valid && y.validFor x)
   return ⟨m.study,m.person,m.session,x,y⟩
 
 abbrev Panel := Array Record
@@ -89,7 +89,7 @@ def replay (target : Target) (data : Panel) (b : Vec) (k : Option Nat) (r : Rule
   let mut states : Std.HashMap (Nat × Nat) (State × MealHistory.Memory × Float) := {}
   let mut rows := #[]
   for sample in data do
-    guard (row.study == sample.study && sample.y.valid)
+    guard (row.study == sample.study && sample.y.validFor sample.x)
     let id := (sample.person,sample.session)
     let (state,memory,total) := states.getD id (start,{},0)
     let result ← forecast b r state sample.x

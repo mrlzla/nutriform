@@ -20,10 +20,11 @@ structure Input where
   deriving Inhabited
 
 def Input.valid (r : Input) : Bool :=
-  [r.pre,r.trend,r.carbs].all Float.isFinite && r.pre > 0 && r.carbs > 0 &&
+  [r.pre,r.trend,r.carbs].all Float.isFinite && r.pre > 0 && r.pre ≤ 600 &&
+  r.pre-r.trend > 0 && r.pre-r.trend ≤ 600 && r.carbs > 0 && r.carbs ≤ 1300 &&
   r.clock < 1440 && r.active.all (fun a => a == 0 || a == 1) &&
   r.sleep.all (fun s => s.isFinite && s > 0 && s ≤ 16) &&
-  r.bolus.all (fun x => x.isFinite && x ≥ 0)
+  r.bolus.all (fun x => x.isFinite && x ≥ 0 && x ≤ 40)
 
 structure Outcome where
   meanRise : Float
@@ -32,6 +33,10 @@ structure Outcome where
 
 def Outcome.valid (y : Outcome) : Bool :=
   y.meanRise.isFinite && y.peakRise.isFinite && y.peakRise ≥ y.meanRise
+
+/-- The measured outcomes are changes relative to the pre-meal level. -/
+def Outcome.validFor (y : Outcome) (x : Input) : Bool :=
+  y.valid && x.pre + y.meanRise > 0 && x.pre + y.peakRise ≤ 600
 
 /-- Strength of shrinkage towards the population model, in units of residual
     variance. The elapsed-time option has a seven-day half-life. -/
