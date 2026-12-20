@@ -1193,3 +1193,32 @@ def known : TracerIR.Parameters := ⟨350,18,65,0⟩
 #guard (TracerIR.profile ⟨imposed,#[20,15,12]⟩).reserve == 0
 
 end PhysiologyTests
+
+namespace InterventionTests
+open Validation InterventionIR
+
+def baseline : Assay := ⟨95,11,0.5,2.2⟩
+def history : History := ⟨baseline,⟨92,9,0.43,1.9⟩,122,25,-0.4,-0.7,0.40,none⟩
+def observation : InterventionIR.Record := ⟨"Bath",1,history,2,111,0.56⟩
+
+#guard (Model.features .liver .resistance history).isNone
+#guard (Model.features .joint .resistance history).any (·.size == 13)
+#guard (fit #[observation] "Bath" .history .resistance 10).isNone
+#guard (report #[observation,observation]).isNone
+#guard predict .copy .glucose #[0] history == some 122
+#guard (predict .joint .glucose #[0] history).isNone
+#guard (parseHistory ["95","11","0.5","2.2","92","9","0.43","1.9","122","25","0","0","40","NA"]).isNone
+#guard ExpansionIR.signal observation 0 == 0
+#guard ExpansionIR.signal {observation with x := {history with fatDelta := 0.7}} 2 == 0
+#guard AdiposeLong.trajectory ⟨5,45⟩ #[10,10,10,10,10,10,10] == #[0,0,0,0,0,0,0]
+#guard AdiposeLong.suppression #[400,200,100] == AdiposeLong.suppression #[4,2,1]
+#guard (AdiposeLong.prepare #[⟨"Bath",1,0,0,5,0.2,none⟩]).isNone
+def before : AdiposeLong.Visit := ⟨#[10,30,40,50,45,40,30],#[0,15,35,45,55,60,62],none⟩
+def after : AdiposeLong.Visit := ⟨#[12,35,45,55,42,37,35],#[0,10,25,30,35,40,45],none⟩
+#guard (AdiposeLong.fit #[⟨"Bath",before,after⟩] "Bath").isNone
+#guard (do
+  let a ← AdiposeLong.fit #[⟨"Bath",before,after⟩] "Cold"
+  let b ← AdiposeLong.fit #[⟨"Bath",before,before⟩] "Cold"
+  return a.halfRise == b.halfRise && a.tau == b.tau) == some true
+
+end InterventionTests
