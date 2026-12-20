@@ -831,6 +831,13 @@ open Validation.CalciumUncertainty
 #guard (Validation.TurnoverUncertainty.scenarios 0.25 1).any fun v =>
   v.length == 5 && v.all (fun r => (r-0.25).abs < 0.000001)
 #guard (Validation.TurnoverUncertainty.remaining 1 1 0.5).isNone
+#guard (evaluate90 #[⟨1,2⟩] #[1/0]).isNone
+#guard (evaluate90 #[⟨0,1e308⟩,⟨0,1e308⟩] #[0,0]).isNone
+#guard (evaluate90 #[⟨1,2⟩] #[1,2]).isNone
+#guard !(decide (completeSplit 3 #[0,1] #[1]))
+#guard !(decide (completeSplit 3 #[0,1] #[3]))
+#guard (cutoff90 (Array.replicate 9 2.0)) == some 2
+#guard !(decide (near 0 (1/1000000)))
 end PredictionChecks
 
 -- Each subject deletion must remove their pairs as either case or comparator.
