@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.CausalHeterogeneity
 public import NutriForm.Validation.CausalCrossover
 public import NutriForm.Validation.CausalLipids
 public import NutriForm.Validation.CausalExternal
@@ -9,7 +10,7 @@ public import NutriForm.Validation.JointAssignment
 namespace CLI.Causal
 open NutriForm.Validation TrialEffects DietTransport
 
-def help := "nutriform ir causal effects | joint | transport | crossover | external\n" ++
+def help := "nutriform ir causal effects | joint | transport | modifiers | crossover | external\n" ++
   "nutriform ir causal placebo | pancreas | export-wang (refresh the two Wang tables)\n" ++
   "nutriform ir causal calibrate | contrast OUTCOME COHORT_BASELINE_MEAN"
 
@@ -58,6 +59,7 @@ def run : List String → IO UInt32
   | ["effects"] => TrialEffects.run
   | ["joint"] => JointAssignment.run
   | ["transport"] => DietTransport.run
+  | ["modifiers"] => CausalHeterogeneity.run
   | ["crossover"] => CausalCrossover.run
   | ["external"] => CausalExternal.run
   | ["placebo"] => PrediabetesTrial.run false

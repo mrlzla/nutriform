@@ -1243,3 +1243,15 @@ def translated (k : Float) := sampleA.map fun r => {r with y := r.y+k}
 #guard (PrediabetesTrial.parse "1\tOther\t2\t3").isNone
 #guard (TrialEffects.valid #[]) == false
 end TrialTests
+
+namespace ModifierTests
+open Validation CausalHeterogeneity
+
+def lab : Profile := ⟨95,11,1.3,0.44,23⟩
+def active : CausalHeterogeneity.Record := ⟨"Bath",true,lab,1.5⟩
+def training := Array.replicate 5 active ++ Array.replicate 4 {active with active := false, outcome := 2}
+#guard (fit training "Bath" .joint 10 false).isNone
+#guard (fit training "Hall" .joint 10 true).any (fun b =>
+  (potential lab .joint b true - 1.5).abs < 1e-8 && (potential lab .joint b false - 2).abs < 1e-8)
+#guard (fit (training.push {active with study := "Hall"}) "Other" .homa 10 true).isNone
+end ModifierTests
