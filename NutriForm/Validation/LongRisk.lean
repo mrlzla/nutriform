@@ -2,6 +2,7 @@ module
 public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.VascularRisk
+public import NutriForm.Validation.LogisticCheck
 public import NutriForm.CLI.VascularRisk
 
 /-! Transport from NHANES III to later examination cohorts. Fixed-horizon
@@ -108,12 +109,22 @@ def errorSE (data : Data) (paired : Bool) (loss : Vec) : Option Float := do
     v := v + n/(n-1)*(u.map fun t => (t-mu)*(t-mu)).sum
   return v.sqrt
 
+def adaptationFeatures (middle : Data) := middle.map (features · .clinical)
+
+def adaptationLabels (middle : Data) (months : Nat) : Vec :=
+  middle.map fun r => if event months r then 1 else 0
+
+def adaptationWeights (middle : Data) : Vec := middle.map Exam.weight
+
+def calibrationPanel (middle : Data) (months : Nat) : Bool :=
+  !middle.isEmpty && middle.all fun r =>
+    (r.year == 2003 || r.year == 2005) && (r.cause > 0 || r.months ≥ months)
+
 /-- Only the intercept is re-estimated on the intermediate examination cycles. -/
 def update (b : Vec) (middle : Data) (months : Nat) : Option Vec := do
-  guard (!middle.isEmpty && middle.all fun r =>
-    (r.year == 2003 || r.year == 2005) && (r.cause > 0 || r.months ≥ months))
-  let xs := middle.map (features · .clinical)
-  let rate := average middle false (middle.map fun p => if event months p then 1 else 0)
+  guard (calibrationPanel middle months)
+  let xs := adaptationFeatures middle
+  let rate := average middle false (adaptationLabels middle months)
   guard (0 < rate && rate < 1)
   let mut beta := b
   for _ in [:24] do
@@ -124,6 +135,53 @@ def update (b : Vec) (middle : Data) (months : Nat) : Option Vec := do
     guard (info > 0)
     beta := beta.modify 0 (· + err/info)
   none
+
+def slopesUnchanged (before after : Vec) : Prop :=
+  before.size = after.size ∧ ∀ j : Fin after.size, 0 < j.val →
+    before[j.val]?.map Float.toBits = after[j.val]?.map Float.toBits
+
+instance {before after : Vec} : Decidable (slopesUnchanged before after) := by
+  unfold slopesUnchanged
+  infer_instance
+
+abbrev Bracket := Rat × Rat
+
+@[noinline] def completeBrackets {n : Nat} (cache : Vector (Option Bracket) n) : Bool :=
+  decide (∀ i, (Regression.view cache i).isSome = true)
+
+def weightedResidual {m n : Nat} (p : Regression.Problem m n) (w endpoint : Regression.Vec m) : Rat :=
+  Logistic.sum (fun i => w i * (endpoint i - p.response i))
+
+/-- Bound the absolute difference between the exact weighted mean sigmoid
+and observed rate for the candidate's decoded Float coefficients and inputs. -/
+def certifyCalibration (middle : Data) (months : Nat) (candidate : Vec) : Option Rat := do
+  let xs := adaptationFeatures middle
+  let labels := adaptationLabels middle months
+  let weights := adaptationWeights middle
+  let p ← Regression.readProblem xs labels candidate
+  let w := Regression.view (Vector.ofFn fun i : Fin xs.size =>
+    (Regression.entry weights i.val).getD 0)
+  guard (Regression.represents weights w)
+  guard (∀ i, 0 < w i)
+  let total := Logistic.sum w
+  guard (0 < total)
+  let cache := Vector.ofFn fun i => Logistic.bracket (Regression.dot (p.design i) p.candidate)
+  guard (completeBrackets cache)
+  let atRow := fun i => (Regression.view cache i).getD (0,0)
+  let lower := weightedResidual p w (fun i => (atRow i).1)
+  let upper := weightedResidual p w (fun i => (atRow i).2)
+  let error := max (-lower) upper / total
+  guard (error ≤ Regression.tolerance)
+  return error
+
+structure CertifiedUpdate where
+  beta : Vec
+  error : Rat
+
+def certifiedUpdate (b : Vec) (middle : Data) (months : Nat) : Option CertifiedUpdate := do
+  let beta ← update b middle months
+  guard (slopesUnchanged b beta)
+  return ⟨beta, ← certifyCalibration middle months beta⟩
 
 def compareModels (test : Data) (months : Nat) (pair : Bool)
     (label : String) (m0 m1 : Model) (b0 b1 : Vec) : Option String := do
@@ -159,9 +217,9 @@ def report (data : Data) : Option (List String) := do
       ← compareModels twice months true "two-vs-clinical" .clinical .repeat clinical food,
       ← compareModels twice months true "two-vs-one-recall" .food .repeat food food]
     if months ≤ 120 then
-      let adapt ← update clinical (recent.filter (·.year ≤ 2005)) months
+      let adapt ← certifiedUpdate clinical (recent.filter (·.year ≤ 2005)) months
       scores := scores ++ [← compareModels (test.filter (·.year > 2005)) months false
-        "adjusted-vs-frozen" .clinical .clinical clinical adapt]
+        "adjusted-vs-frozen" .clinical .clinical clinical adapt.beta]
     lines := lines ++ scores.map (fun x => s!"{train.size},{x}")
   return lines
 
@@ -171,7 +229,7 @@ def run : IO UInt32 := do
     IO.eprintln "Prepare the public surveys with python3 -B scripts/prepare_longrisk.py"
     return 2
   let some people ← InputTable.read file header parse "invalid survey cycle, participant weight or risk measurement" | return 2
-  let some result := report people | do IO.eprintln "Cannot fit all cohorts"; return 1
+  let some result := report people | do IO.eprintln s!"{file}: mortality transfer needs the 1988, 2003, 2005, 2007 and 2009 cycles with events and eligible follow-up at each horizon"; return 1
   for line in result do IO.println line
   return 0
 

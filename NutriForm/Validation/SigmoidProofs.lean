@@ -87,7 +87,7 @@ private theorem squareExpUnits_sound (n : Nat) (y : ℝ) (lo hi : Int)
       rw [Rat.cast_mul, Real.exp_add]
       exact mul_le_mul hu hu (Real.exp_pos _).le ((Real.exp_pos _).le.trans hu)
 
-private theorem expBracket_sound (x : Rat) (hx : 0 ≤ (x : ℝ)) :
+theorem expBracket_sound (x : Rat) (hx : 0 ≤ (x : ℝ)) :
     0 ≤ ((expBracket x).1 : ℝ) ∧
       ((expBracket x).1 : ℝ) ≤ Real.exp (-(x : ℝ)) ∧
       Real.exp (-(x : ℝ)) ≤ ((expBracket x).2 : ℝ) := by

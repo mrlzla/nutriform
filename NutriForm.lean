@@ -9,6 +9,8 @@ public import NutriForm.Validation.SensitivityProofs
 public import NutriForm.Validation.ReplayProofs
 public import NutriForm.Validation.BandProofs
 public import NutriForm.Validation.PredictionProofs
+public import NutriForm.Validation.LongRiskProofs
+public import NutriForm.Validation.TurnoverProofs
 public import NutriForm.Validation.PersonalIntakeProofs
 public import NutriForm.Validation.AdaptiveIntakeProofs
 public import NutriForm.Validation.CalciumProofs

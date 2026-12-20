@@ -1,11 +1,43 @@
 module
 public import NutriForm.Validation.TracerKinetics
+public import NutriForm.Validation.Sensitivity
+public import NutriForm.Validation.Sigmoid
 
 /-! Sensitivity for aggregate endpoints with insufficient calibration units
     for participant prediction intervals. -/
 @[expose] public section
 namespace NutriForm.Validation.TurnoverUncertainty
 open TracerKinetics
+
+open Sensitivity (binary64)
+open Logistic (expBracket)
+
+def remainingTolerance : Rat := 1/100000000
+
+/-- Propose a decay range from the numerical logarithm. Verify its
+    endpoints by comparing enclosures of exp(-decay) with the exact base. -/
+def decayBounds (base proposal : Rat) : Option (Rat × Rat) := do
+  let slack := max 1 proposal / 1000000000000
+  let lo := max 0 (proposal-slack)
+  let hi := proposal+slack
+  guard (0 ≤ hi && base ≤ (expBracket lo).1 && (expBracket hi).2 ≤ base)
+  return (lo,hi)
+
+/-- Compare the binary64 result with a rational enclosure of the model on
+    the exact binary64 inputs. -/
+def checkRemaining (fraction floorShare elapsed proposal actual : Float) : Option Unit := do
+  let f ← binary64 fraction
+  let s ← binary64 floorShare
+  let t ← binary64 elapsed
+  let p ← binary64 proposal
+  let y ← binary64 actual
+  let a := f*s
+  let base := (f-a)/(1-a)
+  guard (0 ≤ a && a < 1 && 0 < base && 0 ≤ t)
+  let (lo,hi) ← decayBounds base p
+  let lower := a + (1-a)*(expBracket (hi*t)).1
+  let upper := a + (1-a)*(expBracket (lo*t)).2
+  guard (y-remainingTolerance ≤ lower && upper ≤ y+remainingTolerance)
 
 /-- A nonzero limiting fraction represents a compatible constant source.
     All curves pass through the same training baseline and observed follow-up.
@@ -14,7 +46,10 @@ def remaining (fraction floorShare elapsed : Float) : Option Float := do
   guard (fraction > 0 && fraction ≤ 1 && floorShare ≥ 0 && floorShare < 1 &&
     elapsed ≥ 0 && elapsed.isFinite)
   let a := fraction * floorShare
-  return a + (1-a) * Float.pow ((fraction-a)/(1-a)) elapsed
+  let base := (fraction-a)/(1-a)
+  let candidate := a + (1-a) * Float.pow base elapsed
+  let _ ← checkRemaining fraction floorShare elapsed (-Float.log base) candidate
+  return candidate
 
 def scenarios (fraction elapsed : Float) : Option (List Float) :=
   [0.0,0.25,0.5,0.75,0.9].mapM fun f => remaining fraction f elapsed
