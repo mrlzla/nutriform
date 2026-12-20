@@ -1,0 +1,224 @@
+"""Independent least squares and held-out checks for the mediation reports."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs"
+DATA = ROOT / "data/build"
+BIN = ROOT / ".lake/build/bin/nutriform"
+PANEL = DATA/"mediation/panel.tsv"
+KEY = ["study","contrast","day_m","day_y","mediator","outcome"]
+
+
+def read(key):
+    return pd.read_csv(DOC/f"mediation-{key}.csv")
+
+
+def check(x,y,tol=1.2e-6):
+    np.testing.assert_allclose(x,y,atol=tol,rtol=0)
+
+
+def prepare(raw):
+    d=raw.copy()
+    h=d.outcome.eq("homa")
+    d.loc[h,"y0"] *= d.loc[h,"insulin0"]/405
+    d.loc[h,"y1"] *= d.loc[h,"insulin1"]/405
+    d["y"]=np.log(d.y1/d.y0)
+    d["m"]=d.m1
+    d["x0"]=np.log(d.weight0/80)
+    d["x1"]=np.log(d.y0)
+    d["x2"]=np.nan
+    level=d.mediator.isin(["activity","cgm_mean","cgm_peak","cgm_cv","session_fat"])
+    fold=d.mediator.str.startswith(("muscle_","adipose_"))
+    delta=d.mediator.isin(["weight","waist","peak_fat","fat"])
+    other=~(level|fold|delta)
+    d.loc[fold,"m"]=np.log(d.loc[fold,"m1"])
+    d.loc[delta,"m"]=d.loc[delta,"m1"]-d.loc[delta,"m0"]
+    d.loc[other,"m"]=np.log(d.loc[other,"m1"]/d.loc[other,"m0"])
+    adjust=~(level|fold|d.mediator.eq("weight"))
+    d.loc[adjust,"x2"]=np.log(d.loc[adjust,"m0"])
+    return d.dropna(subset=["weight0","y0","m"])
+
+
+def arrays(g):
+    d=g.dropna(subset=["y"]).sort_values("person")
+    x=np.c_[np.ones(len(d)),d.assigned,d.x0,d.x1]
+    if d.x2.notna().all():
+        x=np.c_[x,d.x2]
+    return x,d.m.to_numpy(),d.y.to_numpy()
+
+
+def fit(x,y):
+    return np.linalg.lstsq(x,y,rcond=None)[0]
+
+
+def models(x,m,y):
+    a=fit(x,m)
+    b=fit(np.c_[x,m],y)
+    red=fit(x,y)
+    return a,b,red
+
+
+def terms(x,m,y):
+    a,b,red=models(x,m,y)
+    return np.array([red[1],b[1],a[1]*b[-1]])
+
+
+def jackknife(x,m,y):
+    v=np.zeros(3)
+    for arm in [0,1]:
+        ids=np.flatnonzero(x[:,1]==arm)
+        deleted=[]
+        for i in ids:
+            keep=np.arange(len(y))!=i
+            deleted.append(terms(x[keep],m[keep],y[keep]))
+        v += np.var(deleted,axis=0)*(len(ids)-1)
+    return np.sqrt(v)
+
+
+class Ledgers(unittest.TestCase):
+    def test_orders(self):
+        d=read("sequential")
+        self.assertEqual(len(d),94)
+        self.assertTrue((d.day_m<d.day_y).all())
+        check(d.direct+d.indirect,d.total)
+        self.assertTrue(d.overlap.between(0,1).all())
+        self.assertFalse(d.duplicated(KEY).any())
+        j=read("joint")
+        self.assertEqual(len(j),26)
+        check(j.direct_control_m+j.indirect_active,j.total)
+        check(j.direct_active_m+j.indirect_control,j.total)
+        t=read("transport")
+        self.assertEqual(len(t),24)
+        self.assertTrue((t.early_n>=t.test_n).all())
+        for row in t.itertuples():
+            self.assertNotIn(row.test,row.train.split("+"))
+        b=read("bridge")
+        self.assertTrue((b.source!=b.target).all())
+        check(b.model_error,abs(b.prediction-b.observed_total))
+        c=read("clamp")
+        self.assertTrue((c.test_start_week<c.test_marker_week).all())
+        self.assertTrue((c.test_marker_week<c.test_outcome_week).all())
+        self.assertTrue((c.training_outcome_week<=c.test_outcome_week).all())
+
+
+@unittest.skipUnless(PANEL.exists(),"Prepare the mediation panel")
+class Numerical(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raw=pd.read_table(PANEL)
+        if raw.duplicated(KEY+["person"]).any() or (raw.day_m>=raw.day_y).any():
+            raise AssertionError("Bad visit keys")
+        cls.raw=raw
+        cls.samples=dict(list(prepare(raw).groupby(KEY)))
+
+    def test_sequential(self):
+        for r in read("sequential").itertuples():
+            g=self.samples[tuple(getattr(r,k) for k in KEY)]
+            x,m,y=arrays(g)
+            self.assertEqual((len(y),x[:,1].sum()),(r.used_active+r.used_reference,r.used_active))
+            a,b,red=models(x,m,y)
+            check([a[1],b[-1],red[1],b[1],a[1]*b[-1]],[r.a,r.b,r.total,r.direct,r.indirect])
+            check(jackknife(x,m,y),[r.se_total,r.se_direct,r.se_indirect])
+            ratio=np.linalg.norm(y-np.c_[x,m]@b)/np.linalg.norm(m-x@a)
+            check(b[-1]/np.hypot(b[-1],ratio),r.rho_zero)
+            check(a[1]*(b[-1]-.3*ratio/np.sqrt(.91)),r.indirect_rho_plus_03)
+            check(a[1]*(b[-1]+.3*ratio/np.sqrt(.91)),r.indirect_rho_minus_03)
+
+    def test_joint_counterfactuals(self):
+        for r in read("joint").itertuples():
+            markers=r.mediator.split("+")
+            panels=[self.samples[r.study,r.contrast,r.day_m,r.day_y,k,r.outcome].dropna(subset=["y"]).set_index("person")
+                    for k in markers]
+            ids=sorted(set.intersection(*(set(g.index) for g in panels)))
+            self.assertEqual(len(ids),r.active+r.control)
+            first=panels[0].loc[ids]
+            x=np.c_[np.ones(len(ids)),first.assigned,first.x0,first.x1]
+            for g in panels:
+                if g.x2.notna().all():
+                    x=np.c_[x,g.loc[ids].x2]
+            m=np.column_stack([g.loc[ids].m for g in panels])
+            def expand(z,v):
+                return np.c_[z,v,z[:,[1]]*v] if r.interaction else np.c_[z,v]
+            a=fit(x,m)
+            b=fit(expand(x,m),first.y)
+            def under(t,s):
+                xm,xy=x.copy(),x.copy()
+                xm[:,1]=s
+                xy[:,1]=t
+                return np.mean(expand(xy,xm@a)@b)
+            check([under(0,0),under(1,0),under(0,1),under(1,1)],[r.y00,r.y10,r.y01,r.y11])
+
+    def test_whole_study_transfer(self):
+        for r in read("transport").itertuples():
+            group=self.samples[r.test,r.contrast,r.day_m,r.day_y,r.mediator,r.outcome]
+            x,m,y=arrays(group)
+            self.assertEqual(len(group),r.early_n)
+            early=np.c_[np.ones(len(group)),group.assigned,group.x0,group.x1]
+            a=fit(early,group.m)[1]
+            check(a,r.target_early_a)
+            baseline,updated,contrasts=[],[],[]
+            for s in r.train.split("+"):
+                options=[(k,g) for k,g in self.samples.items() if k[0]==s and k[1]=="lower_carb"
+                         and k[4:]==(r.mediator,r.outcome)]
+                _,src=min(options,key=lambda pair:pair[0][2])
+                _,full,red=models(*arrays(src))
+                baseline.append(x@red)
+                updated.append(np.c_[x,m]@full)
+                contrasts.append(full[1]+full[-1]*a)
+            loss=abs(np.mean(baseline,axis=0)-y)
+            new=abs(np.mean(updated,axis=0)-y)
+            check([loss.mean(),new.mean(),np.mean(contrasts),(loss-new).std(ddof=1)/np.sqrt(len(y))],
+                  [r.baseline_mae,r.updated_mae,r.updated_total,r.paired_se])
+
+    def test_no_later_measurements_in_early_fit(self):
+        masked=self.raw.copy()
+        masked[["y1","insulin1"]]=np.nan
+        for key,d in prepare(masked).groupby(KEY):
+            a=self.samples[key]
+            self.assertEqual(a.person.tolist(),d.person.tolist())
+            check(a[["x0","x1","m"]],d[["x0","x1","m"]])
+            self.assertTrue(d.y.isna().all())
+
+
+@unittest.skipUnless(BIN.exists(),"Build nutriform first")
+class Commands(unittest.TestCase):
+    def cli(self,*args,valid=True,root=ROOT):
+        p=subprocess.run([BIN,"ir","mediation",*args],cwd=root,text=True,capture_output=True)
+        self.assertEqual(p.returncode==0,valid,p.stderr)
+        return p.stdout
+
+    def test_sensitivity(self):
+        args=["sensitivity","Bath","lower_carb","28","nefa","homa"]
+        self.assertIn("-0.0482",self.cli(*args,"0.3"))
+        self.cli(*args,"1",valid=False)
+        self.assertIn("extrapolation",self.cli("sensitivity","Hall","lower_carb","7","cgm_mean","homa","0"))
+
+    @unittest.skipUnless(PANEL.exists(),"Prepare mediation records")
+    def test_regeneration(self):
+        for command in ["sequential","joint","bridge","transport"]:
+            self.assertEqual(self.cli(command),(DOC/f"mediation-{command}.csv").read_text())
+
+    @unittest.skipUnless((DATA/"mediation-ward/panel.tsv").exists() and (DATA/"mediation-clamp/windows.tsv").exists(),
+                         "Prepare ward and clamp data")
+    def test_ward_clamp(self):
+        self.assertEqual(self.cli("ward"),(DOC/"mediation-ward.csv").read_text())
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/"data").symlink_to(ROOT/"data",target_is_directory=True)
+            out=root/"docs"
+            out.mkdir()
+            self.cli("export-clamp",root=root)
+            files=list(out.glob("mediation-clamp*.csv"))
+            self.assertEqual(len(files),3)
+            for path in files:
+                self.assertEqual(path.read_bytes(),(DOC/path.name).read_bytes())
+
+
+if __name__=="__main__":
+    unittest.main()
