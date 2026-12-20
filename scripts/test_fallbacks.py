@@ -1,6 +1,7 @@
 """Regression cases for CLI failures with missing or malformed inputs."""
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 import tempfile
@@ -73,6 +74,38 @@ class FallbackTests(unittest.TestCase):
             "CGMacros\t1\t1\t0\t100\t0\t50\t10\t20\t500\tNA\tNA\tNA\n"
             "CGMacros\t1\t1\t60\t100\t0\t50\t10\t20\t560\tNA\tNA\tNA\n")
         self.rejected(["personal", "glucose"], 2, f"{file}:3:", "120-minute response window")
+
+    def test_unavailable_inputs_use_specific_diagnostics(self):
+        # Keep the safety net in Main, but never accept it for a known failure.
+        commands = [
+            "meal-history", "sensor-panel", "incident-diabetes", "eating-behavior",
+            "food export", "food find sugar", "food show missing 1", "food compare missing 1 missing 1",
+            "diet optimize 1 1 1 1 1", "diet show missing 1 1", "keto 0 1", "uv -1 4",
+            "check missing point 0", "reconcile 0 0", "glucose 1 5 0 5", "hall xx",
+        ]
+        for prefix, cases in [
+            ("ir physiology", "tracer disposal fasting kinetics suppression intervention ward expansion "
+             "adipose export-clamp export-peptide pancreas export-surgery calibrate"),
+            ("ir causal", "effects joint transport modifiers crossover external placebo pancreas calibrate"),
+            ("ir mediation", "sequential calibrate certificates joint bridge transport ward export-clamp"),
+            ("logistic-certificates", "artery vascular diabetes"),
+            ("personal", "glucose intake intake-certificates mass markers trajectory daily-fit calibrate pairs "
+             "context prior-day repeats context-fit certificates"),
+            ("personal hierarchy", "glucose glucose-parameters bands coverage calibrate repeats repeat-calibrate "
+             "intake intake-certificates"),
+            ("diet validate", "risk long-risk feeding-panel"),
+            ("diet validate uncertainty", "points intervals adapt events lesions"),
+        ]:
+            commands.extend(f"{prefix} {case}" for case in cases.split())
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            jobs = {cmd: pool.submit(self.invoke, *cmd.split()) for cmd in commands}
+            for cmd, job in jobs.items():
+                with self.subTest(command=cmd):
+                    result = job.result()
+                    self.assertIn(result.returncode, (1, 2))
+                    self.assertTrue(result.stderr.strip(), "silent failure")
+                    self.assertNotIn("without a diagnostic", result.stderr)
+                    self.assertNotIn("unknown command", result.stderr.lower())
 
     def test_numeric_argument_names_the_field(self):
         self.rejected(["glucose", "25", "0", "1/0", "10"], 2,
