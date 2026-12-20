@@ -2,7 +2,7 @@ module
 public import NutriForm.Validation.InputTable
 public import NutriForm.Paths
 public import NutriForm.Validation.VascularRisk
-public import NutriForm.Validation.LogisticCheck
+public import NutriForm.Validation.CertifiedLogistic
 public import NutriForm.CLI.VascularRisk
 
 /-! Transport from NHANES III to later examination cohorts. Fixed-horizon
@@ -83,8 +83,9 @@ abbrev Data := Array Exam
 
 def fit (src : Data) (months : Nat) (m : Model) : Option Vec := do
   guard (m != .repeat && src.all fun r => r.year == 1988 && (r.cause > 0 || r.months ≥ months))
-  VascularRisk.fit (src.map fun p =>
+  let fit ← Logistic.fit (src.map fun p =>
     ⟨features p m, if event months p then 1 else 0,p.weight⟩) 10
+  return fit.beta
 
 def weight (r : Exam) (paired : Bool) := if paired then r.weight2 else r.weight
 

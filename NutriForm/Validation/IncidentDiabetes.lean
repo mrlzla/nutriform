@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.CertifiedLogistic
 public import NutriForm.Validation.VascularRisk
 
 @[expose] public section
@@ -64,8 +65,9 @@ def design (train : Array Person) (years : Nat) (model : Model) : Array Vascular
   train.map fun p => VascularRisk.Row.mk (variables model p) (if p.event years then 1 else 0) 1
 
 def score (train test : Array Person) (years : Nat) (model : Model) : Option (Array VascularRisk.Score) := do
-  let beta ← VascularRisk.fit (design train years model)
-  return test.map fun p => ⟨VascularRisk.probability beta (variables model p), p.event years, 1⟩
+  let f ← Logistic.fit (design train years model)
+  test.mapM fun p => do
+    return ⟨← Logistic.predict f (variables model p), p.event years, 1⟩
 
 def crossValidated (data : Array Person) (years : Nat) (model : Model) :
     Option (Array VascularRisk.Score) := do
@@ -114,7 +116,7 @@ def table (label : String) (predictions : Model → Option (Array VascularRisk.S
   let models := #[Model.constant, .demographics, .bmi, .nonlinearBmi]
   let predictions ← models.mapM fun model => do
     let some values := predictions model
-      | throw <| IO.userError s!"{label}, {model.name}: logistic fit failed. Check both outcome classes in each training fold."
+      | throw <| IO.userError s!"{label}, {model.name}: logistic fit or numerical certificate failed. Check event and nonevent coverage in each training fold."
     return values
   let stats ← predictions.mapIdxM fun i values => do
     let some metrics := summarize values

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.CertifiedLogistic
 public import NutriForm.Statistics
 public import NutriForm.Insulin.Artery
 public import NutriForm.Validation.SerialPlaque
@@ -145,8 +146,8 @@ def lesionReport (data : Array Lesion) (t : Target) : Option String := do
     let pred ← if t.binary then do
         let rows := train.map fun p =>
           VascularRisk.Row.mk #[1,z p.x] p.y (1 / Float.ofNat (train.filter (·.person == p.person)).size)
-        let b ← VascularRisk.fit rows (Float.ofNat train.size / Float.ofNat (ids.length-1))
-        pure (fun x => VascularRisk.probability b #[1,z x])
+        let f ← Logistic.fit rows (Float.ofNat train.size / Float.ofNat (ids.length-1))
+        pure (fun x => VascularRisk.probability f.beta #[1,z x])
       else do
         let slope := mean (personMeans train fun p => z p.x * (p.y-avg))
         pure (fun x => avg+slope*z x)
@@ -212,19 +213,19 @@ def markerReport (train events extra : Array Biomarker) (spec : Spec) : Option S
   for f in [:5] do
     let keep := fun (i : Nat) => (train[i]?.map (·.foldOrTime)) == some (Float.ofNat f)
     let indexes := Array.range train.size
-    let b ← VascularRisk.fit ((indexes.filter (fun i => !keep i)).map (fun i => rows[i]!))
+    let b ← Logistic.fit ((indexes.filter (fun i => !keep i)).map (fun i => rows[i]!))
     for i in indexes.filter keep do
-      scores := scores.push ⟨VascularRisk.probability b rows[i]!.x,rows[i]!.y == 1,1⟩
+      scores := scores.push ⟨← Logistic.predict b rows[i]!.x,rows[i]!.y == 1,1⟩
   guard (scores.size == train.size)
   let roc ← VascularRisk.auc scores
   let loss := mean (scores.map fun s => sq (s.p - if s.event then 1 else 0))
-  let b ← VascularRisk.fit rows
+  let b ← Logistic.fit rows
   let v ← events.mapM (markerFeatures spec)
-  let (c,n) ← concordance events (v.map fun row => VascularRisk.probability b row.x)
+  let (c,n) ← concordance events (← v.mapM fun row => Logistic.predict b row.x)
   guard (extra.all (·.outcome == 1))
   let all := events ++ extra
   let vv ← all.mapM (markerFeatures spec)
-  let (cc,nn) ← concordance all (vv.map fun row => VascularRisk.probability b row.x) events.size
+  let (cc,nn) ← concordance all (← vv.mapM fun row => Logistic.predict b row.x) events.size
   return s!"{(reprStr spec).splitOn "." |>.getLastD ""} CV AUC {roc}, Brier {loss}, external ASCVD C {c} ({n} pairs), all cases vs sampled risk sets {cc} ({nn} pairs)"
 
 end NutriForm.Validation.Artery

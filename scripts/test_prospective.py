@@ -1,4 +1,5 @@
 """Recompute the aggregate release from local public-use panels independently of Lean."""
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 import unittest
@@ -152,7 +153,14 @@ class ProspectiveTests(unittest.TestCase):
             ("sensor-panel/history.tsv", "meal-history", "meal-history.csv"),
             ("sensor-panel/panel.tsv", "sensor-panel", "sensor-panel.txt"),
             ("incident-diabetes/diabetes.tsv", "incident-diabetes", "incident-diabetes.txt")]
-        for file,command,artifact in inputs:
-            if (DATA/file).exists():
-                s = subprocess.check_output([BIN,*command.split()],cwd=ROOT,text=True)
-                self.assertEqual(s,(DOC/artifact).read_text())
+        # The reports only read data. Run the three longest verifications
+        # concurrently so exact checks do not serialize the entire suite.
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            jobs = [(artifact, pool.submit(subprocess.run, [BIN, *command.split()],
+                                           cwd=ROOT, text=True, capture_output=True))
+                    for file, command, artifact in inputs if (DATA / file).exists()]
+            for artifact, job in jobs:
+                with self.subTest(artifact=artifact):
+                    result = job.result()
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout, (DOC / artifact).read_text())
