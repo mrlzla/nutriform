@@ -1,6 +1,7 @@
 module
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
+public import NutriForm.Validation.Sensitivity
 
 /-! Fit suppression against infused dose, separately from the disposal model
     conditioned on measured insulin concentration in the Oxford clamp. -/
@@ -58,29 +59,74 @@ def Rule.predict (r : Rule) (k d : Float) : Float :=
   | .linear => min 100 (50*d/k)
   | .hyperbolic => 100*d/(k+d)
 
+/-- The model evaluated over the rationals. A dose is supplied as its exact
+    natural-number value. -/
+def Rule.predictExact (rule : Rule) (k : Rat) (dose : Nat) : Rat :=
+  match rule with
+  | .constant => k
+  | .linear => min 100 (50 * (dose : Rat) / k)
+  | .hyperbolic => 100 * (dose : Rat) / (k + (dose : Rat))
+
+def sourceGroups (src : Array Stage) : List (Array Stage) :=
+  studies.filterMap fun name =>
+    let group := src.filter (·.study == name)
+    if group.isEmpty then none else some group
+
+def decodeGroups (groups : List (Array Stage)) : Option (List (List (Nat × Rat))) :=
+  groups.mapM fun group => group.toList.mapM fun row => do
+    return (row.dose, ← Sensitivity.binary64 row.suppression)
+
+def studyMean (groups : List (List Rat)) : Rat :=
+  (groups.map fun group => group.sum / (group.length : Rat)).sum / (groups.length : Rat)
+
+/-- The mean of the per-study mean squared errors with each source study
+    given equal weight. -/
+def studyBalancedMSE (groups : List (List (Nat × Rat))) (rule : Rule) (k : Rat) : Rat :=
+  studyMean (groups.map fun group => group.map fun (dose, observed) =>
+    let residual := rule.predictExact k dose - observed
+    residual * residual)
+
+def gridDose (j : Nat) : Rat := (j : Rat) / 10
+
+def scanGrid (loss : Nat → Rat) (best : Nat × Rat) : List Nat → Nat × Rat
+  | [] => best
+  | j :: rest =>
+    let next := loss j
+    scanGrid loss (if next < best.2 then (j, next) else best) rest
+
+/-- Select the first exact minimizer in ascending order on the original grid. -/
+def winningIndex (loss : Nat → Rat) : Nat :=
+  (scanGrid loss (1, loss 1) (List.range' 2 999)).1
+
+def parameterTolerance : Rat := 1 / 10000000000
+
+/-- Return the proposed Float only after its decoded value passes the tolerance. -/
+def checkParameter (exact : Rat) (proposal : Float) : Option Float := do
+  let actual ← Sensitivity.binary64 proposal
+  guard ((actual - exact).abs ≤ parameterTolerance)
+  return proposal
+
+def fitGrid (groups : List (List (Nat × Rat))) (rule : Rule) : Option Float :=
+  let j := winningIndex fun j => studyBalancedMSE groups rule (gridDose j)
+  checkParameter (gridDose j) (Float.ofNat j / 10)
+
+def meanSource (groups : List (Array Stage)) : Float :=
+  mean (groups.toArray.map fun g => mean (g.map (·.suppression)))
+
+def fitDecoded (groups : List (Array Stage)) (decoded : List (List (Nat × Rat)))
+    (rule : Rule) : Option Float :=
+  match rule with
+  | .constant =>
+    let center := studyMean (decoded.map (List.map Prod.snd))
+    checkParameter center (meanSource groups)
+  | .linear | .hyperbolic => fitGrid decoded rule
+
 def fit (src : Array Stage) (excluded : String) (rule : Rule) : Option Float := do
   guard (!src.isEmpty && src.all (·.study != excluded))
-  let groups := studies.filterMap fun name =>
-    let g := src.filter (·.study == name)
-    if g.isEmpty then none else some g
+  let groups := sourceGroups src
   guard (!groups.isEmpty)
-  if rule == .constant then
-    return mean (groups.toArray.map fun g => mean (g.map (·.suppression)))
-  let mut best := 0.0
-  let mut minLoss := 1.0e30
-  for j in [1:1001] do
-    let k := Float.ofNat j/10
-    let mut loss := 0.0
-    for g in groups do
-      let mut sum := 0.0
-      for a in g do
-        let e := rule.predict k (Float.ofNat a.dose) - a.suppression
-        sum := sum + e*e
-      loss := loss + sum/Float.ofNat g.size
-    if loss < minLoss then
-      best := k
-      minLoss := loss
-  return best
+  let decoded ← decodeGroups groups
+  fitDecoded groups decoded rule
 
 def report (data : Array Stage) : Option (Array String) := do
   guard (valid data)

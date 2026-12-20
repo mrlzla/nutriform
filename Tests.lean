@@ -1376,3 +1376,14 @@ private def w : Array Float := #[1,1,1,1]
 #guard (bracket (-30)).any fun (lo,hi) => 0 < lo && lo ≤ hi && hi < 1 && hi-lo < 1/10^18
 
 end LogisticTests
+
+namespace TracerGridTests
+open NutriForm.Validation.TracerIR
+#guard winningIndex (fun _ => 0) == 1
+#guard winningIndex (fun i => 1000 - (i : Rat)) == 1000
+#guard (fit #[⟨"Oxford",1,10,50⟩] "Oxford" .hyperbolic).isNone
+#guard (fit #[⟨"Oxford",1,10,50⟩] "Aging" .hyperbolic) == some 10
+#guard (fit #[⟨"Oxford",1,10,50⟩] "Aging" .linear) == some 10
+#guard (fit #[⟨"Oxford",1,10,50⟩] "Aging" .constant) == some 50
+#guard (checkParameter (1/10) 0.100001).isNone
+end TracerGridTests
