@@ -1,0 +1,4 @@
+contrast	day_m	day_y	mediator	outcome	transform
+lower_carb	7	28	weight	homa	weight_change
+lower_carb	28	84	nefa	homa	log_ratio
+lower_carb	28	84	cgm_mean	homa	level
