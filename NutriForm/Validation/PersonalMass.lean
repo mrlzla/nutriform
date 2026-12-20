@@ -1,6 +1,7 @@
 module
 public import NutriForm.Statistics
 public import NutriForm.Validation.FluidPanel
+public import NutriForm.Validation.Sensitivity
 public import NutriForm.Numbers
 
 /-! Morning-to-morning scale forecasts. Food from a calendar day becomes
@@ -215,28 +216,57 @@ private def observed (person : Person) (x : Issue) : Float := person.days[x.inde
 
 private abbrev mean := NutriForm.Statistics.mean
 
-private def sourceLoss (source : List Person) (p : Parameters) : Float :=
-  mean (source.toArray.map fun person =>
+private def lossSamples (source : List Person) (p : Parameters) :
+    Array (Array (Array (Float × Float))) :=
+  source.toArray.map fun person =>
     let issues := issue p person
-    mean (horizons.toArray.map fun h =>
-      mean ((issues.filter (·.horizon == h)).map fun x => (x.personalizedKg - observed person x).abs)))
+    horizons.toArray.map fun h =>
+      (issues.filter (·.horizon == h)).map fun x => (x.personalizedKg, observed person x)
 
-private def candidates : List Parameters :=
+/-- Numerical source MAE with equal participant and horizon weights. -/
+def sourceLoss (source : List Person) (p : Parameters) : Float :=
+  mean ((lossSamples source p).map fun person =>
+    mean (person.map fun horizon => mean (horizon.map fun (predicted, actual) =>
+      (predicted - actual).abs)))
+
+private def exactMean (values : Array Rat) : Option Rat := do
+  guard (!values.isEmpty)
+  return values.sum / values.size
+
+/-- Exact source MAE of the decoded forecasts and observations, including
+    subtraction, absolute values, and all three levels of averaging. -/
+def exactSourceLoss (source : List Person) (p : Parameters) : Option Rat := do
+  let people ← (lossSamples source p).mapM fun person => do
+    let horizons ← person.mapM fun horizon => do
+      let errors ← horizon.mapM fun (predicted, actual) => do
+        let forecast ← Sensitivity.binary64 predicted
+        let observed ← Sensitivity.binary64 actual
+        return (forecast - observed).abs
+      exactMean errors
+    exactMean horizons
+  exactMean people
+
+def candidates : List Parameters :=
   [0.50,1.30,2.10].flatMap fun carb =>
   [0.04,0.12,0.22].flatMap fun sodium =>
   [75,250,450].flatMap fun maintenanceGain =>
   [0.25,0.50,0.75].flatMap fun levelGain =>
   [0.35,0.65,0.85].map fun retention => ⟨carb,sodium,maintenanceGain,levelGain,retention⟩
 
-/-- All selection uses source participants' prospective predictions. Average
-first within participant and horizon, then give horizons equal weight. -/
-def fit (source : List Person) : Option Parameters := do
+def sourceAggregationTolerance : Rat := 1 / 1000000000000
+
+/-- Average prospective source errors within participant and horizon first.
+    Compare finite numerical losses exactly and check the winner's MAE aggregation. -/
+@[expose] def fit (source : List Person) : Option Parameters := do
   let person ← source.head?
   guard (source.all (fun r => r.study == person.study && r.days.size == 28))
-  let first ← candidates.head?
-  return ((candidates.drop 1).foldl (fun (best, loss) p =>
-    let candidate := sourceLoss source p
-    if candidate < loss then (p, candidate) else (best, loss)) (first, sourceLoss source first)).1
+  let scores := candidates.map fun p => (p, Sensitivity.binary64 (sourceLoss source p))
+  guard (scores.all (·.2.isSome))
+  let best ← scores.minOn? fun row => row.2.getD 0
+  let numerical ← best.2
+  let exact ← exactSourceLoss source best.1
+  guard ((numerical - exact).abs ≤ sourceAggregationTolerance)
+  return best.1
 
 private inductive Model where
   | persistence | trend | frozen | adaptiveEnergy | fluidComposition

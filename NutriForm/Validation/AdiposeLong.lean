@@ -1,6 +1,7 @@
 module
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
+public import NutriForm.Validation.Sensitivity
 
 /-! Repeated standardized meal challenges. Source fits use first visits only.
     The second visit tests both forecasts from the earlier meal and conditional
@@ -85,21 +86,55 @@ def trajectory (p : Parameters) (i : Vec) : Vec := Id.run do
 def riseGrid : List Float := [1,2,3,4,5,6,8,10,12,16,20,25,30,40,50,65,80,100,150,200]
 def tauGrid : List Float := [5,10,15,20,30,45,60,90,120]
 
-def fit (src : Array Visits) (excluded : String) (lags := tauGrid) : Option Parameters := do
+def candidates (lags : List Float) : List Parameters :=
+  lags.flatMap fun tau => riseGrid.map fun k => ⟨k, tau⟩
+
+/-- Predictions and outcomes are paired within each first visit. -/
+def samples (src : Array Visits) (p : Parameters) : Array (Array (Float × Float)) :=
+  src.map fun r => (trajectory p r.before.insulin).zip r.before.ffa
+
+def floatSSE (pairs : Array (Array (Float × Float))) : Float :=
+  (pairs.map fun visit => (visit.map fun (predicted, observed) =>
+    let e := predicted - observed
+    e * e).sum).sum
+
+/-- Squared-error sum after decoding each prediction and outcome individually. -/
+def exactSSE (pairs : Array (Array (Float × Float))) : Option Rat := do
+  let losses ← pairs.mapM fun visit => visit.mapM fun (predicted, observed) => do
+    let x ← Sensitivity.binary64 predicted
+    let y ← Sensitivity.binary64 observed
+    let e := x - y
+    return e * e
+  return (losses.map Array.sum).sum
+
+def scoreTolerance : Rat := 1 / 100000000
+
+structure Score where
+  parameters : Parameters
+  rounded : Rat
+  exact : Rat
+
+def evaluate (src : Array Visits) (p : Parameters) : Option Score := do
+  let pairs := samples src p
+  let exact ← exactSSE pairs
+  let rounded ← Sensitivity.binary64 (floatSSE pairs)
+  guard ((rounded - exact).abs ≤ scoreTolerance)
+  return ⟨p, rounded, exact⟩
+
+def better (best other : Score) : Score :=
+  if other.exact < best.exact then other else best
+
+def select : List Score → Option Score
+  | [] => none
+  | first :: rest => some (rest.foldl better first)
+
+def fitScore (src : Array Visits) (excluded : String) (lags : List Float) : Option Score := do
   guard (!src.isEmpty && src.all (·.study != excluded) && !lags.isEmpty)
-  let mut best : Option Parameters := none
-  let mut lowest := 1.0e30
-  for tau in lags do
-    for k in riseGrid do
-      let p := Parameters.mk k tau
-      let mut loss := 0.0
-      for r in src do
-        let estimate := trajectory p r.before.insulin
-        loss := loss + (estimate.zipWith (fun y x => (y-x)*(y-x)) r.before.ffa).sum
-      if loss < lowest then
-        best := some p
-        lowest := loss
-  return ← best
+  let scores ← (candidates lags).mapM (evaluate src)
+  select scores
+
+def fit (src : Array Visits) (excluded : String) (lags := tauGrid) : Option Parameters :=
+  (fitScore src excluded lags).map Score.parameters
 
 def error (y pred : Vec) (last : Bool) : Float :=
   if last then (y.back! - pred.back!).abs
