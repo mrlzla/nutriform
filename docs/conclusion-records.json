@@ -1,5 +1,5 @@
 {
-  "analysis_commit": "ec9dc196e7153ca2723cbe847696fd3e09d5cc9f",
+  "analysis_commit": "2281cc8b6d296f9d132b73116cb4f45c451e470d",
   "schema": 1,
   "questions": {
     "assumptions": "Tests apply to matched endpoints only. Narrative scope can be broader.",
@@ -3199,9 +3199,7 @@
         "rho_zero": -0.308782,
         "complete": 20,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3226,9 +3224,7 @@
         "rho_zero": 0.64613,
         "complete": 21,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3253,9 +3249,7 @@
         "rho_zero": 0.62403,
         "complete": 20,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3280,9 +3274,7 @@
         "rho_zero": 0.053272,
         "complete": 21,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3307,9 +3299,7 @@
         "rho_zero": 0.025328,
         "complete": 20,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3334,9 +3324,7 @@
         "rho_zero": -0.227982,
         "complete": 21,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3361,9 +3349,7 @@
         "rho_zero": 0.528446,
         "complete": 20,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -3388,9 +3374,7 @@
         "rho_zero": -0.142402,
         "complete": 21,
         "roster": 21,
-        "study_and_path_flags": [
-          "definition unresolved"
-        ],
+        "study_and_path_flags": [],
         "checks_passed": [
           "unique path in registry, fit and screen",
           "complete-case count agrees"
@@ -4545,11 +4529,11 @@
       "NutriForm/Validation/MediationTransport.lean": "096e1ce9449d13c3bf8003709e08c241616119b42f0be67dd0fab82791f842fc",
       "scripts/prepare_mediation.py": "21008ca46ba7dee516306ca69e933c9e2264da9d71e185d65e7607fa98c4168e",
       "scripts/mediation_screen.py": "a13ee01882f1e47b828f09d28c73a454681daeae2ac34d4162e1497b70ef50ff",
-      "scripts/mediation_papers.py": "f746c0074d25e1105359e152fe2d13b528b9afdbc05d4cd92c8b77ddeb5695f2",
+      "scripts/mediation_papers.py": "dcfd1404e9b90f10efb7d0c4f48ca0a1a8125f97311ca636d47e3c7057ca0dc0",
       "scripts/prepare_paper_checks.py": "66e14358844031ed39d61fd987cf25fd81b74be805a0d550481462598baa36c9",
       "docs/mediation-sequential.csv": "4b9abb7c9b3436512c71619a344c07a45dab0a71dcf4982e39a54fe53d44009e",
       "docs/mediation-screen.csv": "7a125385e9ef1c50e637042a9cede098fc5930221c8c0caa49a1d71978d8dfc0",
-      "docs/mediation-papers.csv": "8b89e7b3c36dc83dfadc2a22988025bb21d5e5c038badb73c11dae843fb63e64",
+      "docs/mediation-papers.csv": "222c1eebb15f31506c62593b7b1c777da068ba0de295356cf64675a59191e906",
       "docs/mediation-transport.csv": "c42c1b861167ef9a0119ee3de95d66b21d61a4c7e52fd789a71ad9eca73a4211",
       "data/build/mediation/panel.tsv": "cc51057abed683d06b8e85504fbc35dc5cdfa6ffb461e8773de69ba70667e959",
       "data/build/mediation/breakfast-late.tsv": "77f3bb234575ca061a6b969c6823ec924a69b45786b50d7d87731a8e2c009685",
