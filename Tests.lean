@@ -1255,3 +1255,33 @@ def training := Array.replicate 5 active ++ Array.replicate 4 {active with activ
   (potential lab .joint b true - 1.5).abs < 1e-8 && (potential lab .joint b false - 2).abs < 1e-8)
 #guard (fit (training.push {active with study := "Hall"}) "Other" .homa 10 true).isNone
 end ModifierTests
+
+namespace SequentialTests
+open Validation SequentialMediation
+
+def key : Path := ⟨"Bath","lower_carb",7,28,"weight","homa"⟩
+def testRow : Entry :=
+  ⟨key,1,true,#[some 80,some 80,some 79,some 90,some 100,some 9,some 10]⟩
+def masked : Entry := {testRow with values := #[some 80,some 80,some 79,some 90,none,some 9,none]}
+#guard testRow.complete.isSome && masked.complete.isNone
+#guard (do
+  let a ← testRow.early
+  let b ← masked.early
+  return a.x.y == b.x.y && a.m == b.m && b.m == -1) == some true
+#guard ({testRow with key := {key with early := 28}} : Entry).complete.isNone
+#guard ({testRow with key := {key with horizon := 5}} : Entry).early.isNone
+#guard (groups #[testRow,testRow]).isNone
+#guard !MediationTransport.compatible key {key with early := 28,horizon := 84}
+#guard MediationTransport.compatible key {key with study := "Hall",horizon := 14}
+#guard !MediationTransport.compatible key {key with study := "Hall",contrast := "sequence"}
+#guard !MediationBridge.eligible key
+def exampleFit : Fit := ⟨#[1,2,0,0],#[0,5,0,0],1.5,2⟩
+#guard exampleFit.indirect == 3 && exampleFit.direct == 2
+#guard exampleFit.atRho 0 == some 3
+#guard (exampleFit.atRho 1).isNone && (exampleFit.atRho (-1)).isNone
+#guard (exampleFit.atRho exampleFit.tipping).any (·.abs < 1e-8)
+#guard exampleFit.forecast ⟨80,1,none⟩ true none == some 5
+#guard exampleFit.forecast ⟨80,1,none⟩ true (some 3) == some 5
+#guard exampleFit.forecast ⟨80,1,none⟩ true (some 4) == some 6.5
+
+end SequentialTests
