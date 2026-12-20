@@ -37,28 +37,53 @@ private theorem roundDown_nonneg {scale q : Rat} (hs : 0 < (scale : ℝ))
   exact_mod_cast hf
 
 private theorem expScale_pos : 0 < (expScale : ℝ) := by
-  unfold expScale
+  unfold expScale expUnits
   positivity
 
 private theorem outputScale_pos : 0 < (outputScale : ℝ) := by
   unfold outputScale
   positivity
 
-private theorem squareExpBracket_sound (n : Nat) (y : ℝ) (lo hi : Rat)
-    (hl₀ : 0 ≤ (lo : ℝ)) (hl : (lo : ℝ) ≤ Real.exp y) (hu : Real.exp y ≤ (hi : ℝ)) :
-    0 ≤ ((squareExpBracket n (lo, hi)).1 : ℝ) ∧
-      ((squareExpBracket n (lo, hi)).1 : ℝ) ≤ Real.exp ((2 : ℝ) ^ n * y) ∧
-      Real.exp ((2 : ℝ) ^ n * y) ≤ ((squareExpBracket n (lo, hi)).2 : ℝ) := by
+private theorem scaledSquare (a : Int) :
+    (scaledExp a * scaledExp a) * expScale = ((a * a : Int) : Rat) / expUnits := by
+  simp only [scaledExp, expScale, Int.cast_mul]
+  have h : (expUnits : Rat) ≠ 0 := by norm_num [expUnits]
+  field_simp
+
+private theorem scaleSquareDown (a : Int) :
+    scaledExp (a * a / (expUnits : Int)) = roundDown expScale (scaledExp a * scaledExp a) := by
+  have h := Rat.floor_intCast_div_natCast (a * a) expUnits
+  change (((a * a : Int) : Rat) / expUnits).floor = _ at h
+  simp only [scaledExp, roundDown, ← h, ← scaledSquare]
+
+private theorem scaleSquareUp (a : Int) :
+    scaledExp (- (-(a * a) / (expUnits : Int))) =
+      roundUp expScale (scaledExp a * scaledExp a) := by
+  have h := Rat.floor_intCast_div_natCast (-(a * a)) expUnits
+  change (((-(a * a) : Int) : Rat) / expUnits).floor = _ at h
+  unfold roundUp
+  rw [scaledSquare, Rat.ceil_eq_neg_floor_neg, ← neg_div, ← Int.cast_neg, h]
+  rfl
+
+private theorem squareExpUnits_sound (n : Nat) (y : ℝ) (lo hi : Int)
+    (hl₀ : 0 ≤ (scaledExp lo : ℝ)) (hl : (scaledExp lo : ℝ) ≤ Real.exp y)
+    (hu : Real.exp y ≤ (scaledExp hi : ℝ)) :
+    0 ≤ (scaledExp (squareExpUnits n (lo, hi)).1 : ℝ) ∧
+      (scaledExp (squareExpUnits n (lo, hi)).1 : ℝ) ≤ Real.exp ((2 : ℝ) ^ n * y) ∧
+      Real.exp ((2 : ℝ) ^ n * y) ≤ (scaledExp (squareExpUnits n (lo, hi)).2 : ℝ) := by
   induction n generalizing y lo hi with
-  | zero => simpa [squareExpBracket] using And.intro hl₀ (And.intro hl hu)
+  | zero => simpa [squareExpUnits] using And.intro hl₀ (And.intro hl hu)
   | succ n ih =>
-    rw [squareExpBracket, pow_succ, show (2 : ℝ) ^ n * 2 * y = 2 ^ n * (y + y) by ring]
+    rw [squareExpUnits, pow_succ, show (2 : ℝ) ^ n * 2 * y = 2 ^ n * (y + y) by ring]
     apply ih
-    · exact roundDown_nonneg expScale_pos (by rw [Rat.cast_mul]; exact mul_nonneg hl₀ hl₀)
-    · apply (roundDown_le expScale_pos).trans
+    · rw [scaleSquareDown]
+      exact roundDown_nonneg expScale_pos (by rw [Rat.cast_mul]; exact mul_nonneg hl₀ hl₀)
+    · rw [scaleSquareDown]
+      apply (roundDown_le expScale_pos).trans
       rw [Rat.cast_mul, Real.exp_add]
       exact mul_le_mul hl hl hl₀ (Real.exp_pos _).le
-    · apply le_trans _ (le_roundUp expScale_pos)
+    · rw [scaleSquareUp]
+      apply le_trans _ (le_roundUp expScale_pos)
       rw [Rat.cast_mul, Real.exp_add]
       exact mul_le_mul hu hu (Real.exp_pos _).le ((Real.exp_pos _).le.trans hu)
 
@@ -80,8 +105,8 @@ private theorem expBracket_sound (x : Rat) (hx : 0 ≤ (x : ℝ)) :
     push_cast
     rw [Real.exp_neg, ← one_div]
     exact one_div_le_one_div_of_le (by positivity) (by linarith [Real.add_one_le_exp (t : ℝ)])
-  have hs := squareExpBracket_sound 80 (-(t : ℝ))
-    (roundDown expScale (max 0 (1 - t))) (roundUp expScale (1 / (1 + t)))
+  have hs := squareExpUnits_sound 80 (-(t : ℝ))
+    (max 0 (1 - t) * expScale).floor (1 / (1 + t) * expScale).ceil
     (roundDown_nonneg expScale_pos hl₀) ((roundDown_le expScale_pos).trans hl)
     (hu.trans (le_roundUp expScale_pos))
   have hr : (2 : ℝ) ^ 80 * -(t : ℝ) = -(x : ℝ) := by
