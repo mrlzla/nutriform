@@ -1,4 +1,6 @@
 module
+public import NutriForm.Validation.VerifiedLinear
+public import NutriForm.Validation.CertifiedLogistic
 public import NutriForm.Validation.OilContext
 
 /-! Mask the later NHANES cycle at fitting time. Only mortality is prospective.
@@ -43,26 +45,6 @@ def markers : List (String × (Panel → Float)) :=
   [("BMI",fun p => p.d.bmi), ("waist_cm",Panel.waist), ("ApoB_mg_dL",Panel.apo),
    ("HOMA_IR",homa), ("CRP_mg_L",Panel.crp)]
 
-/-- Mean-one weight scale used both for fitting and exact verification. -/
-def weightScale (rows : Array Row) : Float :=
-  Float.ofNat rows.size / (rows.map (·.w)).sum
-
-/-- Same mean-one case weights and unpenalized intercept as the logistic fit. -/
-def linear (rows : Array Row) (ridge : Float) : Option Vec := do
-  let n := (← rows[0]?).x.size
-  guard (n > 0 && ridge > 0 && rows.all fun r => r.x.size == n && r.w > 0 &&
-    r.y.isFinite && r.x[0]? == some 1 && r.x.all Float.isFinite)
-  let scale := weightScale rows
-  let mut lhs := Array.replicate (n*n) 0.0
-  let mut rhs := Array.replicate n 0.0
-  for i in [1:n] do lhs := lhs.set! (i*n+i) ridge
-  for r in rows do
-    for i in [:n] do
-      let x := scale*r.w*r.x[i]!
-      rhs := rhs.modify i (· + x*r.y)
-      for j in [:i+1] do lhs := lhs.modify (i*n+j) (· + x*r.x[j]!)
-  VascularRisk.solve lhs rhs
-
 abbrev Features := Panel → Vec
 
 def predict (train test : Array Panel) (features : Features) (target : Panel → Float)
@@ -70,11 +52,14 @@ def predict (train test : Array Panel) (features : Features) (target : Panel →
   guard (!test.isEmpty && train.all (fun p => p.d.year == 2005 || p.d.year == 2007) &&
     test.all (·.d.year == 2009))
   let rows := train.map fun p => Row.mk (features p) (target p) p.d.weight
-  let b ← if logistic then VascularRisk.fit rows ridge else linear rows ridge
+  if logistic then
+    let model ← Logistic.fit rows ridge
+    return ← test.mapM fun r => Logistic.predict model (features r)
+  let b ← VerifiedLinear.fit rows ridge
   test.mapM fun p => do
     let x := features p
     guard (x.size == b.size)
-    let y := if logistic then VascularRisk.probability b x else (b.zipWith (· * ·) x).sum
+    let y := (b.zipWith (· * ·) x).sum
     guard y.isFinite
     return y
 

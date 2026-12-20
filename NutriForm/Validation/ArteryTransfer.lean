@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.RidgeCheck
 public import NutriForm.Validation.Artery
 
 @[expose] public section
@@ -34,6 +35,9 @@ def armX (e : Endpoint) (a : Arm) (p : Option Rates) : Option (Array Float) := d
     signal. Penalty and all input scales are shared across folds. -/
 def armFit (e : Endpoint) (train : List Arm) (p : Option Rates) : Option (Array Float) := do
   let n := (← armX e (← train.head?) p).size
+  let mut design := #[]
+  let mut weights := #[]
+  let mut responses := #[]
   let mut gram := Array.replicate (n*n) 0.0
   let mut rhs := Array.replicate n 0.0
   for i in [1:n] do gram := gram.set! (i*n+i) 1
@@ -41,11 +45,17 @@ def armFit (e : Endpoint) (train : List Arm) (p : Option Rates) : Option (Array 
     let x ← armX e a p
     let w := 1 / Float.ofNat (train.filter (·.study == a.study)).length
     let y := number (← a.scan e).change
+    design := design.push x
+    weights := weights.push w
+    responses := responses.push y
     for i in [:n] do
       rhs := rhs.modify i (· + w*x[i]!*y)
       for j in [:n] do
         gram := gram.modify (i*n+j) (· + w*x[i]!*x[j]!)
-  VascularRisk.solve gram rhs
+  let beta ← VascularRisk.solve gram rhs
+  -- These weights sum to one per study. Do not rescale to unit mean.
+  let _ ← Regression.verifyRidge design responses weights 1 beta
+  return beta
 
 def armError (e : Endpoint) (train test : List Arm) (p : Option Rates) : Option Float := do
   guard (!test.isEmpty && test.all fun a => !(SerialPlaque.studies train).contains a.study)
