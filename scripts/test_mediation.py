@@ -88,6 +88,22 @@ def jackknife(x,m,y):
 
 
 class Ledgers(unittest.TestCase):
+    def test_rounding_across_packaged_studies(self):
+        # Independent decimal reference for all published single-marker paths.
+        with (ROOT/"data/curated/studies/mediation-fit.tsv").open() as src, \
+                (DOC/"mediation-sequential.csv").open() as results, localcontext() as ctx:
+            ctx.prec=90
+            for fit,row in zip(csv.DictReader(src,delimiter="\t"),csv.DictReader(results),strict=True):
+                key=tuple(row[k] for k in KEY)
+                self.assertEqual(key,tuple(fit[k] for k in KEY))
+                a,b,t,q=(Decimal.from_float(unpack(fit[k+"_bits"])) for k in ("a","beta","total","ratio"))
+                for column,rho in [("indirect","0"),("direct","0"),
+                                   ("indirect_rho_minus_03","-0.3"),("indirect_rho_plus_03","0.3")]:
+                    r=Decimal(rho)
+                    y=a*(b-r*q/(1-r*r).sqrt())
+                    expected=t-y if column=="direct" else y
+                    self.assertLessEqual(abs(Decimal(row[column])-expected),Decimal("0.0000005"),
+                                         (key,column))
     def test_orders(self):
         d=read("sequential")
         self.assertEqual(len(d),94)

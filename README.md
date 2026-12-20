@@ -4,7 +4,13 @@ NutriForm checks conditional arguments about human health in Lean 4. Start with 
 
 ## What is verified
 
-The claim checker, Hall argument, glucose bounds and finite menu search have proofs about their executable definitions under explicit assumptions. The personal forecasts, cohort regressions and mediation estimates use floating-point arithmetic. We test those calculations against independent numerical implementations and held-out observations. The proof audit gives no guarantee about their numerical accuracy, causal interpretation or clinical usefulness.
+The claim checker, Hall argument, glucose bounds and finite menu search have proofs about their executable definitions under explicit assumptions. The numerical models also have targeted guarantees.
+
+- The [sensitivity checker](NutriForm/Validation/SensitivityProofs.lean) bounds the rounding error in both mediation components to half a millionth for the stored coefficients and entered correlation.
+- The [forecast proofs](NutriForm/Validation/ReplayProofs.lean) cover the two-hour update window, participant separation in hierarchical glucose calibration, and study exclusion during mediation transfer.
+- The [shared solvers](NutriForm/Statistics.lean) return finite coefficients with the expected dimensions when they succeed.
+
+Numerical comparisons and excluded-study tests assess the fitted estimates. The proofs leave regression accuracy, causal interpretation and clinical usefulness open.
 
 ## Build and reproduce
 
@@ -26,7 +32,7 @@ python -m pip install -r requirements.txt
 make test
 ```
 
-CI runs these tests on a clean checkout. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. Other study pipelines have their own preparation instructions in the linked reports.
+CI runs these tests on a clean checkout. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. For the four glucose cohorts, use `make prepare-glucose` followed by `make check-glucose`. The source archives require several gigabytes. Other study pipelines have preparation instructions in their linked reports.
 
 The Lake binary locates `data/` from its installed path. A relocated binary can use `NUTRIFORM_DATA_ROOT=/absolute/path/to/data`. Relative input paths resolve from your current directory. Lean exports go to `data/build/reports/` by default, or to `NUTRIFORM_REPORT_DIR`. Commands that print CSV still write to standard output. Review generated files before updating published snapshots in `docs/`.
 
