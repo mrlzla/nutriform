@@ -10,6 +10,8 @@ Use this map to find the runtime estimator, the corresponding proof when availab
 | Personal glucose | [Learning](PersonalGlucose.lean) · [Calibration](AdaptiveBands.lean) · [Coverage](LocalCoverage.lean) | [Replay and exclusions](ReplayProofs.lean) · [Band rank and window timing](BandProofs.lean) |
 | Metabolic response | [Pancreatic gains](PancreasTransfer.lean) · [Adipose](AdiposeLong.lean) · [Tracers](TracerIR.lean) | [Gains](PancreasProofs.lean) · [Grid search](AdiposeGridProofs.lean) · [Disposal](DisposalProofs.lean) |
 | Numerical methods | [Shared statistics](../Statistics.lean) · [Ordinary](RegressionCheck.lean) · [Weighted](VerifiedLinear.lean) · [Logistic](CertifiedLogistic.lean) | [Ordinary](RegressionProofs.lean) · [Weighted](VerifiedLinearProofs.lean) · [Logistic](CertifiedLogisticProofs.lean) |
+| Prediction and uncertainty | [Intervals](Prediction.lean) · [Calcium](CalciumUncertainty.lean) · [Event replay](EventUncertainty.lean) · [Tissue profiles](TissueKinetics.lean) | [Interval scores](PredictionProofs.lean) · [Calcium](CalciumProofs.lean) · [Standard errors](EstimateProofs.lean) · [Tissue fits](TissueFitProofs.lean) |
+| Ward intake | [Online updates](PersonalIntake.lean) · [Posterior estimates](AdaptiveIntake.lean) | [Online systems](PersonalIntakeProofs.lean) · [Predictive means and SDs](AdaptiveIntakeProofs.lean) |
 | Long-term outcomes | [Diabetes](IncidentDiabetes.lean) · [Cardiovascular](VascularRisk.lean) · [Plaque](ArteryTransfer.lean) | [Audit commands](../CLI/Logistic.lean) · [Independent refits](../../scripts/test_logistic.py) |
 
 ## Changing study definitions

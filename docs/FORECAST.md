@@ -1,5 +1,7 @@
 # How well does arterial uncertainty transfer?
 
+[Numerical checks and limits](ESTIMATOR_CHECKS.md) cover the calcium score and endpoints, tissue profiles, lesion risk and event-ranking calculations.
+
 **Keep model comparison enabled. Use a separate local calibration sample before relying on interval widths.** A simple blend reduced one-year coronary calcium volume error against the tuned growth model in both excluded cohorts. A proportional rule still did better in NOCTx. Intervals trained in one population missed their 90% target in the other, in opposite directions. The event analysis did not establish a meaningful gain in cardiovascular prediction. The engine's simulation defaults are unchanged.
 
 [Point results](uncertainty-points.csv) · [External intervals](uncertainty-intervals.csv) · [Local recalibration](uncertainty-adapt.csv) · [Tissue tests](uncertainty-tissue.txt) · [Binary findings](uncertainty-lesions.txt) · [Tracer and clot](uncertainty-turnover.txt) · [Event ranking](uncertainty-events.txt)

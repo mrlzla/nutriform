@@ -39,6 +39,8 @@ The predictive interval uses the posterior variance of the shared person and cur
 
 The entry and switch rows each use one day per participant. Their weak coverage limits how much the intervals can be relied on when intake history is absent or participants start a new diet. This transfer test covers the two ward archives and their recorded predictors. [Held-out scores](hier-intake-scores.csv)
 
+The [verified intake replay](ESTIMATOR_CHECKS.md#online-intake-replay) checks posterior center and SD given the fitted variance components and the accumulated history. It runs separately from the scoring report.
+
 ## Reproduce
 
 From the NutriForm repository root, prepare the archived data and run the two reports. Both CSVs contain only trial-level aggregates.

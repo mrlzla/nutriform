@@ -11,7 +11,7 @@ Start with the [seven health questions](CLAIMS.md), the [evidence table](EVIDENC
 | What do diet comparisons establish? | [Hall](HALL.md) · [Diet](DIET.md) · [Protein](PROTEIN.md) · [Oils](OILS.md) · [Processing](PROCESSING_HEALTH.md) · [Appetite](APPETITE_DYNAMICS.md) |
 | How well does personalization work? | [Glucose](PERSONAL.md) · [Hierarchy](HIERARCHY.md) · [Bands](ADAPTIVE_BANDS.md) · [Repeated meals](REPEATED_MEALS.md) · [Exercise](EXERCISE_TIMING.md) · [Prior day](PRIOR_DAY.md) · [Body mass](PERSONAL_MASS.md) |
 | How do the studies test mechanisms? | [Interventions](INTERVENTIONS.md) · [Assignment](CAUSAL.md) · [Mediation](MEDIATION.md) · [Adipose tissue](ADIPOSE_LONG.md) · [Pancreatic markers](PANCREAS_TRANSFER.md) |
-| How reliable is the computation? | [Regression accuracy](REGRESSION.md) · [Nonlinear fits](NONLINEAR.md) · [Forecast uncertainty](FORECAST.md) · [Lean validation module guide](../NutriForm/Validation/README.md) |
+| How reliable is the computation? | [Regression accuracy](REGRESSION.md) · [Nonlinear fits](NONLINEAR.md) · [Forecast uncertainty](FORECAST.md) · [Estimator checks](ESTIMATOR_CHECKS.md) · [Lean validation module guide](../NutriForm/Validation/README.md) |
 
 ## Reproduce a subset
 

@@ -12,6 +12,7 @@ The claim checker, Hall argument, glucose bounds and finite menu search have pro
 - The [forecast proofs](NutriForm/Validation/ReplayProofs.lean) cover the two-hour update window, participant separation in hierarchical glucose calibration, and study exclusion during mediation transfer.
 - [Regression accuracy](docs/REGRESSION.md) is verified for mediation least squares and the outer glucose population fits. All 1,346 published coefficients were within 10⁻⁸ of their unique real optima for the supplied numerical inputs.
 - [Nonlinear verification](docs/NONLINEAR.md) covers 28 logistic fits and 83,004 held-out model predictions. The certified absolute limits are 10⁻⁸ per coefficient and 10⁻⁷ per probability. The report also explains dose-response grids, C-peptide fits, and body-mass and adipose models.
+- [Estimator and uncertainty checks](docs/ESTIMATOR_CHECKS.md) cover calcium intervals, OCT transitions, meal order, turnover, model selection, mortality recalibration and intake updates. The two intake audit commands replayed 2,014 online systems and 1,007 held-out days.
 - The [shared solvers](NutriForm/Statistics.lean) return finite coefficients with the expected dimensions when they succeed.
 
 Excluded-study tests assess prediction quality separately. Numerical accuracy alone cannot establish causal interpretation or clinical usefulness.
