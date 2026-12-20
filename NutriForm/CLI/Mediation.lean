@@ -37,7 +37,9 @@ def sensitivity (args : List String) : IO UInt32 := do
     return 2
   let total := curve.total
   let some base := curve.atRho 0 | do IO.eprintln "Invalid baseline coefficients."; return 1
-  let some model := Sensitivity.fromFit curve.a curve.beta curve.total curve.residualRatio | return 1
+  let some model := Sensitivity.fromFit curve.a curve.beta curve.total curve.residualRatio | do
+    IO.eprintln s!"{path}: the selected {s} {m} → {y} fit has an invalid residual ratio or sensitivity coefficients."
+    return 1
   let some tipping := Sensitivity.rounded 0 model.beta (model.beta*model.beta + model.ratio*model.ratio)
     | do IO.eprintln "Tipping point check failed."; return 1
   let some shifted := curve.atRho rho | do IO.eprintln "Sensitivity check failed."; return 1

@@ -154,7 +154,7 @@ def glucose (o : Observation) (t : Rat) : IO UInt32 := do
   IO.println s!"Absorbed ≥ {t} g — {label v}"
   match o.bounds with
   | none =>
-    IO.println "No compatible state. Require 0 ≤ stomach ≤ dose and a nonnegative cap."
+    IO.eprintln "No compatible state. Require 0 ≤ stomach ≤ dose and a nonnegative cap."
     return 1
   | some i =>
     IO.println s!"Possible absorption [{i.lower}, {i.upper}] g"
@@ -204,7 +204,7 @@ def dispatch (args : List String) : IO UInt32 := do
   | ["incident-diabetes"] => do
     let path ← NutriForm.Paths.data "build/incident-diabetes/diabetes.tsv"
     unless ← System.FilePath.pathExists path do
-      IO.eprintln "Prepare the public surveys with scripts/prepare_incident_diabetes.py"
+      IO.eprintln s!"{path}: missing incident-diabetes survey data. Run scripts/prepare_incident_diabetes.py."
       return 2
     Validation.IncidentDiabetes.report path
     return 0
@@ -217,10 +217,10 @@ def dispatch (args : List String) : IO UInt32 := do
       IO.eprintln "Both error bounds must be nonnegative."
       return 1
     let i := Hall.commonRange b d
-    IO.println "Assuming a shared mean loss in grams for both methods, including all discrepancies."
     if i.upper < i.lower then
-      IO.println "Inconsistent under these bounds. The two total error budgets must sum to at least 125 g."
+      IO.eprintln "Inconsistent under these bounds. The two total error budgets must sum to at least 125 g."
       return 1
+    IO.println "Assuming a shared mean loss in grams for both methods, including all discrepancies."
     IO.println s!"Compatible mean fat loss {intervalText i} g."
     return 0
   | ["necessity"] => IO.println Hall.report; return 0

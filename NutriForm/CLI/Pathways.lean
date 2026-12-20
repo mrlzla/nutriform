@@ -38,8 +38,12 @@ def verify (csv : Bool) : IO UInt32 := do
     IO.println s!"Fructose liver calibration, Sobrecases +{fmt fitTarget}% relative change. Model +{fmt fitted.predicted}%, effective retention {fmt fitted.model.retention} of unassigned captured carbon."
     IO.println "Liver fat change (percentage points) | observed | legacy | matched | tracer | +matrix | +adaptation | +retention"
   for p in protocols, i in [:protocols.length] do
-    let some y := outcome p.id | return 1
-    let some ys := fs.mapM (fun x => x.liver[i]?) | return 1
+    let some y := outcome p.id | do
+      IO.eprintln s!"The observed liver-fat change for {p.id} is missing."
+      return 1
+    let some ys := fs.mapM (fun x => x.liver[i]?) | do
+      IO.eprintln s!"A liver-fat forecast for {p.id} is missing."
+      return 1
     if csv then
       for f in fs, x in ys do
         IO.println s!"{f.name},liver_pp,{p.id},{precise y},{precise x},{precise (x-y)}"
@@ -48,14 +52,18 @@ def verify (csv : Bool) : IO UInt32 := do
   if !csv then
     IO.println "\nAbsolute error, liver pp | fructose | glucose | HFCS mean (3 doses) | five-arm mean"
   for f in fs do
-    let some v := score f | return 1
+    let some v := score f | do
+      IO.eprintln s!"Cannot score the held-out liver and Matsuda forecasts for {f.name}."
+      return 1
     if !csv then
       IO.println s!"{f.name} | {precise v.fructoseAE} | {precise v.glucoseAE} | {precise v.hfcsMAE} | {precise v.liverMAE}"
   if !csv then
     IO.println "\nMatsuda change, HFCS-trained readout | orange juice | sucrose | contrast | test MAE"
     IO.println "Observed pilot | -0.4000 | -1.0000 | +0.6000 | between-group p = 0.53"
   for f in fs do
-    let some v := score f | return 1
+    let some v := score f | do
+      IO.eprintln s!"Cannot score the held-out liver and Matsuda forecasts for {f.name}."
+      return 1
     if csv then
       for (label,y,x) in [("OJ",Drinks.Pilot.orangeMatsuda,f.oj),
           ("sucrose",Drinks.Pilot.sucroseMatsuda,f.sucroseChange)] do
@@ -63,18 +71,30 @@ def verify (csv : Bool) : IO UInt32 := do
     else
       IO.println s!"{f.name} | {precise f.oj} | {precise f.sucroseChange} | {precise (f.oj-f.sucroseChange)} | {precise v.matsudaMAE}"
   if !csv then
-    let some total := previousJuice .total | return 1
-    let some glucoseError := previousJuice .glucose | return 1
+    let some total := previousJuice .total | do
+      IO.eprintln "Cannot score the previous dose-only juice model against Matsuda observations."
+      return 1
+    let some glucoseError := previousJuice .glucose | do
+      IO.eprintln "Cannot score the previous glucose-only juice model against Matsuda observations."
+      return 1
     IO.println s!"Previous dose-only MAE {precise total}. Previous glucose-only MAE {precise glucoseError}."
     IO.println "HFCS is held out for liver fat only. No direct orange juice vs HFCS clinical comparison."
-    let some alt := protocols.mapM (partialCompensation fitted.model) | return 1
+    let some alt := protocols.mapM (partialCompensation fitted.model) | do
+      IO.eprintln "Cannot simulate liver fat on the alternate half-surplus schedule."
+      return 1
     IO.println ("Alternate schedule, half as many surplus days, liver predictions in row order: " ++
       String.intercalate ", " (alt.map precise))
-    let some oldIso := maintenance original | return 1
-    let some newIso := maintenance fitted.model | return 1
+    let some oldIso := maintenance original | do
+      IO.eprintln "Cannot simulate the Johnston isocaloric stress test with the original model."
+      return 1
+    let some newIso := maintenance fitted.model | do
+      IO.eprintln "Cannot simulate the Johnston isocaloric stress test with the fitted model."
+      return 1
     IO.println "Johnston isocaloric stress test (fructose, glucose), liver change in percentage points"
     IO.println s!"  observed {maintenanceObserved.map fmt} | prior {oldIso.map fmt} | fitted {newIso.map fmt}"
-    let some oldRise := relativeLiver original trainingPlan | return 1
+    let some oldRise := relativeLiver original trainingPlan | do
+      IO.eprintln "Cannot simulate liver fat on the Lê +35% feeding protocol with the original model."
+      return 1
     IO.println s!"Lê +35% feeding stress test, relative change. Reported {leObserved.map fmt}%, prior {fmt oldRise}%, fitted {fmt fitted.predicted}%."
     IO.println "Protocol approximations and failures are documented in docs/TRANSFER.md."
   return 0
@@ -112,11 +132,19 @@ def matrixReport : IO UInt32 := do
   IO.println Matrix.summary
   IO.println "Exploratory follow-up. Kerimi diluted juice fit, García-Conesa test, peak differences in mg/dL."
   for row in checks do
-    let some value := byConcentration row.mg row.ml | return 1
+    let some value := byConcentration row.mg row.ml | do
+      IO.eprintln s!"Cannot compute a concentration-based effect for {row.label}. Check the dose and volume."
+      return 1
     IO.println s!"{row.label} | observed {fmt row.observed} | concentration model {fmt value} | amount model {fmt (byAmount row.mg)}"
-  let some zero := mae (fun _ => some 0) | return 1
-  let some conc := mae (fun x => byConcentration x.mg x.ml) | return 1
-  let some amount := mae (fun x => some (byAmount x.mg)) | return 1
+  let some zero := mae (fun _ => some 0) | do
+    IO.eprintln "Cannot score the shared liquid curve against the citrus assay."
+    return 1
+  let some conc := mae (fun x => byConcentration x.mg x.ml) | do
+    IO.eprintln "Cannot score the concentration model against the citrus assay."
+    return 1
+  let some amount := mae (fun x => some (byAmount x.mg)) | do
+    IO.eprintln "Cannot score the amount model against the citrus assay."
+    return 1
   IO.println s!"MAE: shared liquid curve {fmt zero} | concentration {fmt conc} | amount {fmt amount}."
   IO.println "Post hoc sensitivity check only. No causal effect of pasteurization, pressure or hesperidin is identified."
   return 0
@@ -131,7 +159,9 @@ def activity : String → Option Context.Activity
 
 def course (prod : Product) (grams : Rat) (mode : Drinks.Mode) (days : Nat)
     (session : Context.Session) (rest : Nat) : IO UInt32 := do
-  let some fitted := best.get | return 1
+  let some fitted := best.get | do
+    IO.eprintln "Cannot calibrate fructose retention for this drink scenario."
+    return 1
   let intervention : Integration.Day := {food := prod.food {}, grams, session, mode}
   let recovery : Integration.Day := {food := prod.food {}, grams := 0, session := quiet}
   if days == 0 || grams ≤ 0 || (mode == .replace && grams > 250) then

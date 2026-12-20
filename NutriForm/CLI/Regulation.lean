@@ -120,7 +120,9 @@ def report (args : List String) : IO UInt32 := do
 
 def simulate (x : Plan) (n : Nat) : IO UInt32 := do
   if n == 0 || x.dailyGrams ≤ 0 || x.leadMinutes < 0 || x.leadMinutes ≥ 360 then return ← invalid
-  let some b := KineticTransfer.calibrate {} | return 1
+  let some b := KineticTransfer.calibrate {} | do
+    IO.eprintln "Cannot calibrate the drink absorption and liver response model."
+    return 1
   let mix := Mix.ofDrink x.product.drink
   let h := signals (mix.g*x.dailyGrams/3) (mix.f*x.dailyGrams/3)
   IO.println s!"{x.product.id} split three ways. {x.path.name} satiety scenario, {fmt x.leadMinutes} minutes before each meal."

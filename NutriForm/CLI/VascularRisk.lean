@@ -118,22 +118,22 @@ def report (data : Array Followup) (e : Experiment) : Option (Array String) := d
 
 def run (path : String) : IO UInt32 := do
   unless ← System.FilePath.pathExists path do
-    IO.eprintln "Prepare the NHANES input with python3 scripts/prepare_vascular_cohorts.py"
+    IO.eprintln s!"{path}: missing NHANES cohort. Run python3 scripts/prepare_vascular_cohorts.py."
     return 2
-  let head :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 2
-  if head != header then
-    IO.eprintln "Unexpected vascular cohort columns"
+  let lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n"
+  unless lines.head? == some header do
+    IO.eprintln s!"{path}:1: unexpected vascular cohort columns"
     return 2
   let mut data := #[]
-  for line in lines do
+  for line in lines.drop 1 do
     let some row := parse line | do
-      IO.eprintln s!"Invalid input on line {data.size + 2}"
+      IO.eprintln s!"{path}:{data.size+2}: invalid vascular cohort record"
       return 2
     data := data.push row
   let mut output := #[]
   for e in experiments do
     let some lines := report data e | do
-      IO.eprintln s!"Cannot estimate {e.name}. Check events, input and convergence."
+      IO.eprintln s!"{path}: cannot estimate {e.name}. Check training and test event coverage and model convergence."
       return 2
     output := output ++ lines
   IO.println "experiment,months,n_train,events_train,n_test,events_test,model,reference,observed_pct,predicted_pct,auc,brier_x1000,gain_x1000,conditional_se_x1000,exact_cases,exact_pairs,exact_concordance,close_cases,close_pairs,close_concordance"

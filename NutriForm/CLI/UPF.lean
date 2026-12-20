@@ -32,7 +32,9 @@ def render (all : List Benchmark.Suite) (args : List String) (original : Bool) :
     IO.println "Excluded-study MAE. Compare within rows only. Repeated studies are sensitivity checks."
     IO.println "Experiment | unit | reference | model | groups improved/tested"
   for s in all do
-    let some (_,test) := Benchmark.assess s | return 1
+    let some (_,test) := Benchmark.assess s | do
+      IO.eprintln s!"Cannot score held-out processing results for {s.name}."
+      return 1
     if rows then
       for (split,rs) in [("train",s.train),("test",s.test)] do
         for r in rs do
@@ -51,7 +53,9 @@ def render (all : List Benchmark.Suite) (args : List String) (original : Bool) :
   return 0
 
 def validate (args : List String) : IO UInt32 := do
-  let some all := Validation.UPF.suites | return 1
+  let some all := Validation.UPF.suites | do
+    IO.eprintln "Cannot assemble the UPF benchmarks from the intake, texture and frying studies."
+    return 1
   render all args true
 
 def meal (k x y state : String) (extra : List String) : IO UInt32 := do
@@ -99,7 +103,9 @@ def exposures (name : String) (args : List String) : IO UInt32 := do
 def fried (args : List String) : IO UInt32 := do
   let some (g :: fat :: initial :: bath :: share :: extra) := args.mapM parseRat | return ← invalid
   if extra.length > 1 then return ← invalid
-  let some k := FryingTransfer.fit FryingTransfer.calibration | return 1
+  let some k := FryingTransfer.fit FryingTransfer.calibration | do
+    IO.eprintln "Cannot fit the transfer of polar compounds from frying oil to food."
+    return 1
   let some value := FryingTransfer.transfer k initial bath share | return ← invalid
   let some grams := polarGrams g fat value | return ← invalid
   let some plain := mixedPolarPct initial bath share | return ← invalid
@@ -110,7 +116,9 @@ def fried (args : List String) : IO UInt32 := do
   return 0
 
 def evidence : IO UInt32 := do
-  let some b := calibration | return 1
+  let some b := calibration | do
+    IO.eprintln "Cannot fit the eating-rate and energy-density response from the Karl trial."
+    return 1
   IO.println s!"Karl rate elasticity {b.rate} and density elasticity {b.density}. Bolhuis harder/softer rate {precise (rateRatio .harder)}."
   IO.println "Soup first course fit. The equal-mass apple arms had different next-course responses."
   let (l,h) := ProcessingGut.ratioBounds
@@ -120,15 +128,25 @@ def evidence : IO UInt32 := do
   IO.println "These small studies do not identify a safe dose, the causal effect of an additive class or cardiovascular risk."
   IO.println "Selected Korean PS80-positive food concentrations, amounts for a hypothetical 100 g portion."
   for (label,lower,average,upper) in [("ice cream",37.4,215.2,395.2),("sausage",22.5,213,374.0)] do
-    let some values := [lower,average,upper].mapM fun c => dose .polysorbate80 [⟨.polysorbate80,some c,100⟩] | return 1
+    let some values := [lower,average,upper].mapM fun c => dose .polysorbate80 [⟨.polysorbate80,some c,100⟩] | do
+      IO.eprintln s!"Cannot calculate polysorbate-80 doses for {label} from the reported concentrations."
+      return 1
     IO.println s!"{label} min / mean / max mg: {String.intercalate " / " (values.map precise)}"
-  let some k := FryingTransfer.fit FryingTransfer.calibration | return 1
+  let some k := FryingTransfer.fit FryingTransfer.calibration | do
+    IO.eprintln "Cannot fit the transfer of polar compounds from frying oil to food."
+    return 1
   IO.println s!"Frying calibration factor {fmt k}. Grams of polar material per 100 g, measured / predicted:"
   for a in FryingTransfer.excluded do
     let some percent := a.finalLipidPct | continue
-    let some y := FryingTransfer.transfer k a.initial a.bath a.fraction | return 1
-    let some mass := polarGrams 100 percent y | return 1
-    let some measured := polarGrams 100 percent a.measured | return 1
+    let some y := FryingTransfer.transfer k a.initial a.bath a.fraction | do
+      IO.eprintln s!"Cannot transfer the bath polar fraction to {a.item}."
+      return 1
+    let some mass := polarGrams 100 percent y | do
+      IO.eprintln s!"Cannot compute the predicted polar mass for {a.item}."
+      return 1
+    let some measured := polarGrams 100 percent a.measured | do
+      IO.eprintln s!"Cannot compute the measured polar mass for {a.item}."
+      return 1
     IO.println s!"  {a.item} {precise measured} / {precise mass}"
   IO.println s!"Boskou deep to pan within-study trans,trans-2,4-decadienal MAE (µg/g food) mean {precise FryingTransfer.panMeanError}, bath-based {precise FryingTransfer.panTransferError}."
   IO.println s!"At 97 µg/g bath the fries rule gives {precise FryingTransfer.chipScenario} µg/g food vs chips reported 29. Different product and possible isomer mismatch, excluded from scores."

@@ -62,7 +62,9 @@ def main (args : List String) : IO UInt32 := do
   if args == ["csv"] then
     IO.println (csv results)
     return 0
-  let some report := direct results | return 1
+  let some report := direct results | do
+    IO.eprintln "Cannot summarize the direct comparison of longitudinal glucose models."
+    return 1
   IO.println report
   if args.isEmpty || args == ["resistance"] then IO.println ("\n" ++ ResistanceLong.summary)
   if args.isEmpty || args == ["diabetes"] then

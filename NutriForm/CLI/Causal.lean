@@ -24,7 +24,9 @@ def calibrate : IO UInt32 := do
     for e in ["homa","bcaa"] ++ markers do
       let g := paired d e rows
       if g.isEmpty then continue
-      let some m := DietTransport.calibrate g | return 1
+      let some m := DietTransport.calibrate g | do
+        IO.eprintln s!"Cannot fit the {e} treatment contrast for {d.study}, week {d.week}. Check both arms and their baseline variation."
+        return 1
       let info := s!"{d.study}\t{d.week}\t{e}\t{unit e}\t{g.size}\t{m.center}\t{m.effect}"
       IO.println s!"{info}\t{m.interaction}\t{m.lower}\t{m.upper}"
   return 0
@@ -40,17 +42,31 @@ def describe (outcome : String) (x : Float) (line : String) : Option String := d
 
 def contrast (e value : String) : IO UInt32 := do
   unless (["homa","bcaa"] ++ markers).contains e do IO.eprintln help; return 2
-  let some x := MealHistory.scalar value | return 2
-  unless x ≥ 0 && (e != "lpir" || x ≤ 100) && (e != "liver" || x ≤ 100) do return 2
-  let path ← NutriForm.Paths.data "curated/studies/causal-diets.tsv"
-  unless ← System.FilePath.pathExists path do IO.eprintln "Missing packaged diet fits."; return 2
-  let h :: body := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 1
-  unless h == header do return 1
-  let rows := body.filter fun s => (s.splitOn "\t")[2]? == some e
-  if rows.length < 2 then
-    IO.eprintln "This outcome lacks a second trial. See the single-trial measurements in the effects report."
+  let some x := MealHistory.scalar value | do
+    IO.eprintln s!"Invalid cohort baseline mean '{value}' for {e}. Use a finite number."
     return 2
-  let some descriptions := rows.mapM (describe e x) | return 1
+  unless x ≥ 0 && (e != "lpir" || x ≤ 100) && (e != "liver" || x ≤ 100) do
+    let range := if e == "lpir" || e == "liver" then "between 0 and 100" else "nonnegative"
+    IO.eprintln s!"The {e} cohort baseline mean must be {range}; received {value}."
+    return 2
+  let path ← NutriForm.Paths.data "curated/studies/causal-diets.tsv"
+  unless ← System.FilePath.pathExists path do
+    IO.eprintln s!"{path}: missing packaged diet fits. Check NUTRIFORM_DATA_ROOT."
+    return 2
+  let lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n"
+  unless lines.head? == some header do
+    IO.eprintln s!"{path}:1: unexpected diet-fit columns"
+    return 1
+  let rows := (lines.drop 1).zipIdx.filter fun (line,_) => (line.splitOn "\t")[2]? == some e
+  if rows.length < 2 then
+    IO.eprintln s!"{path}: {e} lacks a second fitted trial. See the single-trial measurements in the effects report."
+    return 2
+  let mut descriptions := #[]
+  for (line,i) in rows do
+    let some description := describe e x line | do
+      IO.eprintln s!"{path}:{i+2}: invalid {e} fit units or coefficients for the requested baseline"
+      return 1
+    descriptions := descriptions.push description
   IO.println s!"{e} | lower-carbohydrate assignment minus the trial comparator at cohort baseline mean {x}"
   for line in descriptions do IO.println line
   IO.println "Comparators and follow-up periods differ. These estimates are exploratory group comparisons only."

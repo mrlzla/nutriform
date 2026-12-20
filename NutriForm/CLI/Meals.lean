@@ -114,7 +114,9 @@ def course (p : Product) (grams : Rat) (days minutes : Nat) (c : Rat) : IO UInt3
   let some d := prepare (ofProduct p grams (minutes/30) c) | do
     IO.eprintln "Infeasible serving plan. The modeled background contains 250 g/day of carbohydrate."
     return 2
-  let some b := KineticTransfer.calibrate {} | return 1
+  let some b := KineticTransfer.calibrate {} | do
+    IO.eprintln "Cannot calibrate the drink absorption and liver response model."
+    return 1
   IO.println s!"{p.id}, {fmt grams} g/day in three servings at +{minutes} min. Fraction displaced {precise c}."
   IO.println s!"Background carbohydrate displaced {fmt d.displaced} g/day. Unavailable fructose {fmt d.unabsorbed} g/day. Net {fmt d.net} kcal/day."
   IO.println s!"Before the block boundary {fmt (100*d.food.fastFraction)}% of available drink carbohydrate enters. The remainder carries forward."
@@ -134,8 +136,12 @@ def main (args : List String) : IO UInt32 := do
   | ["combine",carb,protein,fat] =>
     let some [a,b,c] := [carb,protein,fat].mapM parseRat | invalid
     if a < 0 || b < 0 || c < 0 then return ← invalid
-    let some p := Pairing.fit Pairing.Curve.peak | return 1
-    let some q := Pairing.fit Pairing.Curve.area | return 1
+    let some p := Pairing.fit Pairing.Curve.peak | do
+      IO.eprintln "Cannot fit the peak glucose model for meal pairing."
+      return 1
+    let some q := Pairing.fit Pairing.Curve.area | do
+      IO.eprintln "Cannot fit the glucose area model for meal pairing."
+      return 1
     let x : Pairing.Additions := ⟨a,b,c⟩
     IO.println "Estimated changes from a white-bread reference, fitted on separate starch, tuna and butter additions."
     IO.println s!"Incremental peak {precise (Pairing.predict p x)} mg/dL, signed 120 min area {precise (Pairing.predict q x)} mg·min/dL."
@@ -143,7 +149,9 @@ def main (args : List String) : IO UInt32 := do
     return 0
   | ["response",area] =>
     let some x := parseRat area | invalid
-    let some b := Individual.fit | return 1
+    let some b := Individual.fit | do
+      IO.eprintln "Cannot fit the individual 75 g glucose response comparison."
+      return 1
     IO.println s!"Research comparison for 75 g, mmol·min/L. Mean {fmt Individual.population}, fitted {fmt (Individual.predict b x)}."
     IO.println "The regression worsened external cohort error. It is unsuitable for personal guidance."
     return 0

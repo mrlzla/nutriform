@@ -49,15 +49,17 @@ def complete (data : Panel) : Bool := Id.run do
 def loadPanel : IO (Option Panel) := do
   let path ← NutriForm.Paths.data "build/feeding/panel.tsv"
   unless ← System.FilePath.pathExists path do
-    IO.eprintln "Prepare the two public archives with python3 -B scripts/prepare_feeding_panel.py"
+    IO.eprintln s!"{path}: missing feeding panel. Prepare the two public archives with python3 -B scripts/prepare_feeding_panel.py."
     return none
-  let head :: rows := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return none
-  unless head == cols do IO.eprintln "Unexpected panel schema"; return none
+  let lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n"
+  unless lines.head? == some cols do IO.eprintln s!"{path}:1: unexpected feeding panel columns"; return none
   let mut data := #[]
-  for line in rows do
-    let some r := parse line | do IO.eprintln s!"Invalid input at row {data.size+2}"; return none
+  for line in lines.drop 1 do
+    let some r := parse line | do IO.eprintln s!"{path}:{data.size+2}: invalid feeding period"; return none
     data := data.push r
-  unless complete data do IO.eprintln "Incomplete crossover pairs"; return none
+  unless complete data do
+    IO.eprintln s!"{path}: incomplete or inconsistent crossover pairs (expected 20 UPF and 16 LCLF participants)"
+    return none
   return some data
 
 def run : IO UInt32 := do

@@ -71,8 +71,12 @@ def certificates : IO UInt32 := do
 
 def calibrate : IO UInt32 := do
   let some data ← loadPanel | return 2
-  let some avg := fit data "deployment" .average | return 1
-  let some peak := fit data "deployment" .peak | return 1
+  let some avg := fit data "deployment" .average | do
+    IO.eprintln "Cannot calibrate the personal two-hour mean glucose model."
+    return 1
+  let some peak := fit data "deployment" .peak | do
+    IO.eprintln "Cannot calibrate the personal peak glucose model."
+    return 1
   IO.println modelHeader
   IO.println (exportFit .average avg)
   IO.println (exportFit .peak peak)
@@ -144,7 +148,7 @@ def fileLines (file : String) : IO (List String) := do
 def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
   let file ← NutriForm.Paths.data "curated/studies/personal-glucose.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Missing packaged model. Check NUTRIFORM_DATA_ROOT."
+    IO.eprintln s!"{file}: missing packaged personal glucose model. Check NUTRIFORM_DATA_ROOT."
     return 2
   let [h,s,t] ← fileLines file | do
     IO.eprintln s!"{file}: expected a header and two fitted models"
@@ -155,7 +159,7 @@ def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
   if alternatives then return ← MealOptions.run path avg peak
   let some records ← MealInput.read path | return 2
   let some (a,b) := predict avg peak records | do
-    IO.eprintln "Personal model update failed."
+    IO.eprintln s!"{path}: the personal glucose model could not update from this meal history"
     return 1
   IO.println s!"Research forecast after {records.size-1} completed meals. Relative to the pre-meal mean."
   IO.println (describe "Two-hour mean" a)

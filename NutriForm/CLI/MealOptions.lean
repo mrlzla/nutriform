@@ -29,17 +29,21 @@ def fitted (data : Panel) (target : Target) : Option (List Calibration) := do
 def exportModels : IO UInt32 := do
   let some data ← ContextTransfer.load | return 2
   for t in [Target.average,.peak] do
-    let some ms := fitted data t | return 1
+    let some ms := fitted data t | do
+      IO.eprintln s!"Cannot calibrate the {t.label} meal-context model. Check that the input covers its meal and participant groups."
+      return 1
     for m in ms do IO.println (formatModel t m)
   return 0
 
-def readModels (lines : List String) (t : Target) : Option (List Calibration) := do
-  let rows := lines.filter (·.startsWith (t.label ++ "\t"))
-  guard (rows.length == 5)
+def readModels (file : String) (lines : List String) (t : Target) : Except String (List Calibration) := do
+  let rows := lines.zipIdx.filter fun (line,_) => line.startsWith (t.label ++ "\t")
+  unless rows.length == 5 do throw s!"{file}: expected five meal-context records for {t.label}"
   (blocks ++ [Block.fiber]).mapM fun b => do
-    let [line] := rows.filter (·.startsWith (t.label ++ "\t" ++ b.label ++ "\t")) | none
-    let values ← ((line.splitOn "\t").drop 2).mapM MealHistory.scalar
-    guard (values.length == b.size*2)
+    let [(line,i)] := rows.filter (fun (line,_) => line.startsWith (t.label ++ "\t" ++ b.label ++ "\t")) |
+      throw s!"{file}: expected one {b.label} record for {t.label}"
+    let problem := s!"{file}:{i+1}: expected {b.size*2} numeric {b.label} coefficients for {t.label}"
+    let some values := ((line.splitOn "\t").drop 2).mapM MealHistory.scalar | throw problem
+    unless values.length == b.size*2 do throw problem
     return ⟨b,(values.take b.size).toArray,(values.drop b.size).toArray⟩
 
 structure Meal where
@@ -145,23 +149,33 @@ def comparison (rows : Array Meal) (mean peak : Session) : Option (List String) 
 
 def run (path : String) (avg peak : Fit) : IO UInt32 := do
   let file ← NutriForm.Paths.data "curated/studies/meal-context.tsv"
-  unless (← System.FilePath.pathExists file) && (← System.FilePath.pathExists path) do
-    IO.eprintln "Check the local TSV and the packaged model under NUTRIFORM_DATA_ROOT."
+  unless ← System.FilePath.pathExists file do
+    IO.eprintln s!"{file}: missing packaged meal-context model. Check NUTRIFORM_DATA_ROOT."
+    return 2
+  unless ← System.FilePath.pathExists path do
+    IO.eprintln s!"{path}: missing local meal alternatives"
     return 2
   let saved := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
-  let setup := fun t f => do startSession f (← readModels saved t)
-  let some a := setup .average avg | return 1
-  let some b := setup .peak peak | return 1
-  let h :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 2
-  unless h.trimAscii.toString == inputHeader do IO.eprintln s!"Expected {inputHeader}"; return 2
+  let setup := fun t f => do
+    let models ← readModels file saved t
+    let some session := startSession f models | throw s!"{file}: cannot initialize the {t.label} meal-context model"
+    return session
+  let sessions := do return (← setup .average avg,← setup .peak peak)
+  let .ok (a,b) := sessions | do
+    if let .error msg := sessions then IO.eprintln msg
+    return 1
+  let lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n"
+  unless (lines.head?.map (·.trimAscii.toString)) == some inputHeader do
+    IO.eprintln s!"{path}:1: expected meal alternative columns {inputHeader}"
+    return 2
   let mut records := #[]
-  for line in lines do
+  for line in lines.drop 1 do
     let some r ← parseMeal line.trimAscii.toString | do
-      IO.eprintln s!"Invalid input at row {records.size+2}. Use measured totals or an eligible recipe."
+      IO.eprintln s!"{path}:{records.size+2}: invalid meal or alternative. Use measured totals or an eligible recipe."
       return 2
     records := records.push r
   let some output := comparison records a b | do
-    IO.eprintln "Provide ordered history at least 120 minutes apart, then uniquely named alternatives."
+    IO.eprintln s!"{path}: provide ordered history at least 120 minutes apart, then uniquely named alternatives."
     return 2
   for line in output do IO.println line
   IO.eprintln "Two-hour changes in mg/dL. Prior is the earlier personal model. Context is experimental and performed worse overall. The fiber model has only internal validation. Do not rank foods or adjust treatment from these estimates."

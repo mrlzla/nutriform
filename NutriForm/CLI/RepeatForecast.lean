@@ -12,21 +12,32 @@ def header := "target\tcenter\tbaseline_slope\tstable_variance_raw\tnoise_varian
 
 def calibrate : IO UInt32 := do
   let some data ← load | return 2
-  let some pairs := makePairs data | return 1
+  let some pairs := makePairs data | do
+    IO.eprintln "Repeat calibration requires same-food visits at least 720 minutes apart."
+    return 1
   IO.println header
   for t in RepeatEvidence.targets do
-    let some rows := pairs.mapM (row t) | return 1
-    let some groups := strata rows "deployment" | return 1
-    let some p := identify (average (groups.map average)) false | return 1
+    let some rows := pairs.mapM (row t) | do
+      IO.eprintln s!"Cannot compute {t.label} from a paired glucose trace."
+      return 1
+    let some groups := strata rows "deployment" | do
+      IO.eprintln s!"Cannot pool {t.label} for repeat calibration. Each included study needs at least two participants."
+      return 1
+    let some p := identify (average (groups.map average)) false | do
+      IO.eprintln s!"Cannot estimate the {t.label} repeat variance and baseline slope. Check within-pair variation."
+      return 1
     IO.println s!"{t.label}\t{p.center}\t{p.beta}\t{p.raw}\t{p.noise}"
   return 0
 
-def readPrior (t : Target) (lines : List String) : Option Prior := do
-  let heading :: data := lines | none
-  guard (heading == header && data.length == 3)
-  let [line] := data.filter (·.startsWith (t.label ++ "\t")) | none
-  let [m,b,s,n] ← ((line.splitOn "\t").drop 1).mapM MealHistory.scalar | none
-  guard (n > 0)
+def readPrior (t : Target) (lines : List String) : Except String Prior := do
+  unless lines.head? == some header do throw "1: unexpected repeat calibration columns"
+  let data := lines.drop 1
+  unless data.length == 3 do throw " expected three repeat calibration records after the header"
+  let [(line,i)] := data.zipIdx.filter (fun (line,_) => line.startsWith (t.label ++ "\t")) |
+    throw s!" expected one repeat calibration record for {t.label}"
+  let some [m,b,s,n] := ((line.splitOn "\t").drop 1).mapM MealHistory.scalar |
+    throw s!"{i+2}: invalid repeat coefficients for {t.label}"
+  unless n > 0 do throw s!"{i+2}: repeat noise variance for {t.label} must be positive"
   return ⟨m,b,s,n⟩
 
 def startLevel (text : String) : Option Float := do
@@ -53,19 +64,32 @@ def scenario (args : List String) : IO UInt32 := do
   let some t := MealExperiment.endpoint label | do IO.eprintln help; return 2
   let next :: history := values.reverse | do IO.eprintln help; return 2
   unless history.length == 1 || history.length == 2 do IO.eprintln help; return 2
-  let some u := startLevel next | do IO.eprintln help; return 2
-  let some observed := history.mapM (parseVisit t) | do IO.eprintln help; return 2
+  let some u := startLevel next | do
+    IO.eprintln s!"Invalid next fasting glucose '{next}'. Use more than 0 and at most 600 mg/dL."
+    return 2
+  let mut observed := []
+  for visit in history do
+    let some pair := parseVisit t visit | do
+      IO.eprintln s!"Invalid visit '{visit}' for {label}. Provide fasting glucose and a feasible response as G0=RESPONSE."
+      return 2
+    observed := pair :: observed
+  observed := observed.reverse
   let file ← NutriForm.Paths.data "curated/studies/hier-repeat.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Missing packaged repeat coefficients. Check NUTRIFORM_DATA_ROOT."
+    IO.eprintln s!"{file}: missing packaged repeat coefficients. Check NUTRIFORM_DATA_ROOT."
     return 2
-  let some p := readPrior t ((← IO.FS.readFile file).trimAscii.toString.splitOn "\n") | return 1
+  let prior := readPrior t ((← IO.FS.readFile file).trimAscii.toString.splitOn "\n")
+  let .ok p := prior | do
+    if let .error msg := prior then IO.eprintln s!"{file}:{msg}"
+    return 1
   let x := RepeatEvidence.avgF (observed.map Prod.fst).toArray
   let y := RepeatEvidence.avgF (observed.map Prod.snd).toArray
   let n := history.length
   let point := p.estimate n x y u
   let radius := p.radius n
-  unless point.isFinite && radius.isFinite && radius > 0 do return 1
+  unless point.isFinite && radius.isFinite && radius > 0 do
+    IO.eprintln s!"{file}: {t.label} repeat coefficients did not yield a finite estimate and positive interval."
+    return 1
   IO.println s!"{t.label} | completed visits {n} | personal weight {p.share n}"
   IO.println s!"Prior mean at current start {p.center+p.beta*u} | repeat forecast {point}"
   IO.println s!"Nominal 90% prediction interval [{point-radius}, {point+radius}]"

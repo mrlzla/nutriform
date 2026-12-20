@@ -100,8 +100,12 @@ def compareFamily (id : String) (input : String) : IO UInt32 := do
   IO.println (agreementText result)
   IO.println f.assumption
   for key in f.training ++ f.excluded do
-    let some r := ClaimEvaluation.find? key | return 1
-    let some obs := observation f key | return 1
+    let some r := ClaimEvaluation.find? key | do
+      IO.eprintln s!"Evidence record {key} required for family {id} is missing."
+      return 1
+    let some obs := observation f key | do
+      IO.eprintln s!"Evidence record {key} has no compatible observation for family {id}."
+      return 1
     let role := if f.training.contains key then "fit" else "test"
     IO.println s!"  {role} · {obs.cohort} [{key}] {value obs.value} {f.scale.unit} · {r.record.source.url}"
   return 0
@@ -134,7 +138,9 @@ def validation (args : List String) : IO UInt32 := do
   if args == ["models"] then
     IO.println "module,endpoint,unit,baseline,mechanism,training_groups,test_groups,baseline_mae,mechanism_mae,adjusted_mae,test_ids,limits"
     for t in topics do
-      let some rows := modelRows t | return 1
+      let some rows := modelRows t | do
+        IO.eprintln s!"Cannot score the model benchmarks for {t.title}."
+        return 1
       for row in rows do IO.println (csv row)
     return 0
   unless [[],["csv"],["rows"]].contains args do return ← invalid
@@ -150,9 +156,13 @@ def validation (args : List String) : IO UInt32 := do
   for rotate in [false,true] do
     if rotate && !raw && !table then IO.println "Rotation · exclude one cohort in turn. Reuses these same studies."
     for f in families do
-      let some cells := familySummary f rotate | return 1
+      let some cells := familySummary f rotate | do
+        IO.eprintln s!"Cannot summarize family {f.id} (rotate={rotate})."
+        return 1
       if raw then
-        let some forecasts := evaluateFamily f rotate | return 1
+        let some forecasts := evaluateFamily f rotate | do
+          IO.eprintln s!"Cannot compute held-out contrasts for family {f.id} (rotate={rotate})."
+          return 1
         for row in forecasts do
           let m := row.model
           IO.println (csv ([f.id,cells[3]!,String.intercalate " / " m.train,row.test.cohort,row.test.id,
@@ -181,20 +191,28 @@ def showTopic (t : Topic) : IO UInt32 := do
   IO.println s!"{t.title}\n{g.answer}"
   for (label,note) in g.context do IO.println s!"{label} · {note}"
   for p in g.probes do
-    let some e := ClaimEvaluation.find? p.id | return 1
+    let some e := ClaimEvaluation.find? p.id | do
+      IO.eprintln s!"Evidence record {p.id} required for {t.title} is missing."
+      return 1
     IO.println (brief e p.direction)
     IO.println s!"  {e.record.note} {e.record.source.url}"
   IO.println g.missing
   IO.println (gapText g)
   for (label,url) in contextLinks t do IO.println s!"{label} · {url}"
-  let some extra := diagnostics t | return 1
+  let some extra := diagnostics t | do
+    IO.eprintln s!"Cannot compute the beverage and fasting-resistance comparisons for {t.title}."
+    return 1
   for d in extra do IO.println d
   IO.println "Transfer checks · MAE for null / training mean / cautious. Forecasts do not change the evidence decision."
   for f in familiesFor t do
-    let some cells := familySummary f | return 1
+    let some cells := familySummary f | do
+      IO.eprintln s!"Cannot summarize the held-out comparisons for family {f.id}."
+      return 1
     IO.println s!"  {f.endpoint} ({f.scale.unit}) · {String.intercalate " / " ((cells.drop 5).take 3)}"
     IO.println s!"  {cells[12]!} {f.assumption}"
-  let some models := modelRows t | return 1
+  let some models := modelRows t | do
+    IO.eprintln s!"Cannot score the model benchmarks for {t.title}."
+    return 1
   for m in models do
     IO.println s!"Related model · {m[1]!} · {m[2]!} · baseline {m[7]!}, model {m[8]!}, adjusted {m[9]!}"
   return 0
@@ -236,7 +254,12 @@ def run (args : List String) : IO UInt32 := do
   | ["absolute",id,x] => absoluteReport id x
   | "validate" :: opts => validation opts
   | ["export"] =>
-    let some all := topics.mapM topicJson | return 1
+    let mut all := #[]
+    for t in topics do
+      let some result := topicJson t | do
+        IO.eprintln s!"Cannot export {t.title}. Check its evidence records and held-out comparisons."
+        return 1
+      all := all.push result
     IO.println (toJson all).compress
     return 0
   | _ => invalid

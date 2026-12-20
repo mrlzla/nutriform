@@ -59,7 +59,9 @@ def folds : IO UInt32 := do
   for (name,unit,rs) in groups do
     for id in Benchmark.studies rs ++ ["all studies"] do
       let subset := if id == "all studies" then rs else rs.filter (·.study == id)
-      let some s := Benchmark.score subset | return 1
+      let some s := Benchmark.score subset | do
+        IO.eprintln s!"Cannot score {name} for {id} ({unit})."
+        return 1
       IO.println s!"{name} | {id} | {unit} | {cells [s.baseline,s.model,s.lower,s.upper]}"
   IO.println "Nitrogen folds include out-of-range extrapolation. These are stress tests."
   return 0
@@ -78,7 +80,9 @@ def validate (args : List String) : IO UInt32 := do
     IO.println "Study-weighted MAE. Compare models within each endpoint. Repeated cohorts do not give independent replications."
     IO.println "Endpoint | unit | train baseline | train model | test baseline | test model | wins/studies | test result"
   for s in all do
-    let some (a,b) := Benchmark.assess s | return 1
+    let some (a,b) := Benchmark.assess s | do
+      IO.eprintln s!"Cannot score the diet benchmark for {s.name}."
+      return 1
     let title := [s.name,s.endpoint,s.unit]
     let scores := [a.baseline,a.model,b.baseline,b.model,b.lower,b.upper]
     let conclusion := Registry.conclusion s b
@@ -126,7 +130,9 @@ def showPlan (p : Plan) (kg : Rat) : IO UInt32 := do
   IO.println (describe p)
   IO.println s!"Calcium {opt p.calcium} mg, iron {opt p.iron} mg, sodium {opt p.sodium} mg. Includes only the listed ingredients."
   for (id,g) in p.portions do
-    let some profile ← Food.lookup id | return 1
+    let some profile ← Food.lookup id | do
+      IO.eprintln s!"Cannot read food {id} from the catalog to show the planned portion."
+      return 1
     IO.println s!"  {id}  {fmt g} g  {profile.title}"
   let m := p.diet.macros
   let n := NutriForm.Protein.dailyNitrogenBalance (m.protein/kg)
@@ -162,7 +168,9 @@ def comparePlans (a b : Plan) (ldl : Rat) : IO UInt32 := do
     IO.println "Inputs omit dietary cholesterol, food matrix, refining and heating history. The range excludes these uncertainties."
     if let some rates := Insulin.Cholesterol.ratesFor a.shares b.shares then
       let init := Insulin.Cholesterol.steadyPools Insulin.Cholesterol.referenceRates
-      let some next := WholeDiet.particles rates init | return 1
+      let some next := WholeDiet.particles rates init | do
+        IO.eprintln "Cannot calculate the six-hour ApoB particle response for this diet."
+        return 1
       IO.println s!"Illustrative LDL apoB pool at 6 h {precise next.ldl} × reference. Equilibrium is tied to LDL-C by assumption."
     else IO.println "No feasible apoB routing for these inputs."
   IO.println "Conditional scenarios only. No ranking of event risk or overall health."
@@ -261,7 +269,9 @@ def main (args : List String) : IO UInt32 := do
   | "artery" :: opts => CLI.Artery.scenario opts
   | "validate" :: "serial-plaque" :: opts => SerialPlaque.run opts
   | ["validate","pressure"] => do
-    let some lines := PressureTrials.results | return 1
+    let some lines := PressureTrials.results | do
+      IO.eprintln "Cannot score the held-out blood-pressure trials."
+      return 1
     for line in lines do IO.println line
     return 0
   | ["validate","risk"] => do VascularRisk.run (← NutriForm.Paths.data "build/nhanes/vascular.tsv")

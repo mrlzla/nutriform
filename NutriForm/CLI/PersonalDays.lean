@@ -28,16 +28,29 @@ def exportModels : IO UInt32 := do
   let mass := dir ++ "personal_mass.tsv"
   let intake := dir ++ "personal-intake.tsv"
   unless (← System.FilePath.pathExists mass) && (← System.FilePath.pathExists intake) do
-    IO.eprintln "Prepare both daily study tables. See docs/PERSONAL.md."
+    IO.eprintln s!"Expected both {mass} and {intake}. See docs/PERSONAL.md for the preparation commands."
     return 2
-  let some people := PersonalMass.parsePanel (← IO.FS.readFile mass) | return 2
-  let h :: rows := (← IO.FS.readFile intake).trimAscii.toString.splitOn "\n" | return 2
-  unless h == PersonalIntake.header do return 2
-  let some daily := rows.toArray.mapM PersonalIntake.parse | return 2
-  let some all := PersonalIntake.frames daily | return 2
+  let some people ← PersonalMass.loadPanel mass | return 2
+  let lines := (← IO.FS.readFile intake).trimAscii.toString.splitOn "\n"
+  unless lines.head? == some PersonalIntake.header do
+    IO.eprintln s!"{intake}:1: unexpected daily intake columns"
+    return 2
+  let mut daily := #[]
+  for line in lines.drop 1 do
+    let some day := PersonalIntake.parse line | do
+      IO.eprintln s!"{intake}:{daily.size+2}: invalid daily intake record"
+      return 2
+    daily := daily.push day
+  let some all := PersonalIntake.frames daily | do
+    IO.eprintln s!"{intake}: each participant needs contiguous days and a constant resting energy expenditure"
+    return 2
   for (source,other) in [("UPF","LCLF"),("LCLF","UPF")] do
-    let some pop := PersonalIntake.fit (all.filter (·.study == source)) other | return 1
-    let some w := PersonalMass.fit (people.filter (·.study.label == source)) | return 1
+    let some pop := PersonalIntake.fit (all.filter (·.study == source)) other | do
+      IO.eprintln s!"{intake}: cannot calibrate daily intake on {source}"
+      return 1
+    let some w := PersonalMass.fit (people.filter (·.study.label == source)) | do
+      IO.eprintln s!"{mass}: cannot calibrate daily mass on {source}"
+      return 1
     IO.println (exportModel source ⟨pop,w⟩)
   return 0
 
@@ -81,28 +94,51 @@ def morning (model : PersonalTrajectory.Model) (b : PersonalMass.Baseline)
     state ← PersonalTrajectory.finish model b m c d.meal
   none
 
-def invalid : IO UInt32 := do
-  IO.eprintln "Expected a single 4–13 day record including one pending day. See examples/synthetic-days.tsv."
+def invalid (file : String) : IO UInt32 := do
+  IO.eprintln s!"{file}: expected a single contiguous 4–13 day record with only the final day pending. See examples/synthetic-days.tsv."
   return 2
 
 def run (ree fat file : String) : IO UInt32 := do
   let coefs ← NutriForm.Paths.data "curated/studies/personal-days.tsv"
-  unless (← System.FilePath.pathExists coefs) && (← System.FilePath.pathExists file) do
-    IO.eprintln "Missing local history or model file. Check NUTRIFORM_DATA_ROOT."
+  unless ← System.FilePath.pathExists coefs do
+    IO.eprintln s!"{coefs}: missing packaged daily models. Check NUTRIFORM_DATA_ROOT."
+    return 2
+  unless ← System.FilePath.pathExists file do
+    IO.eprintln s!"{file}: missing local daily history"
     return 2
   let read := fun p => do
     return ((← IO.FS.readFile p).trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
-  let [a,b] ← read coefs | return 1
-  let h :: rows ← read file | return ← invalid
-  unless h == header do return ← invalid
-  let some days := rows.toArray.mapM (parseDay ree) | return ← invalid
-  let some [k,f] := [ree,fat].mapM MealHistory.scalar | return ← invalid
+  let [a,b] ← read coefs | do
+    IO.eprintln s!"{coefs}: expected a UPF model on line 1 and an LCLF model on line 2"
+    return 1
+  let some upf := parseModel "UPF" a | do IO.eprintln s!"{coefs}:1: invalid UPF daily coefficients"; return 1
+  let some lclf := parseModel "LCLF" b | do IO.eprintln s!"{coefs}:2: invalid LCLF daily coefficients"; return 1
+  let some k := MealHistory.scalar ree | do
+    IO.eprintln s!"Invalid RESTING_KCAL '{ree}'. Use a finite number."
+    return 2
+  let some f := MealHistory.scalar fat | do
+    IO.eprintln s!"Invalid FAT_KG '{fat}'. Use a finite number."
+    return 2
+  let lines ← read file
+  unless lines.head? == some header do
+    IO.eprintln s!"{file}:1: unexpected daily history columns"
+    return 2
+  let mut days := #[]
+  for line in lines.drop 1 do
+    let some day := parseDay ree line | do
+      IO.eprintln s!"{file}:{days.size+2}: invalid daily record. Check day, weight, energy, nutrient and appetite fields."
+      return 2
+    days := days.push day
+  let some first := days[0]? | return ← invalid file
+  let some last := days.back? | return ← invalid file
+  unless k > 0 && f > 0 && f < first.weight do
+    IO.eprintln s!"{file}: baseline resting energy and fat mass must be positive, with fat mass below the first recorded weight."
+    return 2
   let base := PersonalMass.Baseline.mk k f
-  let some first := days[0]? | return ← invalid
-  let some last := days.back? | return ← invalid
-  for (name,line) in [("UPF",a),("LCLF",b)] do
-    let some model := parseModel name line | return 1
-    let some current := morning model base days | return ← invalid
+  for (name,model) in [("UPF",upf),("LCLF",lclf)] do
+    let some current := morning model base days | do
+      IO.eprintln s!"{file}: the {name} model could not replay this daily record. Expected 4–13 contiguous days with only the final day pending."
+      return 2
     IO.println s!"Fit on {name}. Current-day intake forecast {current.energy.personalRating} kcal. Earlier diet mean {current.history.kcal} kcal."
     for n in [1,3,7] do
       if days.size+n ≤ 14 then

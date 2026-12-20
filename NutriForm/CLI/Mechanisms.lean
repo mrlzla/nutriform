@@ -124,9 +124,13 @@ def runCourse (args : List String) : IO UInt32 := do
       share < 0 || share > 1 || cp.any (· < 0) then invalid else
   let settings : Insulin.FiberKinetics.Settings :=
     ⟨share,cp.map Insulin.FiberKinetics.viscosityIndex⟩
-  let some d := KineticTransfer.prepare ⟨true,some settings⟩ prod grams | return 1
+  let some d := KineticTransfer.prepare ⟨true,some settings⟩ prod grams | do
+    IO.eprintln s!"Cannot prepare {grams} g/day of {id} with the supplied fiber and viscosity settings."
+    return 1
   let d := {d with mode}
-  let some fit := KineticTransfer.calibrate {} | return 1
+  let some fit := KineticTransfer.calibrate {} | do
+    IO.eprintln "Cannot calibrate the drink absorption and liver response model."
+    return 1
   let bins := Insulin.FiberKinetics.absorb settings prod.processing ((grams-d.unabsorbed)/3)
   IO.println s!"{prod.id} {fmt grams} g/day split three ways. Estimated unabsorbed fructose {precise d.unabsorbed} g/day."
   IO.println s!"Per serving, 30 min bins (g) {String.intercalate " / " (bins.bins.map precise)}. Stomach {precise bins.remaining.stomach}, intestine {precise bins.remaining.intestine} at two hours."

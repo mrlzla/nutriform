@@ -91,21 +91,27 @@ def exportRows : Option (List Result) := do
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["csv"] =>
-    let some rs := exportRows | return 1
+    let some rs := exportRows | do
+      IO.eprintln "Cannot export interaction results because the HFCS Matsuda models did not fit."
+      return 1
     IO.println "suite,study,endpoint,unit,arm,model,observed,predicted,absolute_error"
     for r in rs do IO.println r.csv
   | ["orange"] => IO.println OrangeInteraction.summary
   | ["fiber"] => IO.println FiberInteraction.summary
   | ["hfcs"] => IO.println HFCSInteraction.summary
   | ["matsuda"] =>
-    let some s := matsuda | return 1
+    let some s := matsuda | do
+      IO.eprintln "Cannot compare the HFCS training fits and held-out Matsuda contrasts."
+      return 1
     IO.println s
   | [] | ["recipes"] =>
     let some profiles ← RecipeAudit.recipes | do
       IO.eprintln "Could not read the three trial recipes."
       return 1
     if args.isEmpty then
-      let some s := matsuda | return 1
+      let some s := matsuda | do
+        IO.eprintln "Cannot compare the HFCS training fits and held-out Matsuda contrasts."
+        return 1
       IO.println "Retrospective comparisons of study means. Keep endpoints and cohorts separate.\n"
       for report in [s,OrangeInteraction.summary,FiberInteraction.summary,HFCSInteraction.summary] do
         IO.println (report ++ "\n")

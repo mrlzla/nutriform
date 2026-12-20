@@ -83,7 +83,9 @@ def run (args : List String) : IO UInt32 := do
     let name := if rotateAll then "contrastRotation" else "contrastExcluded"
     let mut line := name ++ " PAV-pp"
     for r in [GapRule.ldl,.achieved,.serial,.time] do
-      let some scores := gapScores r rotateAll | return 1
+      let some scores := gapScores r rotateAll | do
+        IO.eprintln s!"Cannot score the {r.label} PAV contrast for {name}."
+        return 1
       let err := precise (mae scores)
       if csv then
         for s in scores do

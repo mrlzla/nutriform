@@ -38,8 +38,12 @@ def calibrate : IO UInt32 := do
       let eligible := rows.filter fun p => p.study != held && (!paired || p.homa.isSome)
       let some train := eligible.mapM (fun p => do
         let x ← inputs p false 0.025
-        return Case.mk p.study {x with homa := if paired then p.homa else none} p.sspg) | return 1
-      let some f := estimate train held m | return 1
+        return Case.mk p.study {x with homa := if paired then p.homa else none} p.sspg) | do
+        IO.eprintln s!"Cannot compute {m.label} calibration inputs while holding out {held.label}. Check the oral glucose traces."
+        return 1
+      let some f := estimate train held m | do
+        IO.eprintln s!"Cannot fit the {m.label} SSPG model while holding out {held.label}."
+        return 1
       let observed := train.map fun r => features r.x
       let bounds := fun (op : Float → Float → Float) =>
         observed.foldl (fun v r => v.zipWith op r) observed[0]!
@@ -63,8 +67,7 @@ def input (args : List String) : Option Inputs := do
 def unpack (s : String) : Option (Array Float) :=
   (s.splitOn ",").toArray.mapM scalar
 
-def describe (x : Inputs) (m : Model) (source : String) (lines : List String) : Option String := do
-  let [row] := lines.filter (·.startsWith s!"{source}\t{m.label}\t") | none
+def describe (x : Inputs) (m : Model) (source row : String) : Option String := do
   let [_,_,count,rad,coef,lo,hi] := row.splitOn "\t" | none
   let f ← unpack coef
   let lower ← unpack lo
@@ -80,23 +83,39 @@ def describe (x : Inputs) (m : Model) (source : String) (lines : List String) : 
   return s!"{source} fit (n={count}) | estimated SSPG {point} mg/dL | nominal 80% band {band}{note}"
 
 def scenario (args : List String) : IO UInt32 := do
-  let some x := input args | do IO.eprintln help; return 2
+  let some x := input args | do
+    IO.eprintln "Use three glucose values above 0 and at most 600 mg/dL and, optionally, a positive fasting insulin value."
+    IO.eprintln help
+    return 2
   let file ← NutriForm.Paths.data "curated/studies/suppression.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Missing packaged coefficients. Check NUTRIFORM_DATA_ROOT."
+    IO.eprintln s!"{file}: missing packaged SSPG coefficients. Check NUTRIFORM_DATA_ROOT."
     return 2
-  let h :: lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 1
-  unless h == heading && lines.length == 4 do return 1
+  let lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
+  unless lines.head? == some heading do
+    IO.eprintln s!"{file}:1: unexpected SSPG calibration columns"
+    return 1
+  let rows := lines.drop 1
+  unless rows.length == 4 do
+    IO.eprintln s!"{file}: expected four SSPG calibration records after the header"
+    return 1
   let model := if x.homa.isSome then Model.kinetic else Model.recovery
   IO.println "75 g oral glucose test using venous glucose at 0, 30 and 120 min in mg/dL."
   if let some index := x.homa then IO.println s!"HOMA1-IR {index} using fasting insulin in µU/mL."
   for q in [0.010,0.025,0.050] do
-    let some r := identify x.glucose q | return 2
+    let some r := identify x.glucose q | do
+      IO.eprintln s!"Cannot fit the glucose curve at an appearance rate of {q}/min."
+      return 2
     let warning := if r.boundary then " [boundary fit]" else ""
     IO.println s!"Assumed appearance {q}/min | apparent recovery {r.recovery}/min{warning}"
   IO.println "Separate source fits at 0.025/min. Higher measured SSPG indicates more resistance under that protocol."
   for name in ["Hall","Metwally"] do
-    let some message := describe x model name lines | return 1
+    let [(row,i)] := rows.zipIdx.filter (fun (line,_) => line.startsWith s!"{name}\t{model.label}\t") | do
+      IO.eprintln s!"{file}: expected one {name} record for the {model.label} model"
+      return 1
+    let some message := describe x model name row | do
+      IO.eprintln s!"{file}:{i+2}: invalid {name} {model.label} coefficients, input bounds or interval"
+      return 1
     IO.println message
   IO.println "Research only. Protocols differ and intervals can miss or extend below zero. This cannot diagnose insulin resistance."
   return 0

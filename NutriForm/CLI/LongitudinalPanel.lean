@@ -32,18 +32,26 @@ def run (args : List String) : IO UInt32 := do
   | ["feeding"] => return ← CLI.FeedingPanel.run
   | ["fluid"] =>
     let some data ← CLI.FeedingPanel.loadPanel | return 2
-    let some lines := FluidPanel.report data | return 1
+    let some lines := FluidPanel.report data | do
+      IO.eprintln "Cannot compare sodium, carbohydrate and tissue changes across the feeding periods."
+      return 1
     for line in lines do IO.println line
   | ["genotype"] =>
-    let some lines := GenotypeTransfer.csv | return 1
+    let some lines := GenotypeTransfer.csv | do
+      IO.eprintln "Cannot score the genotype transfer fits across studies."
+      return 1
     for line in lines do IO.println line
   | ["exercise"] => for line in TrainingResponse.summaryLines do IO.println line
   | ["exercise-csv"] => IO.print TrainingResponse.reportCsv
   | ["appetite"] =>
-    let some lines := controls | return 1
+    let some lines := controls | do
+      IO.eprintln "Cannot score the appetite comparisons for the controlled feeding arms."
+      return 1
     for line in lines do IO.println line
   | [] | ["csv"] | ["rows"] =>
-    let some all := pooled.get | return 1
+    let some all := pooled.get | do
+      IO.eprintln "Cannot assemble the longitudinal feeding, exercise and appetite benchmarks."
+      return 1
     return ← CLI.UPF.render all args false
   | _ => do IO.eprintln help; return 2
   return 0

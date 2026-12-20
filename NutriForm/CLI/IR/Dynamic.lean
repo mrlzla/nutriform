@@ -44,7 +44,9 @@ def comparison : IO UInt32 := do
       ("Glucose added", ⟨400,125,125,500⟩),
       ("Saturated fat added", ⟨250,275,125,500⟩),
       ("Unsaturated fat added", ⟨250,125,275,500⟩)] do
-    let some r := Dynamics.run standard reference (days 14 u) | return 1
+    let some r := Dynamics.run standard reference (days 14 u) | do
+      IO.eprintln s!"The dynamic model could not simulate the 14-day scenario for {label}."
+      return 1
     IO.println (line label r 14)
   IO.println "These equations have no clinical calibration. See docs/DYNAMICS.md."
   return 0

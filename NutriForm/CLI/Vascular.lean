@@ -67,9 +67,15 @@ def dairy (value : String) : IO UInt32 := do
   IO.println s!"Hard cheese minus butter, {fmt g} g/day matched dairy fat. Short-term LDL-C contrast {precise x.center} mmol/L."
   IO.println s!"Zero-to-double sensitivity {precise x.low} to {precise x.high} mmol/L. Doses cluster near 40 g."
   for (label,id) in [("Cheddar","us173414"),("Butter","us173430")] do
-    let some p ← Food.lookup id | return 1
-    let some fat := (p.read "fat" .g).numeric | return 1
-    if fat ≤ 0 then return 1
+    let some p ← Food.lookup id | do
+      IO.eprintln s!"Cannot read the {label} food profile ({id}) from the catalog."
+      return 1
+    let some fat := (p.read "fat" .g).numeric | do
+      IO.eprintln s!"The {label} food profile ({id}) is missing a numeric fat measurement in grams."
+      return 1
+    if fat ≤ 0 then
+      IO.eprintln s!"The {label} food profile ({id}) must have a positive fat measurement to calculate the matching portion."
+      return 1
     IO.println s!"  {label} amount supplying this fat: {fmt (p.basis*g/fat)} g/day ({id})."
   IO.println "Isolated contrast for matched diets. Other nutrients differ. Do not add to a fat-class forecast or convert to ApoB."
   return 0
@@ -96,7 +102,9 @@ def heating (args : List String) : IO UInt32 := do
   if steps.isEmpty then return ← invalid
   let some y := Food.Oxidation.forecast tpc l steps |
     invalid "TPC 0–100%, linoleic 5.72–62.29%, nonnegative hours, 170–190 °C, fresh fraction 0–1."
-  let some b := Food.Oxidation.baselineForecast tpc l steps | return 1
+  let some b := Food.Oxidation.baselineForecast tpc l steps | do
+    IO.eprintln "Cannot evaluate the common-rate oxidation model for this oil and heating schedule."
+    return 1
   let hours := (steps.map (·.hours)).sum
   IO.println s!"After {fmt hours} hot hours and any specified oil replacement, total polar compounds {precise y} wt% vs common rate {precise b} wt%."
   if hours > 24 then IO.println "Extrapolation beyond the 24-hour calibration window."
@@ -114,13 +122,19 @@ def anisidine (args : List String) : IO UInt32 := do
   return 0
 
 def report : IO UInt32 := do
-  let some ss := Registry.vascular | return 1
+  let some ss := Registry.vascular | do
+    IO.eprintln "Cannot assemble the vascular benchmarks from the plaque, lipid and processing studies."
+    return 1
   IO.println "Excluded-study mean absolute errors, study-weighted. Compare only within rows."
   for s in ss do
-    let some (_,test) := Benchmark.assess s | return 1
+    let some (_,test) := Benchmark.assess s | do
+      IO.eprintln s!"Cannot score held-out vascular results for {s.name}."
+      return 1
     IO.println s!"{s.name} | {s.unit} | {test.nStudies} held out"
     IO.println s!"  {s.baselineName} {precise test.baseline} → {s.mechanismName} {precise test.model}. {Registry.conclusion s test}."
-  let some rot := ApoB.rotation | return 1
+  let some rot := ApoB.rotation | do
+    IO.eprintln "Cannot score the ApoB models across the seven statin trials."
+    return 1
   IO.println s!"ApoB trial rotation across seven statin trials: gap alone {precise rot.baseline}, gap × follow-up {precise rot.model} HR units."
   IO.println "ApoB years in these trials are estimated from one-year arm differences. Coronary composites vary."
   IO.println "CARDIA, 22 years of modeled exposure from age 18 to 40. Median ApoB area | ASCVD events per 1000 person-years thereafter"

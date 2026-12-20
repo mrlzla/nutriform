@@ -30,7 +30,9 @@ def table (label : String) (rows : List Prediction) : IO Unit := do
   stats "No change" rows (fun _ => 0)
 
 def juiceTest : IO UInt32 := do
-  let some l := Beverage.fitLine Beverage.train | return 1
+  let some l := Beverage.fitLine Beverage.train | do
+    IO.eprintln "Cannot fit the Matsuda response to HFCS-55 dose."
+    return 1
   IO.println "Matsuda insulin sensitivity index change, higher is more sensitive. Rounded arm means."
   IO.println s!"HFCS-55 training line (PMID 35458210): {l.intercept} + ({l.slope}) × dose in % energy requirement."
   IO.println "All four ingredient models give identical training predictions. Test only: OJ vs sucrose (PMID 33652807)."
@@ -49,7 +51,9 @@ def juiceTest : IO UInt32 := do
   return 0
 
 def folds : IO UInt32 := do
-  let some reports := crossValidate 0 | return 1
+  let some reports := crossValidate 0 | do
+    IO.eprintln "Cannot evaluate one or more liver-fat study holdouts."
+    return 1
   IO.println "Secondary study-wise cross-validation. Fit on two studies, evaluate the remaining one."
   for f in reports do
     let p := f.chosen.params
@@ -63,15 +67,21 @@ def folds : IO UInt32 := do
   return 0
 
 def predictions : IO UInt32 := do
-  let some c := fit 0 | return 1
-  let some ys := forecasts c 0 | return 1
+  let some c := fit 0 | do
+    IO.eprintln "Cannot calibrate hepatic lipid delivery and clearance on the training arms."
+    return 1
+  let some ys := forecasts c 0 | do
+    IO.eprintln "The fitted liver-fat model could not forecast all evaluation arms."
+    return 1
   IO.println "Training-only fit, exact predicted changes in pp (no evaluation outcomes read)"
   for row in evaluation, y in ys do
     IO.println s!"{repr row.trial} {row.arm} | {y}"
   return 0
 
 def profile : IO UInt32 := do
-  let some fits := fitGrid 0 | return 1
+  let some fits := fitGrid 0 | do
+    IO.eprintln "No delivery and clearance parameters in the grid reproduced feasible training states."
+    return 1
   IO.println "sat_delivery,unsat_delivery,vldl_clearance,train_mae,train_mse"
   for c in fits do
     let p := c.params
@@ -80,8 +90,12 @@ def profile : IO UInt32 := do
   return 0
 
 def csv : IO UInt32 := do
-  let some r := validate 0 | return 1
-  let some secondary := crossValidate 0 | return 1
+  let some r := validate 0 | do
+    IO.eprintln "Cannot fit and evaluate the liver-fat holdout."
+    return 1
+  let some secondary := crossValidate 0 | do
+    IO.eprintln "Cannot evaluate one or more liver-fat study holdouts."
+    return 1
   IO.println "split,study,arm,observed_pp,predicted_pp,error_pp,original_pp"
   for (label,rows) in [("train", r.train), ("test", r.test),
       ("crossval", secondary.flatMap Fold.predictions)] do
@@ -107,9 +121,13 @@ def main (c : Rat) : IO UInt32 := do
   IO.println s!"Grid {r.fits.length} | squared-error ties {(ties r).length} | selected SFA {fmt p.satDelivery}, UFA {fmt p.unsatDelivery}, VLDL clearance {fmt p.clearance}"
   for x in ties r do
     IO.println s!"  tied delivery/clearance {fmt x.params.satDelivery}, {fmt x.params.unsatDelivery}, {fmt x.params.clearance} | identical arm predictions: {equivalent r x c}"
-    let some sat := training.head? | return 1
+    let some sat := training.head? | do
+      IO.eprintln "The saturated-fat training arm required for the VLDL readout is missing."
+      return 1
     let some t := Dynamics.run x.params Dynamics.reference
-        (Dynamics.days sat.protocol.duration (sat.protocol.input c)) | return 1
+        (Dynamics.days sat.protocol.duration (sat.protocol.input c)) | do
+          IO.eprintln "The tied calibration could not simulate the saturated-fat arm for the VLDL readout."
+          return 1
     IO.println s!"    Distinguishing readout, final SAT-arm circulating VLDL lipid (model kcal): {fmt t.state.vldl}"
   let close := near r (1/10)
   IO.println s!"Fits with training MAE ≤ selected MAE + 0.10 pp: {close.length}"

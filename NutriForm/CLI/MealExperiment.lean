@@ -112,14 +112,24 @@ def analyze (data : Array Reading) : Option (List String) := do
 def run (args : List String) : IO UInt32 := do
   match args with
   | ["plan",n,t] => do
-    let some count := n.toNat? | return 2
+    let some count := n.toNat? | do
+      IO.eprintln s!"Invalid block count '{n}'. Use an integer from 2 to 100."
+      return 2
     plan count t
   | ["analyze",file] => do
-    unless ← System.FilePath.pathExists file do IO.eprintln "Missing local experiment"; return 2
-    let h :: lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-    unless h.trimAscii.toString == columns do IO.eprintln s!"Expected {columns}"; return 2
-    let some results := (lines.toArray.mapM parse).bind analyze | do
-      IO.eprintln "Expected complete chronological A/B blocks, one endpoint and nine readings per visit."
+    unless ← System.FilePath.pathExists file do IO.eprintln s!"{file}: missing local experiment"; return 2
+    let lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
+    unless (lines.head?.map (·.trimAscii.toString)) == some columns do
+      IO.eprintln s!"{file}:1: expected experiment columns {columns}"
+      return 2
+    let mut readings := #[]
+    for line in lines.drop 1 do
+      let some visit := parse line | do
+        IO.eprintln s!"{file}:{readings.size+2}: invalid visit. Check block, day, arm, endpoint and the nine glucose readings."
+        return 2
+      readings := readings.push visit
+    let some results := analyze readings | do
+      IO.eprintln s!"{file}: expected 2–100 complete chronological A/B blocks with one endpoint."
       return 2
     for line in results do IO.println line
     return 0
@@ -127,9 +137,16 @@ def run (args : List String) : IO UInt32 := do
 
 def models : IO UInt32 := do
   let some data ← load | return 2
-  let some pairs := makePairs data | return 2
+  let some pairs := makePairs data | do
+    IO.eprintln "Repeat calibration requires same-food visits at least 720 minutes apart."
+    return 2
   for t in RepeatEvidence.targets do
-    let some b := (pairs.mapM (sample t)).bind (fun xs => fit xs "pooled" false) | return 1
+    let some samples := pairs.mapM (sample t) | do
+      IO.eprintln s!"Cannot compute {t.label} from a paired glucose trace."
+      return 1
+    let some b := fit samples "pooled" false | do
+      IO.eprintln s!"Cannot fit the pooled {t.label} repeat model. Check the number and variation of pairs."
+      return 1
     IO.println (String.intercalate "\t" [t.label,toString b.center,toString b.intercept,
       toString b.previous,toString b.baseline,toString b.noise90])
   return 0
@@ -137,17 +154,35 @@ def models : IO UInt32 := do
 def scenario (args : List String) : IO UInt32 := do
   let [name,a,b,c] := args | do IO.eprintln help; return 2
   let some t := endpoint name | do IO.eprintln help; return 2
-  let some [first,start,now] := [a,b,c].mapM MealHistory.scalar | return 2
-  unless start > 0 && now > 0 && start ≤ 600 && now ≤ 600 &&
-    (if t == .mean then first+start > 0 && first+start ≤ 600 else first ≥ 0) do return 2
+  let some first := MealHistory.scalar a | do
+    IO.eprintln s!"Invalid first response '{a}'. Use a finite number."
+    return 2
+  let some [start,now] := [b,c].mapM MealHistory.scalar | do
+    IO.eprintln s!"Invalid fasting glucose in '{b}' or '{c}'. Use finite numbers."
+    return 2
+  unless start > 0 && now > 0 && start ≤ 600 && now ≤ 600 do
+    IO.eprintln "Both fasting glucose values must be above 0 and at most 600 mg/dL."
+    return 2
+  unless (if t == .mean then first+start > 0 && first+start ≤ 600 else first ≥ 0) do
+    IO.eprintln (if t == .mean then "First response plus first fasting glucose must be above 0 and at most 600 mg/dL."
+      else s!"The first {name} response must be nonnegative.")
+    return 2
   let file ← NutriForm.Paths.data "curated/studies/repeat-model.tsv"
-  unless ← System.FilePath.pathExists file do IO.eprintln "Missing packaged calibration."; return 2
+  unless ← System.FilePath.pathExists file do
+    IO.eprintln s!"{file}: missing packaged repeat calibration. Check NUTRIFORM_DATA_ROOT."
+    return 2
   let lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
-  let [line] := lines.filter (·.startsWith (t.label ++ "\t")) | return 1
+  let [(line,i)] := lines.zipIdx.filter (fun (line,_) => line.startsWith (t.label ++ "\t")) | do
+    IO.eprintln s!"{file}: expected one repeat calibration record for {t.label}"
+    return 1
   let some [center,intercept,prior,baseline,radius] :=
-    ((line.splitOn "\t").drop 1).mapM MealHistory.scalar | return 1
+    ((line.splitOn "\t").drop 1).mapM MealHistory.scalar | do
+    IO.eprintln s!"{file}:{i+1}: invalid repeat coefficients for {t.label}"
+    return 1
   let y := predict ⟨center,intercept,prior,baseline,radius⟩ first (now-start)
-  unless y.isFinite do return 2
+  unless y.isFinite do
+    IO.eprintln s!"{file}:{i+1}: the {t.label} repeat coefficients and supplied glucose values yielded a nonfinite forecast"
+    return 2
   IO.println s!"{t.label} | earlier {first} | repeat forecast {y}"
   IO.println s!"90th percentile of observed absolute same-food differences {radius} (pooled study reference)."
   IO.println "A descriptive retest model for standardized breakfasts. The population gap is not a personal prediction interval."

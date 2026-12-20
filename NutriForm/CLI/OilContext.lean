@@ -68,7 +68,9 @@ def run (args : List String) : IO UInt32 := do
     return 0
   if args == ["trials"] then
     let suite := ProcessingTrials.intake
-    let some (_,score) := Benchmark.assess suite | return 1
+    let some (_,score) := Benchmark.assess suite | do
+      IO.eprintln "Cannot score the held-out UPF intake trials against the Hall 2019 fit."
+      return 1
     IO.println "Ad libitum intake, UPF minus comparator in kcal/day. Fit on Hall 2019."
     for r in suite.test do
       IO.println s!"{r.study} observed {number r.observed}, predicted {number r.predicted}, absolute error {number r.error}"
@@ -82,19 +84,23 @@ def run (args : List String) : IO UInt32 := do
   unless ["sample","odds","predictions"].contains mode do IO.eprintln help; return 2
   let file := (← NutriForm.Paths.data "build/oil-context/") ++ if two then "two.tsv" else if matched then "matched.tsv" else "cohort.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln ("Prepare the public data with python3 scripts/prepare_oil_context.py" ++ if two then " --two-days" else if matched then " --matched-day-one" else "")
+    let option := if two then " --two-days" else if matched then " --matched-day-one" else ""
+    IO.eprintln s!"{file}: missing oil-context cohort. Run python3 scripts/prepare_oil_context.py{option}."
     return 2
-  let head :: rows := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 2
-  unless head == header do IO.eprintln "Incorrect cohort columns"; return 2
+  let lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
+  unless lines.head? == some header do IO.eprintln s!"{file}:1: unexpected oil-context cohort columns"; return 2
   let mut people := #[]
-  for line in rows do
-    let some r := parse line | do IO.eprintln s!"Invalid input at line {people.size+2}"; return 2
+  for line in lines.drop 1 do
+    let some r := parse line | do IO.eprintln s!"{file}:{people.size+2}: invalid oil-context record"; return 2
     people := people.push r
-  unless [2005,2007,2009].all (fun y => people.any (·.year == y)) do
-    IO.eprintln "Incomplete survey cycles"
-    return 2
-  let some lines := report people mode | do IO.eprintln "Cannot fit all models"; return 1
-  for s in lines do IO.println s
+  for year in [2005,2007,2009] do
+    unless people.any (·.year == year) do
+      IO.eprintln s!"{file}: missing survey cycle {year}"
+      return 2
+  let some output := report people mode | do
+    IO.eprintln s!"{file}: cannot fit the {mode} models. Check event coverage and model convergence."
+    return 1
+  for s in output do IO.println s
   return 0
 
 end CLI.OilContext

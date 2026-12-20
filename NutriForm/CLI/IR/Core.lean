@@ -23,7 +23,9 @@ def scenario (m : Model) (d : Day) (days : Nat) (i : Rat) : IO UInt32 := do
   let some rows := compare m d days i | do
     IO.eprintln "Invalid scenario. Require nonnegative inputs and sufficient tracked stores for a deficit."
     return 1
-  let some (_, first) := rows.head? | return 1
+  let some (_, first) := rows.head? | do
+    IO.eprintln "No tissue response observations were supplied for the clamp comparison."
+    return 1
   IO.println explain
   IO.println s!"{days} days at {number d.net} kcal/day net. Capacity {number m.storage.capacity} kcal, daily limit {fmt m.storage.dailyLimit} kcal/day."
   IO.println s!"Stored increments (kcal) — adipose {fmt first.stores.adipose}, other {fmt first.stores.other}, total {fmt first.stores.total}."

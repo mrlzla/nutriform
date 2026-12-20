@@ -24,7 +24,9 @@ def models : List (String × Option Routing) :=
     ("equal liver", some equalLiver)]
 
 def runBlock (days : Nat) (surplus : Rat) (packets : List (String × Packet)) : IO UInt32 := do
-  let some (_, first) := packets.head? | return 1
+  let some (_, first) := packets.head? | do
+    IO.eprintln "Provide at least one test-food packet for the feeding block."
+    return 1
   unless days > 0 ∧ first.valid ∧ 0 ≤ surplus ∧ surplus ≤ first.energy do
     IO.eprintln "Require positive days and packet energy, nonnegative grams and net surplus from zero to packet kcal/day."
     return 1
@@ -57,8 +59,12 @@ def fitReport (error : Rat) : IO UInt32 := do
   IO.println "Relative liver-fat changes in order of saturated-rich, unsaturated-rich and mixed-sugar arms."
   IO.println s!"Published {t.satChange}%, {t.unsatChange}%, {t.sugarsChange}%. No pure glucose arm."
   for (title, fit) in models do
-    let some r := fit | return 1
-    let some y := Luukkonen.replay r | return 1
+    let some r := fit | do
+      IO.eprintln s!"The Luukkonen targets do not admit the {title} routing model."
+      return 1
+    let some y := Luukkonen.replay r | do
+      IO.eprintln s!"Cannot replay the Luukkonen feeding arms with the {title} routing model."
+      return 1
     IO.println s!"  {title} | {fmt y.satChange}%, {fmt y.unsatChange}%, {fmt y.sugarsChange}%"
   IO.println s!"Can a common fat-arm change fit within ±{fmt error} percentage points of each result?"
   IO.println (if Luukkonen.commonCompatible error then "Yes, both ranges include 35%." else
@@ -75,13 +81,19 @@ def transfer (kcal : Rat) : IO UInt32 := do
   IO.println "Compare direction only. The supplied surplus is hypothetical. The model outputs relative changes."
   IO.println "The trial reported stable liver TAG on isocaloric feeding. Large maintenance shifts flag model limitations."
   for (title, share) in [("release", (1 : Rat)), ("split", (1/2 : Rat))] do
-    let some y := Johnston.projection share kcal | return 1
+    let some y := Johnston.projection share kcal | do
+      IO.eprintln s!"The {title} model could not project {kcal} kcal/day in the Johnston glucose overfeeding scenario."
+      return 1
     let dir := if 0 < y then "rise" else if y = 0 then "unchanged" else "fall"
-    let some r := Luukkonen.fitted share | return 1
+    let some r := Luukkonen.fitted share | do
+      IO.eprintln s!"Cannot fit the Luukkonen {title} routing model for the Johnston transfer."
+      return 1
     let some zeroNet := Luukkonen.predict r (Arm.glucose.packet kcal) 0 Johnston.days | do
       IO.eprintln "The maintenance projection exhausted a tissue pool."
       return 1
-    let some cutoff := glucoseCutoff r | return 1
+    let some cutoff := glucoseCutoff r | do
+      IO.eprintln s!"Cannot compute the glucose retention cutoff for the {title} routing model."
+      return 1
     IO.println s!"  {title} | maintenance {fmt zeroNet}% | overfeeding {fmt y}% ({dir})"
     IO.println s!"    Modeled liver lipid increases above {fmt cutoff} kcal/day if the whole packet is retained."
   IO.println "These are model properties, not clinical thresholds or intake targets. No causal effect on insulin resistance follows."

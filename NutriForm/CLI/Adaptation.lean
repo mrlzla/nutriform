@@ -20,13 +20,17 @@ def invalid : IO UInt32 := do IO.eprintln help; return 2
 
 def validate (args : List String) : IO UInt32 := do
   if args == ["comparators"] then
-    let some scores := MitoAdaptation.competitorScores | return 1
+    let some scores := MitoAdaptation.competitorScores | do
+      IO.eprintln "Cannot score the mitochondrial adaptation comparators on the held-out studies."
+      return 1
     IO.println "alternative,alternative_mae,model_mae,groups"
     for (name,r) in scores do
       IO.println (CLI.UPF.csv [name,CLI.UPF.fmt r.baseline,CLI.UPF.fmt r.model,toString r.nStudies])
     return 0
   unless [[],["rows"],["csv"]].contains args do return ← invalid
-  let some ss := AdaptiveProcessing.suites.get | return 1
+  let some ss := AdaptiveProcessing.suites.get | do
+    IO.eprintln "Cannot assemble the adaptation benchmarks from the energy, appetite and assay fits."
+    return 1
   CLI.UPF.render ss args false
 
 def energy (r : AdaptiveProcessing.Projection) : IO Unit := do
@@ -52,9 +56,15 @@ def appetite (loss grams : Rat) (minutes : Nat) : IO UInt32 := do
 
 def mitochondria (days off : Nat) : IO UInt32 := do
   unless days ≤ 84 && off ≤ 21 do return ← invalid
-  let some oxygen := MitoAdaptation.trainingChange 45 56 days 28 | return 1
-  let some atp := MitoAdaptation.trainingChange (100*(12.4/7.5-1)) 42 days 28 | return 1
-  let some retained := MitoAdaptation.retainedChange atp 0.914 off | return 1
+  let some oxygen := MitoAdaptation.trainingChange 45 56 days 28 | do
+    IO.eprintln s!"Cannot project muscle oxygen flux after {days} days of training."
+    return 1
+  let some atp := MitoAdaptation.trainingChange (100*(12.4/7.5-1)) 42 days 28 | do
+    IO.eprintln s!"Cannot project ATP production after {days} days of training."
+    return 1
+  let some retained := MitoAdaptation.retainedChange atp 0.914 off | do
+    IO.eprintln s!"Cannot project ATP retention after {off} days off."
+    return 1
   IO.println s!"Lipid-supported muscle oxygen flux after training {precise oxygen}% change."
   IO.println s!"Mixed-substrate ATP production after training {precise atp}% change, after break {precise retained}%."
   IO.println "Separate exercise assays. Combined training and detraining projection is experimental. No food effect estimated."
@@ -91,11 +101,15 @@ def run (args : List String) : IO UInt32 := do
       | _ => return ← invalid
     let some [a,f,u,z,v,q] := [g,b,w1,x,w2,y].mapM parseRat | return ← invalid
     let some p := DietaryGlycation.portion kind a f ⟨u,some z⟩ ⟨v,some q⟩ | return ← invalid
-    let some mass := DietaryGlycation.ingestedMg kind [p] | return 1
+    let some mass := DietaryGlycation.ingestedMg kind [p] | do
+      IO.eprintln s!"Cannot compute ingested {s} from the supplied surface and core assays."
+      return 1
     IO.println s!"{s} in the portion {precise mass} mg from supplied dry-mass assays. Absorbed amount unknown."
   | ["feedback",x,y] => do
     let some [a,b] := [x,y].mapM parseRat | return ← invalid
-    let some p := InflammatoryFeedback.bogalusa | return 1
+    let some p := InflammatoryFeedback.bogalusa | do
+      IO.eprintln "The Bogalusa estimates do not define a feedback model."
+      return 1
     let z := InflammatoryFeedback.advance p ⟨a,b⟩
     IO.println s!"Bogalusa interval, standardized log scores. CRP {precise z.crpZ}, HOMA-IR {precise z.homaZ}."
     IO.println "External check covers cross-lag coefficients only. Inputs must use the study scale."
