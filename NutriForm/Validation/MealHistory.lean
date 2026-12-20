@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Numbers
@@ -92,7 +93,7 @@ def sequence (data : Panel) (b : Vec) : Option (Array Event) := do
     states := states.insert k (r.minute+120,update mem expected r.delta)
   return events
 
-def mean (v : Vec) := v.sum / Float.ofNat v.size
+abbrev mean := NutriForm.Statistics.mean
 
 /-- Cluster by person even when an independent recording starts a fresh history. -/
 def aggregate (data : Array Event) (loss : Event → Float) : Vec := Id.run do

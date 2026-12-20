@@ -145,10 +145,7 @@ def estimate (rows : Sample) : Option Estimate := do
   guard (theta.isFinite && b.isFinite)
   return ⟨a,c,b,theta⟩
 
-def jackVar (v : Vec) : Float :=
-  let m := mean v
-  let n := Float.ofNat v.size
-  (v.map fun a => (a-m)*(a-m)).sum * (n-1)/n
+abbrev jackVar := NutriForm.Statistics.jackknifeVariance
 
 def stratifiedVariance (obs : Sample) (f : Sample → Option Float) : Option Float := do
   let mut total := 0.0

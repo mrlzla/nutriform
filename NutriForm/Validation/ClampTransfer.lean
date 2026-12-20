@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Paths
 public import Mathlib.Data.List.Defs
 
@@ -67,7 +68,7 @@ def Model.features (m : Model) (r : Record) : Array Float :=
   | .homa => #[1, g + i]
   | .separate => #[1, g, i]
 
-def mean (xs : Array Float) : Float := xs.sum / xs.size.toFloat
+abbrev mean := NutriForm.Statistics.mean
 
 /-- A fixed ridge of 0.01 penalizes slopes on the log scale. Every fitted quantity
 uses source rows only. The constant model is the unpenalized source mean. -/

@@ -1285,3 +1285,12 @@ def exampleFit : Fit := ⟨#[1,2,0,0],#[0,5,0,0],1.5,2⟩
 #guard exampleFit.forecast ⟨80,1,none⟩ true (some 4) == some 6.5
 
 end SequentialTests
+
+-- Almost parallel columns are distinguishable before forming a Gram matrix.
+#guard (NutriForm.Statistics.leastSquares
+  #[#[1,1],#[1,1.000000001],#[1,0.999999999],#[1,1]]
+  #[5,5.000000003,4.999999997,5]).any fun b =>
+    (b[0]!-2).abs < 1e-5 && (b[1]!-3).abs < 1e-5
+#guard (NutriForm.Statistics.leastSquares #[#[1,2],#[2,4]] #[1,2]).isNone
+#guard (NutriForm.Statistics.leastSquares #[] #[]).isNone
+#guard (NutriForm.Statistics.leastSquares #[#[1],#[1,2]] #[1,2]).isNone

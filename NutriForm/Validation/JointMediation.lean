@@ -83,9 +83,7 @@ def uncertainty (rows : Array Person) (interact : Bool) : Option Vec := do
     guard (g.size ≥ 4)
     for j in [:5] do
       let v := g.map (·[j]!)
-      let center := mean v
-      let n := v.size.toFloat
-      var := var.modify j (· + (v.map fun a => (a-center)*(a-center)).sum * (n-1)/n)
+      var := var.modify j (· + NutriForm.Statistics.jackknifeVariance v)
   return var.map Float.sqrt
 
 def header := "study,contrast,day_m,day_y,mediator,outcome,active,control,interaction,y00,y10,y01,y11,total,direct_control_m,indirect_active,indirect_control,direct_active_m,se_total,se_direct_control_m,se_indirect_active,se_indirect_control,se_direct_active_m"

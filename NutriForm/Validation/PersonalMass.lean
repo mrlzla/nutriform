@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Validation.FluidPanel
 public import NutriForm.Numbers
 
@@ -212,7 +213,7 @@ private def issue (p : Parameters) (person : Person) : Array Issue := Id.run do
 
 private def observed (person : Person) (x : Issue) : Float := person.days[x.index + x.horizon]!.observedKg
 
-private def mean (xs : Array Float) : Float := xs.sum / Float.ofNat xs.size
+private abbrev mean := NutriForm.Statistics.mean
 
 private def sourceLoss (source : List Person) (p : Parameters) : Float :=
   mean (source.toArray.map fun person =>

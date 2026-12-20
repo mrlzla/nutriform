@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 
@@ -113,7 +114,7 @@ def checked {α : Type} (value : Option α) (message : String) : IO α :=
   | some x => pure x
   | none => throw (IO.userError message)
 
-def mean (xs : Array Float) : Float := xs.sum / xs.size.toFloat
+abbrev mean := NutriForm.Statistics.mean
 
 def absErrors (data : Array Visit) (predicted : Array Float) : Array Float :=
   data.zipWith (fun r y => (y - r.observed).abs) predicted

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Insulin.Artery
 public import NutriForm.Validation.SerialPlaque
 public import NutriForm.Validation.VascularRisk
@@ -7,7 +8,7 @@ public import NutriForm.Validation.VascularRisk
 namespace NutriForm.Validation.Artery
 open NutriForm.Insulin.Artery
 
-def mean (a : Array Float) := a.sum / Float.ofNat a.size
+abbrev mean := NutriForm.Statistics.mean
 def sq (x : Float) := x*x
 
 /-- All uncertainty here is conditional on the fitted training set. -/

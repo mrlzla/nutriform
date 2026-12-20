@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Validation.ProcessingCohort
 
 /-! Transport between two public inpatient crossovers. All repeated observations
@@ -131,7 +132,7 @@ def people (data : Panel) := (data.toList.map Period.person).eraseDups
 
 def group (a : Panel) (id : Nat) := a.filter (·.person == id)
 
-def mean (x : Vec) : Float := x.sum / Float.ofNat x.size
+abbrev mean := NutriForm.Statistics.mean
 
 def fitLinear (train : Panel) (x : Period → Vec) (y : Predictor) (ridge : Float) :
     Option (Vec → Float) := do

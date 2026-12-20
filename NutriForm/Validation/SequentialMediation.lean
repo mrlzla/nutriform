@@ -149,14 +149,12 @@ def design (x : Baseline) (active : Bool) : Vec :=
   #[1,if active then 1 else 0, Float.log (x.weight/80),Float.log x.y] ++
     (x.marker.map (fun v => #[Float.log v])).getD #[]
 
-def dot (a b : Vec) : Float := (a.zipWith (· * ·) b).sum
+abbrev dot := NutriForm.Statistics.dot
 
 def ols (xs : Array Vec) (y : Vec) : Option Vec := do
-  let k := xs[0]!.size
-  guard (xs.size == y.size && xs.all (·.size == k) && y.size > k + 1)
-  let cols := (Array.range k).map fun j => xs.map (·[j]!)
-  let gram := cols.flatMap fun a => cols.map (dot a)
-  VascularRisk.solve gram (cols.map (dot · y))
+  let first ← xs[0]?
+  guard (y.size > first.size + 1)
+  NutriForm.Statistics.leastSquares xs y
 
 structure Fit where
   mediator : Vec
@@ -215,8 +213,7 @@ def jackknife (rows : Panel) : Option Vec := do
       let v := scores.map (·[j]!)
       let n := v.size.toFloat
       guard (n > 1)
-      let mu := mean v
-      variance := variance.modify j (· + (v.map fun a => (a-mu)*(a-mu)).sum*((n-1)/n))
+      variance := variance.modify j (· + NutriForm.Statistics.jackknifeVariance v)
   return variance.map Float.sqrt
 
 def overlap (xs : Panel) : Option Float := do

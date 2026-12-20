@@ -1,4 +1,5 @@
 module
+public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
@@ -231,7 +232,7 @@ def scoreStream (test : Array Frame) (excluded : String) (pop : Population) : Op
 
 def loss (pred : Forecast → Float) (e : Event) : Float := (pred e.forecasts-e.observed).abs
 
-def mean (values : Vec) : Float := values.sum/Float.ofNat values.size
+abbrev mean := NutriForm.Statistics.mean
 
 def group (events : Array Event) : List (Array Event) :=
   (events.toList.map Event.person).eraseDups.map fun i => events.filter (·.person == i)
