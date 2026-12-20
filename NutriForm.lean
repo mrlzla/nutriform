@@ -10,6 +10,7 @@ public import NutriForm.Validation.ReplayProofs
 public import NutriForm.Validation.RegressionProofs
 public import NutriForm.Validation.MediationRegressionProofs
 public import NutriForm.Validation.RidgeProofs
+public import NutriForm.Validation.LogisticProofs
 public import NutriForm.CLI.Physiology
 public import NutriForm.CLI.Personal
 public import NutriForm.Validation.MealHistory

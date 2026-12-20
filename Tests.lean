@@ -1355,3 +1355,24 @@ private def ridgeX : Array (Array Float) := #[#[1,-1],#[1,1]]
 #guard (verifyRidge #[#[1],#[1]] #[1,5] #[1,3] 10 #[4]).isSome
 
 end RegressionTests
+
+namespace LogisticTests
+open NutriForm.Validation.Logistic
+
+private def x : Array (Array Float) := #[#[1,0],#[1,0],#[1,1],#[1,1]]
+private def y : Array Float := #[0,1,1,0]
+private def w : Array Float := #[1,1,1,1]
+#guard (verify x y w 1 #[0,0]).isSome
+#guard (verify x y w 1 #[0.001,0]).isNone
+#guard (verify x y w 1 #[0,0.001]).isNone
+#guard (verify x y w 0 #[0,0]).isNone
+#guard (verify x y #[1,0,1,1] 1 #[0,0]).isNone
+#guard (verify x #[0,0,0,0] w 1 #[0,0]).isNone
+#guard (verify x #[0,0.5,1,0] w 1 #[0,0]).isNone
+#guard (verify x y w 1 #[0,1/0]).isNone
+#guard (verify #[#[0],#[0]] #[1,0] #[1,1] 1 #[0]).isNone
+#guard (bracket 0) == some (1/2,1/2)
+#guard (bracket 30).any fun (lo,hi) => 0 < lo && lo ≤ hi && hi < 1 && hi-lo < 1/10^18
+#guard (bracket (-30)).any fun (lo,hi) => 0 < lo && lo ≤ hi && hi < 1 && hi-lo < 1/10^18
+
+end LogisticTests
