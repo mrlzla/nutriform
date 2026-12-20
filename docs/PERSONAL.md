@@ -10,6 +10,8 @@ See [personal meal comparisons](MEAL_OPTIONS.md) for recipe inputs, timing, phys
 
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/personal.html) · [Glucose results](personal-glucose.csv) · [Intake](PERSONAL_INTAKE.md) · [Weight](PERSONAL_MASS.md) · [Combined forecasts](personal-trajectory.csv) · [Markers](PERSONAL_MARKERS.md)
 
+[Numerical accuracy checks](REGRESSION.md) cover the weighted ridge coefficients before rounding. [The certificate table](glucose-regression-certificates.csv) includes both targets for all four study exclusions and the pooled deployment fit.
+
 ## Local use
 
 The shipped coefficients allow local replay without downloading any study participants' records. From the repository root, run the following after building NutriForm. Both examples contain invented observations to demonstrate the format. They do not enter calibration or scoring.

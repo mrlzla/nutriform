@@ -6,6 +6,8 @@
 
 The clinical studies randomized the intervention. They did not randomize the change in weight, circulating fatty acids or insulin secretion that followed it. Our indirect effects are estimates under assumptions. We can check predictions of observed outcomes in new data. The true indirect effect for those people remains unobserved.
 
+[Numerical accuracy checks](REGRESSION.md) cover the ordinary least-squares coefficients, including the reconstructed full outcome regression. [The certificate table](regression-certificates.csv) reports all 1,306 coefficient bounds for the 94 sequential paths.
+
 ## What held up in excluded studies?
 
 We compared lower carbohydrate with the trial's own reference diet, using the [randomized rosters](CAUSAL.md). For each target trial we fit coefficients using only other trials with the same intermediate and endpoint. The first forecast uses assignment and baseline measurements. The second uses the observed intermediate as well. The carry comparator predicts zero change. These errors are mean absolute errors of **natural-log follow-up/baseline** ratios. Lower is better. The paired SE measures variation in the gain across test participants.

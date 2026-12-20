@@ -8,9 +8,10 @@ The claim checker, Hall argument, glucose bounds and finite menu search have pro
 
 - The [sensitivity checker](NutriForm/Validation/SensitivityProofs.lean) bounds the rounding error in both mediation components to half a millionth for the stored coefficients and entered correlation.
 - The [forecast proofs](NutriForm/Validation/ReplayProofs.lean) cover the two-hour update window, participant separation in hierarchical glucose calibration, and study exclusion during mediation transfer.
+- [Regression accuracy](docs/REGRESSION.md) is verified for mediation least squares and the outer glucose population fits. All 1,346 published coefficients were within 10⁻⁸ of their unique real optima for the supplied numerical inputs.
 - The [shared solvers](NutriForm/Statistics.lean) return finite coefficients with the expected dimensions when they succeed.
 
-Numerical comparisons and excluded-study tests assess the fitted estimates. The proofs leave regression accuracy, causal interpretation and clinical usefulness open.
+Excluded-study tests assess prediction quality separately. Numerical accuracy alone cannot establish causal interpretation or clinical usefulness.
 
 ## Build and reproduce
 
