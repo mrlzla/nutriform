@@ -1,3 +1,4 @@
+import NutriForm.CLI.Mediation
 import NutriForm.CLI.Causal
 import NutriForm.CLI.Physiology
 import NutriForm.CLI.Personal
@@ -36,7 +37,7 @@ def usage := "nutriform demo\n" ++
   CLI.Personal.help ++ "\n" ++
   "nutriform meal-history [offsets] | sensor-panel | eating-behavior | incident-diabetes\n" ++
   "nutriform diet --help                               (validation and menu optimization)\n" ++
-  "nutriform ir [causal|physiology|validate|fructose|matrix|process|course|adapt|--help]                (insulin resistance)\n" ++
+  "nutriform ir [mediation|causal|physiology|validate|fructose|matrix|process|course|adapt|--help]                (insulin resistance)\n" ++
   "nutriform reconcile BALANCE_ERROR DXA_ERROR            (total g)\n" ++
   "nutriform necessity [LOSS_ERROR CARB_CHANGE_ERROR]    (g/day)\n" ++
   "nutriform uv MINUTES INDEX                             (constant UV index)\n" ++
@@ -60,7 +61,7 @@ open Evidence
 namespace IR
 open NutriForm.Insulin
 
-def help := Causal.help ++ "\n" ++ Physiology.help ++ "\n" ++ Pathways.help ++ "\nnutriform ir [demo|paired|study]\n" ++
+def help := Mediation.help ++ "\n" ++ Causal.help ++ "\n" ++ Physiology.help ++ "\n" ++ Pathways.help ++ "\nnutriform ir [demo|paired|study]\n" ++
   "nutriform ir routine DAYS KG MINUTES SLEEP_HOURS [FUEL_SHARE]\n" ++
   "nutriform ir breaks\n" ++
   "nutriform ir drinks [DAILY_CARB_G replace|add FRUCTOSE_ROUTE]\n" ++
@@ -503,6 +504,7 @@ def main (args : List String) : IO UInt32 := do
     IO.println ""
     study
     return rc
+  | "mediation" :: rest => Mediation.run rest
   | "causal" :: rest => Causal.run rest
   | "physiology" :: rest => Physiology.run rest
   | "validate" :: "interactions" :: tail => InteractionReport.main tail
