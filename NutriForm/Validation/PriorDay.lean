@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
 
@@ -151,7 +152,7 @@ private def supported (data : Array Comparison) : Bool :=
 
 private def fit (training : Array Comparison) : Option (Vec × Vec) := do
   let sample := training.zip (weights training)
-  let model := fun (x : Comparison → Vec) => ProcessingCohort.linear
+  let model := fun (x : Comparison → Vec) => VerifiedLinear.fit
     (sample.filterMap fun (r,w) => r.current.observed.map fun y => ⟨x r,y-r.priorChange,w⟩) 1
   return (← model (·.baseline), ← model (·.enriched))
 

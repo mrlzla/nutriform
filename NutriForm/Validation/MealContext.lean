@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Validation.PersonalTransfer
 meta import NutriForm.Validation.PersonalGlucose
 
@@ -131,7 +132,7 @@ def calibrate (src : Array Sample) (block : Block) (excluded : String) : Option 
     center := center.zipWith (fun v u => v+w*u/Float.ofNat counts.size) x
     let z := x.zipWith (fun value total => value-total/Float.ofNat k) a
     rows := rows.push (VascularRisk.Row.mk (#[1.0] ++ z) (y-t/Float.ofNat k) w)
-  let b ← ProcessingCohort.linear rows 30
+  let b ← VerifiedLinear.fit rows 30
   return ⟨block,center,b.extract 1 (n+1)⟩
 
 /-- A missing block contributes no correction. Other measured blocks remain usable. -/

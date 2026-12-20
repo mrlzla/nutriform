@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Numbers
@@ -109,7 +110,7 @@ def wardFeatures (model : WardModel) (r : Ward) : Vec :=
 
 private def linear {α : Type} (data : Array α) (feature : α → Vec) (response weight : α → Float)
     (ridge : Float) : Option (α → Float) := do
-  let b ← ProcessingCohort.linear (data.map fun r => Row.mk (feature r) (response r) (weight r)) ridge
+  let b ← VerifiedLinear.fit (data.map fun r => Row.mk (feature r) (response r) (weight r)) ridge
   return fun r => (b.zipWith (· * ·) (feature r)).sum
 
 private def residuals {α : Type} (rows : Array α) (actual pred weight : α → Float) :

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Validation.MealHistory
@@ -143,8 +144,8 @@ def fit (src : Array Example) (excluded : String) (difference : Bool) : Option F
   let rows := src.zipWith (fun r a => VascularRisk.Row.mk (#[1.0] ++ feature r) r.later a) w
   let beta ← if difference then do
       let reflected := rows.map fun r => {r with x := #[1,-r.x[1]!,-r.x[2]!],y := -r.y}
-      ProcessingCohort.linear (rows ++ reflected) 0.000001
-    else ProcessingCohort.linear rows 0.000001
+      VerifiedLinear.fit (rows ++ reflected) 0.000001
+    else VerifiedLinear.fit rows 0.000001
   let diff := src.map fun r => (r.later-r.prior).abs
   let mut mass := 0.0
   let mut radius := 0.0

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.VerifiedLinear
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Numbers
@@ -118,7 +119,7 @@ def estimate (train test : Array Sample) (holdout : String) : Option FoldScore :
     (people test).length ≥ 2)
   let weighted := train.zip (weights train)
   let fit := fun (x : Sample → Vec) =>
-    ProcessingCohort.linear (weighted.map fun (r,w) => ⟨x r,r.pair.observed,w⟩) 1
+    VerifiedLinear.fit (weighted.map fun (r,w) => ⟨x r,r.pair.observed,w⟩) 1
   let simple ← fit (·.baseline)
   let enriched ← fit (·.enriched)
   let test := test.zip (weights test)
