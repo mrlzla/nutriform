@@ -6,6 +6,7 @@ public import NutriForm.CLI.Causal
 public import NutriForm.Validation.TrialEffectProofs
 public import NutriForm.Validation.MediationProofs
 public import NutriForm.Validation.SensitivityProofs
+public import NutriForm.Validation.MediationScreenProofs
 public import NutriForm.Validation.ReplayProofs
 public import NutriForm.Validation.BandProofs
 public import NutriForm.Validation.PredictionProofs

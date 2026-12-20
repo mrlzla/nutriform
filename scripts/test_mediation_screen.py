@@ -1,9 +1,13 @@
+import subprocess
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from mediation_screen import ARCHIVE, KEY, OUT, adjust, schedule, screen
+
+BIN = Path(__file__).resolve().parents[1]/".lake/build/bin/nutriform"
 
 
 class Multiplicity(unittest.TestCase):
@@ -30,8 +34,15 @@ class Multiplicity(unittest.TestCase):
             with self.assertRaises(ValueError):
                 adjust(p)
 
+    @unittest.skipUnless((OUT/"panel.tsv").exists() and BIN.exists(), "prepare mediation panel and build")
+    def test_lean_archive(self):
+        # The Lean screen produces the archived table byte for byte.
+        out = subprocess.run([BIN,"ir","mediation","screen"], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, ARCHIVE.read_text())
+
     @unittest.skipUnless((OUT/"panel.tsv").exists(), "prepare mediation panel")
     def test_refit(self):
+        # SciPy and NumPy repeat the Lean screen independently.
         d = pd.read_table(OUT/"panel.tsv")
         pd.testing.assert_frame_equal(screen(d), pd.read_csv(ARCHIVE), check_dtype=False,
                                       rtol=1e-8, atol=1e-12)

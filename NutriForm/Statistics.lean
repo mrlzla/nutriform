@@ -25,11 +25,18 @@ def jackknifeVariance (v : Vector) : Float :=
 
 def dot (a b : Vector) : Float := (a.zipWith (· * ·) b).sum
 
-/-- Least squares for small dense designs. Scale columns by max norm,
-    use two passes of modified Gram-Schmidt, then back-substitute in R.
+/-- Thin QR factors of a design whose columns were divided by their largest
+    absolute entries. With `S = diag scales`, the design equals `Q R S`.
+    `r[j]` stores column `j` of `R`, so `r[j][i]` is `R i j` for `i ≤ j`. -/
+structure QR where
+  q : Array Vector
+  r : Array Vector
+  scales : Vector
+
+/-- Scale columns by max norm and use two passes of modified Gram-Schmidt.
     Reject numerically dependent columns instead of regularizing an
     unidentified contrast. The rank tolerance is relative to each column. -/
-private def qrCandidate (xs : Array Vector) (y : Vector) (k : Nat) : Option Vector := do
+private def qrFactor (xs : Array Vector) (k : Nat) : Option QR := do
   let mut q : Array Vector := #[]
   let mut r : Array Vector := #[]
   let mut scales : Vector := #[]
@@ -51,14 +58,23 @@ private def qrCandidate (xs : Array Vector) (y : Vector) (k : Nat) : Option Vect
     guard (d.isFinite && d > 1e-12 * norm)
     q := q.push (v.map (· / d))
     r := r.push (coeff.push d)
-  let mut b := q.map (dot · y)
+  return ⟨q, r, scales⟩
+
+/-- Least-squares coefficients by back-substitution in `R`, then unscaling. -/
+def QR.solve (f : QR) (y : Vector) : Vector := Id.run do
+  let k := f.q.size
+  let mut b := f.q.map (dot · y)
   for step in [:k] do
     let j := k-1-step
-    let x := b[j]! / r[j]![j]!
+    let x := b[j]! / f.r[j]![j]!
     for i in [:j] do
-      b := b.modify i (· - x*r[j]![i]!)
-    b := b.set! j (x / scales[j]!)
+      b := b.modify i (· - x*f.r[j]![i]!)
+    b := b.set! j (x / f.scales[j]!)
   return b
+
+/-- Least squares for small dense designs through the scaled QR factors. -/
+private def qrCandidate (xs : Array Vector) (y : Vector) (k : Nat) : Option Vector :=
+  (qrFactor xs k).map (·.solve y)
 
 /-- Solve a positive definite Newton system by Cholesky factorization. -/
 private def choleskyCandidate (matrix rhs : Vector) : Option Vector := do
@@ -95,6 +111,15 @@ def leastSquares (xs : Array Vector) (y : Vector) : Option Vector := do
   guard (k > 0 && xs.size == y.size && y.size ≥ k && y.all Float.isFinite &&
     xs.all fun x => x.size == k && x.all Float.isFinite)
   checked k (qrCandidate xs y k)
+
+/-- QR factors of a full dense design in row order, with one factor column per
+    design column. Used where a test needs more than the coefficients. -/
+def factor (xs : Array Vector) : Option QR := do
+  let k := (← xs[0]?).size
+  guard (k > 0 && xs.size ≥ k && xs.all fun x => x.size == k && x.all Float.isFinite)
+  let f ← qrFactor xs k
+  guard (f.q.size == k && f.r.size == k && f.scales.size == k)
+  return f
 
 /-- Lower triangle of a positive definite system in row-major storage. -/
 def cholesky (matrix rhs : Vector) : Option Vector := do

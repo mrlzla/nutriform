@@ -8,7 +8,7 @@
 
 At zero residual correlation, 8 of 94 joint tests had unadjusted p ≤ 0.05. The smallest BY-adjusted p was 0.114. Benjamini–Hochberg (BH) retained two paths. For Framingham triglycerides → LP-IR (99 people) BH gave 0.022. For Hall mean glucose → HOMA1-IR (12 people) BH gave 0.04954, with disjoint ranges. Using approximate HC3 tests, only Framingham survived BH and none survived BY. Small samples and shared measurements limit interpretation. These comparisons do not establish an indirect effect or rule one out.
 
-The [audit script](../scripts/mediation_screen.py) checks complete-case counts and coefficients against Lean. It takes the larger of the two coefficient p-values for each path, then adjusts over the full family. The 94 existing tests were selected before this reanalysis but their results were already known. The separate three-test Holm plan applies only to future independent data.
+The [Lean screen](../NutriForm/Validation/MediationScreen.lean) (`nutriform ir mediation screen`) tests the two coefficients of each certified fit on the same complete cases. It takes the larger of the two coefficient p-values for each path, then adjusts over the full family. The p-values use the finite Student t series for integer degrees of freedom and are not certified. The adjustment is exact on those binary64 values, and [a proof](../NutriForm/Validation/MediationScreenProofs.lean) shows that it is the Benjamini–Hochberg or Benjamini–Yekutieli step-up rule. The [SciPy script](../scripts/mediation_screen.py) repeats the calculation independently, and the tests require agreement within a relative 10⁻⁸. The 94 existing tests were selected before this reanalysis but their results were already known. The separate three-test Holm plan applies only to future independent data.
 
 Adding an intermediate measurement reduced individual prediction error in 12 of 24 whole-study comparisons. In 10 of 24 it beat the simple rule of keeping the baseline value. A model that required one marker to explain the entire HOMA1-IR effect beat a zero-effect prediction in 18 of 46 tests.
 
@@ -152,6 +152,7 @@ for task in sequential joint transport bridge ward; do
   "$nf" ir mediation "$task"
 done
 "$nf" ir mediation export-clamp
+"$nf" ir mediation screen > data/build/reports/mediation-screen.csv
 python3 -B -m unittest discover -s scripts -p 'test_mediation*.py'
 python3 -B scripts/mediation_screen.py
 python3 -B scripts/mediation_report.py

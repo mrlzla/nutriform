@@ -9,6 +9,7 @@ NutriForm checks conditional arguments about human health in Lean 4. Start with 
 The claim checker, Hall argument, glucose bounds and finite menu search have proofs about their executable definitions under explicit assumptions. The numerical models also have targeted guarantees.
 
 - The [sensitivity checker](NutriForm/Validation/SensitivityProofs.lean) bounds the rounding error in both mediation components to half a millionth for the stored coefficients and entered correlation.
+- The [multiplicity screen](NutriForm/Validation/MediationScreenProofs.lean) adjusts the 94 mediation p-values exactly and proves that the adjustment is the Benjamini–Hochberg or Benjamini–Yekutieli step-up rule. The p-values themselves are cross-checked against SciPy.
 - The [forecast proofs](NutriForm/Validation/ReplayProofs.lean) cover the two-hour update window, participant separation in hierarchical glucose calibration, and study exclusion during mediation transfer.
 - [Regression accuracy](docs/REGRESSION.md) is verified for mediation least squares and the outer glucose population fits. All 1,346 published coefficients were within 10⁻⁸ of their unique real optima for the supplied numerical inputs.
 - [Nonlinear verification](docs/NONLINEAR.md) covers 28 logistic fits and 83,004 held-out model predictions. The certified absolute limits are 10⁻⁸ per coefficient and 10⁻⁷ per probability. The report also explains dose-response grids, C-peptide fits, and body-mass and adipose models.

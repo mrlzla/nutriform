@@ -1,4 +1,5 @@
-"""Retrospective multiplicity audit. No outcome or path selection by p-value."""
+"""Independent SciPy replication of `nutriform ir mediation screen`, the
+retrospective multiplicity audit. No outcome or path selection by p-value."""
 from pathlib import Path
 import numpy as np
 import pandas as pd

@@ -38,6 +38,10 @@ example : Hall2015.checkDirection (-1) = .inconsistent := by decide +kernel
 #guard CLI.parseRat "75g" == none
 #guard CLI.parseRat "" == none
 
+#guard [1.0, 0.5, 0.000148939018164698, 1e-5, 123456789012345.0, -2.5, 0.0].mapM
+    (Validation.MediationScreen.formatG ·) ==
+  some ["1", "0.5", "0.000148939018165", "1e-05", "1.23456789012e+14", "-2.5", "0"]
+
 example : Feasible Glucose.measured 50 := by
   rw [← show Glucose.measured.lower = 50 by decide +kernel]
   exact (endpoints Glucose.measured (by decide +kernel)).1

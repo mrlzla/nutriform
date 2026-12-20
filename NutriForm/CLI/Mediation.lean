@@ -5,13 +5,14 @@ public import NutriForm.Validation.MediationTransport
 public import NutriForm.Validation.MediationBridge
 public import NutriForm.Validation.MediationWard
 public import NutriForm.Validation.MediationClamp
+public import NutriForm.Validation.MediationScreen
 
 @[expose] public section
 namespace CLI.Mediation
 open NutriForm.Validation
 open Sensitivity (decimal)
 
-def help := "nutriform ir mediation sequential | calibrate | certificates | joint | transport | bridge | ward\n" ++
+def help := "nutriform ir mediation sequential | calibrate | certificates | screen | joint | transport | bridge | ward\n" ++
   "nutriform ir mediation export-clamp (refresh aggregate surgery tables in the report directory)\n" ++
   "nutriform ir mediation sensitivity STUDY CONTRAST DAY_M MEDIATOR OUTCOME RHO"
 
@@ -65,6 +66,7 @@ def sensitivity (args : List String) : IO UInt32 := do
 def run : List String → IO UInt32
   | ["sequential"] => SequentialMediation.run false
   | ["certificates"] => SequentialMediation.certificates
+  | ["screen"] => MediationScreen.run
   | ["calibrate"] => SequentialMediation.run true
   | ["joint"] => JointMediation.run
   | ["transport"] => MediationTransport.run

@@ -17,6 +17,7 @@ FILES = {
                   "docs/claim-holdouts.csv","docs/claim-scores.csv","docs/claim-models.csv"],
     "mediation": [REGISTRY,"data/curated/studies/mediation-replication.tsv","data/curated/studies/mediation-fit.tsv","docs/MEDIATION_PLAN.md",
                   "NutriForm/Validation/SequentialMediation.lean","NutriForm/Validation/MediationTransport.lean",
+                  "NutriForm/Validation/MediationScreen.lean",
                   "scripts/prepare_mediation.py","scripts/mediation_screen.py","scripts/mediation_papers.py",
                   "scripts/prepare_paper_checks.py","docs/mediation-sequential.csv","docs/mediation-screen.csv",
                   "docs/mediation-papers.csv","docs/mediation-transport.csv", *PRIVATE],
