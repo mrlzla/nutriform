@@ -61,8 +61,8 @@ data.sequential.forEach((r,i)=>{
 });
 function decomposition(r,rho){
  const a=+r.total;
- const factor=(r.indirect_rho_minus_03-r.indirect_rho_plus_03)*Math.sqrt(.91)/.6;
- const indirect=+r.indirect-factor*rho/Math.sqrt(1-rho*rho);
+ const factor=r.a*r.ratio;
+ const indirect=r.a*(r.beta-rho*r.ratio/Math.sqrt((1-rho)*(1+rho)));
  const values=[a,a-indirect,indirect],labels=['Total','Direct','Through marker'],colors=['#64798b','#c37c42','#027463'];
  const width=Math.max(.001,Math.abs(a),Math.abs(+r.indirect)+4*Math.abs(factor)/3,Math.abs(a-r.indirect)+4*Math.abs(factor)/3);
  const bars=values.map((v,i)=>'<div class="trace"><span>'+labels[i]+'</span><div class="lane"><i style="background:'+colors[i]+';left:'+(50+Math.min(0,v)*47/width)+'%;width:'+Math.abs(v)*47/width+'%"></i></div><b>'+signed(v)+'</b></div>').join('');

@@ -1,6 +1,8 @@
 """Independent least squares and held-out checks for the mediation reports."""
 from pathlib import Path
 import os
+import csv
+from mediation_report import unpack
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -131,6 +133,17 @@ class Numerical(unittest.TestCase):
             check(a[1]*(b[-1]-.3*ratio/np.sqrt(.91)),r.indirect_rho_plus_03)
             check(a[1]*(b[-1]+.3*ratio/np.sqrt(.91)),r.indirect_rho_minus_03)
 
+    def test_boundary_sensitivity(self):
+        x,m,y=arrays(self.samples["Bath","lower_carb",28,84,"nefa","homa"])
+        a,b,_=models(x,m,y)
+        ratio=np.linalg.norm(y-np.c_[x,m]@b)/np.linalg.norm(m-x@a)
+        rho=0.99999999
+        expected=a[1]*(b[-1]-rho*ratio/np.sqrt((1-rho)*(1+rho)))
+        p=subprocess.run([BIN,"ir","mediation","sensitivity","Bath","lower_carb",
+                          "28","nefa","homa",str(rho)],capture_output=True,text=True,check=True)
+        self.assertIn(f"At assumed rho {rho} the indirect component is {expected:.6f}",p.stdout)
+        self.assertIn("ill-conditioned",p.stderr)
+
     def test_joint_counterfactuals(self):
         for r in read("joint").itertuples():
             markers=r.mediator.split("+")
@@ -202,6 +215,14 @@ class Commands(unittest.TestCase):
 
     @unittest.skipUnless(PANEL.exists(),"Prepare mediation records")
     def test_regeneration(self):
+        with (ROOT/"data/curated/studies/mediation-fit.tsv").open() as src:
+            expected=csv.reader(src,delimiter="\t")
+            actual=csv.reader(self.cli("calibrate").splitlines(),delimiter="\t")
+            self.assertEqual(next(expected),next(actual))
+            for ref,new in zip(expected,actual,strict=True):
+                self.assertEqual(ref[:8],new[:8])
+                np.testing.assert_allclose(list(map(unpack,ref[8:])),list(map(unpack,new[8:])),
+                                           rtol=1e-10,atol=1e-12)
         for command in ["sequential","joint","bridge","transport"]:
             self.assertEqual(self.cli(command),(DOC/f"mediation-{command}.csv").read_text())
 

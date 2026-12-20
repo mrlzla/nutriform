@@ -109,7 +109,7 @@ lake build nutriform
 .lake/build/bin/nutriform ir mediation sensitivity Bath lower_carb 28 nefa homa 0.3
 ```
 
-The first five arguments identify a row of [the single-marker table](mediation-sequential.csv). Use any residual correlation strictly between −1 and 1. The explorer and CLI reconstruct the sensitivity curve from the two rounded probe estimates.
+The first five arguments identify a row of [the single-marker table](mediation-sequential.csv). Use any residual correlation strictly between −1 and 1. Both the CLI and the offline explorer use the [packaged fit](../data/curated/studies/mediation-fit.tsv). Its six numeric fields ending in `_bits` preserve IEEE 754 binary64 values as unsigned decimal bit patterns. The residual standard deviation ratio comes directly from the fit. The rounded CSV probes are for comparison only. Near either boundary the denominator approaches zero, so extreme components can cancel to a small total even with full precision. The CLI warns above |ρ| = 0.99.
 
 To regenerate the research tables, use the Lean toolchain and Python with pandas, NumPy, requests and openpyxl. Original workbooks and participant files remain under the ignored `data/build/` directory. The clamp command refreshes its three aggregate files under `data/build/reports/`. The other reporting commands print CSV.
 
@@ -123,6 +123,8 @@ python3 -B scripts/prepare_mediation_clamp.py
 lake build
 lake test
 nf=.lake/build/bin/nutriform
+mkdir -p data/build/reports
+"$nf" ir mediation calibrate > data/build/reports/mediation-fit.tsv
 for task in sequential joint transport bridge ward; do
   "$nf" ir mediation "$task"
 done

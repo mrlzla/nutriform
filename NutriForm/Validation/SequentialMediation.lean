@@ -193,13 +193,45 @@ def fit (rows : Panel) : Option Fit := do
   guard (ratio.isFinite && ratio > 0)
   return ⟨alpha,reduced,b,ratio⟩
 
+/-- Aggregates required to evaluate the sensitivity curve without the panel. -/
+structure Curve where
+  a : Float
+  beta : Float
+  total : Float
+  residualRatio : Float
+
+def Fit.curve (f : Fit) : Curve := ⟨f.a,f.beta,f.total,f.residualRatio⟩
+
 /-- Under correlated structural errors, rho is an assumption. Its value
     cannot be estimated from the two observed regressions. -/
-def Fit.atRho (f : Fit) (rho : Float) : Option Float := do
+def Curve.atRho (f : Curve) (rho : Float) : Option Float := do
   guard (rho.abs < 1)
-  return f.a * (f.beta - rho*f.residualRatio/(1-rho*rho).sqrt)
+  let effect := f.a * (f.beta - rho*f.residualRatio/((1-rho)*(1+rho)).sqrt)
+  guard (effect.isFinite && (f.total-effect).isFinite)
+  return effect
 
-def Fit.tipping (f : Fit) := f.beta / (f.beta*f.beta + f.residualRatio*f.residualRatio).sqrt
+def Curve.tipping (f : Curve) := f.beta / (f.beta*f.beta + f.residualRatio*f.residualRatio).sqrt
+def Fit.atRho (f : Fit) := f.curve.atRho
+def Fit.tipping (f : Fit) := f.curve.tipping
+
+/-- Store the UInt64 bit patterns of binary64 values as unsigned decimal
+    integers. Lean's default decimal renderer rounds to six places. -/
+def modelHeader := "study\tcontrast\tday_m\tday_y\tmediator\toutcome\tactive\treference\toverlap_bits\ta_bits\tbeta_bits\ttotal_bits\tratio_bits\tse_bits"
+
+def encode (g : Group) (f : Fit) (support se : Float) : String :=
+  let n := g.rows.countP (·.active)
+  let bits := [support,f.a,f.beta,f.total,f.residualRatio,se].map (fun x => toString x.toBits)
+  String.intercalate "\t" (g.key.label.splitOn "," ++ [toString n,toString (g.rows.size-n)] ++ bits)
+
+def decode (fields : List String) : Option (Curve × Float × Float) := do
+  let [support,a,b,total,ratio,se] ← fields.mapM (fun t => do
+    let bits ← t.toNat?
+    guard (bits < 2^64)
+    let v := Float.ofBits bits.toUInt64
+    guard v.isFinite
+    return v) | none
+  guard (0 ≤ support && support ≤ 1 && ratio > 0 && se ≥ 0)
+  return (⟨a,b,total,ratio⟩,support,se)
 
 def jackknife (rows : Panel) : Option Vec := do
   let mut variance := Array.replicate 3 (0.0 : Float)
@@ -225,21 +257,27 @@ def overlap (xs : Panel) : Option Float := do
 
 def outHeader := "study,contrast,day_m,day_y,mediator,outcome,assigned_n,reference_n,used_active,used_reference,overlap,a,b,total,direct,indirect,se_total,se_direct,se_indirect,rho_zero,indirect_rho_minus_03,indirect_rho_plus_03"
 
-def report (gs : Array Group) : Option (Array String) := do
-  let mut lines := #[outHeader]
+def report (gs : Array Group) (calibrate : Bool) : Except String (Array String) := do
+  let mut lines := #[if calibrate then modelHeader else outHeader]
   for g in gs do
-    let f ← fit g.rows
-    let se ← jackknife g.rows
-    let n := g.rows.countP (·.active)
-    let info := s!"{g.key.label},{g.active},{g.roster-g.active},{n},{g.rows.size-n},{← overlap g.rows}"
-    let effects := s!"{f.a},{f.beta},{f.total},{f.direct},{f.indirect},{se[0]!},{se[1]!},{se[2]!}"
-    let sensitivity := s!"{f.tipping},{← f.atRho (-0.3)},{← f.atRho 0.3}"
-    lines := lines.push s!"{info},{effects},{sensitivity}"
+    let some f := fit g.rows | throw s!"{g.key.label}: regression failed, check rank and residual variation"
+    let some se := jackknife g.rows | throw s!"{g.key.label}: leave-one-out fit failed"
+    let some support := overlap g.rows | throw s!"{g.key.label}: missing comparison arm"
+    if calibrate then
+      lines := lines.push (encode g f support se[2]!)
+    else
+      let n := g.rows.countP (·.active)
+      let info := s!"{g.key.label},{g.active},{g.roster-g.active},{n},{g.rows.size-n},{support}"
+      let effects := s!"{f.a},{f.beta},{f.total},{f.direct},{f.indirect},{se[0]!},{se[1]!},{se[2]!}"
+      let some [lo,hi] := [(-0.3 : Float),0.3].mapM f.atRho | throw s!"{g.key.label}: invalid sensitivity"
+      lines := lines.push s!"{info},{effects},{f.tipping},{lo},{hi}"
   return lines
 
-def run : IO UInt32 := do
+def run (calibrate := false) : IO UInt32 := do
   let some data ← load | return 2
-  let some scores := report data | return 1
-  for s in scores do IO.println s
-  return 0
+  match report data calibrate with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok scores =>
+    for s in scores do IO.println s
+    return 0
 end NutriForm.Validation.SequentialMediation
