@@ -1,5 +1,5 @@
 {
-  "analysis_commit": "2281cc8b6d296f9d132b73116cb4f45c451e470d",
+  "analysis_commit": "1eda426b80684512366b84853eba1229aea0f5ba",
   "schema": 1,
   "questions": {
     "assumptions": "Tests apply to matched endpoints only. Narrative scope can be broader.",
@@ -4527,8 +4527,9 @@
       "docs/MEDIATION_PLAN.md": "93a740984905057e1b93dc74d10460b1fb76f802ee5a550ef62c6a7d19a374d0",
       "NutriForm/Validation/SequentialMediation.lean": "7a3c3e5ba641275eb24c7b26a868238353196be939612e8675bedc805aade3f4",
       "NutriForm/Validation/MediationTransport.lean": "096e1ce9449d13c3bf8003709e08c241616119b42f0be67dd0fab82791f842fc",
+      "NutriForm/Validation/MediationScreen.lean": "55069bf6e86c684de136281713007b37d7fe7fb71626b0a0a81b997ee1c67c9f",
       "scripts/prepare_mediation.py": "21008ca46ba7dee516306ca69e933c9e2264da9d71e185d65e7607fa98c4168e",
-      "scripts/mediation_screen.py": "a13ee01882f1e47b828f09d28c73a454681daeae2ac34d4162e1497b70ef50ff",
+      "scripts/mediation_screen.py": "f229e71e32199bdc8c5e99ba570b38b3764046c81ced7830d8f325bada9f2dfa",
       "scripts/mediation_papers.py": "dcfd1404e9b90f10efb7d0c4f48ca0a1a8125f97311ca636d47e3c7057ca0dc0",
       "scripts/prepare_paper_checks.py": "66e14358844031ed39d61fd987cf25fd81b74be805a0d550481462598baa36c9",
       "docs/mediation-sequential.csv": "4b9abb7c9b3436512c71619a344c07a45dab0a71dcf4982e39a54fe53d44009e",
