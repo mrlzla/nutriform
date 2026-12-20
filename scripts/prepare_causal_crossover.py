@@ -57,7 +57,7 @@ def measure(source, table, roster, study):
     return data[data.id.isin(roster.index)].copy()
 
 
-def endpoint_records(study):
+def linked_visits(study):
     upf = study == "UPF"
     with archive(study) as source:
         roster = read(source, "baseline").set_index("id")
@@ -127,6 +127,11 @@ def endpoint_records(study):
     if not upf:
         combined = combined.join((100 * scans.set_index(KEYS).bh_mrs_pdff).rename("liver_pdff_label_only"),
                                  how="outer", validate="1:1")
+    return roster, first, combined
+
+
+def endpoint_records(study):
+    roster, first, combined = linked_visits(study)
     a, b = DIETS[study]
     for endpoint in UNITS:
         if endpoint not in combined:

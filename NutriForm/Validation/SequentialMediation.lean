@@ -25,7 +25,9 @@ def Path.valid (k : Path) : Bool :=
   (match k.study with
    | "Bath" => ["lower_carb","lower_sugar"].contains k.contrast &&
        ((k.early == 7 && k.horizon == 28) || (k.early == 28 && k.horizon == 84))
-   | "Hall" => k.contrast == "lower_carb" && k.early == 7 && k.horizon == 14
+   | "Hall" => (k.contrast == "lower_carb" && k.early == 7 && k.horizon == 14) ||
+       (k.contrast == "sequence" && k.early == 14 && k.horizon == 28)
+   | "UPF" => k.contrast == "sequence" && k.early == 14 && k.horizon == 28
    | "Framingham" => k.contrast == "lower_carb" && k.early == 70 && k.horizon == 140
    | "Breakfast" => k.contrast == "fasting" && k.early == 7 && k.horizon == 42
    | "Edinburgh" => k.contrast == "exercise_first" && (k.early == 7 || k.early == 21) && k.horizon == 42

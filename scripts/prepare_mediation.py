@@ -145,9 +145,35 @@ def exercise():
                             r.weight_0,day,42,mediator,out)
 
 
+def sequences(study):
+    from prepare_causal_crossover import linked_visits, DIETS
+    base, first, assays = linked_visits(study)
+    active, control = DIETS[study]
+    for person, key in enumerate(base.index,1):
+        a = first.loc[key]
+        b = control if a==active else active
+        entry = assays.loc[(key,"BA")]
+        early = assays.loc[(key,a)]
+        end = assays.loc[(key,b)]
+        markers = {name:(entry[column],early[column]) for name,column in
+                   [("liver","liver_pdff"),("nefa","fasting_nefa"),
+                    ("insulin","fasting_insulin"),("peptide","fasting_c_peptide")]}
+        # Reject the split-date insulin/C-peptide pair. Never replace a
+        # missing assay with a value from a different study period.
+        if pd.notna(early.fasting_homa_ir) and pd.notna(entry.fasting_homa_ir):
+            markers["ci_ratio"] = (entry.fasting_c_peptide/entry.fasting_insulin,
+                                   early.fasting_c_peptide/early.fasting_insulin)
+        else:
+            markers["ci_ratio"] = (None,None)
+        y = {"homa":(entry.fasting_glucose,end.fasting_glucose,
+                     entry.fasting_insulin,end.fasting_insulin)}
+        yield from rows("Hall" if study=="LCLF" else "UPF","sequence",person,
+                        a==active,base.loc[key,"weight"],14,28,markers,y)
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
-    frame=pd.DataFrame([*breakfast(),*nih(),*hengist(),*fs(),*exercise()],columns=HEADER)
+    frame=pd.DataFrame([*breakfast(),*nih(),*hengist(),*fs(),*exercise(),*sequences("UPF"),*sequences("LCLF")],columns=HEADER)
     require(not frame.duplicated(HEADER[:3]+HEADER[4:8]).any(), "Duplicate pathway")
     require(frame.day_m.lt(frame.day_y).all(),"Non-sequential records")
     frame.to_csv(OUT/"panel.tsv",sep="\t",index=False,na_rep="NA",float_format="%.9f")
