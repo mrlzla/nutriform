@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Mediation analysis</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:35px 5%;font:16px/1.53 system-ui;background:#faf9f5;color:#183636}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p,footer{color:#486164;max-width:86ch;margin:8px 0 16px}
+h2{font-size:20px;margin:12px 0 0}section{border-top:1px solid #bfd0ca;margin:18px 0;padding-top:6px}
+nav,.pick,.key{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:170px;max-width:100%;font-size:13px;font-weight:600}select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+aside{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;margin:18px 0;color:#693f19}
+label[hidden]{display:none}footer{font-size:13px;margin:20px auto;color:#52655e}a{color:#006358}
+#controls{margin-top:16px}
+#window{display:flex;justify-content:space-between;font-size:12px;margin:10px 0;color:#44615d}
+input{accent-color:#057765;width:100%;margin:12px 0 0}
+#scale{padding:16px;background:#edf3ef;border-radius:6px;margin:16px 0}
+output{color:#006158;font-variant-numeric:tabular-nums;font-weight:650}
+.trace{display:grid;grid-template-columns:145px 1fr 74px;font-size:14px;align-items:center;margin-bottom:9px}
+.trace b{font-variant-numeric:tabular-nums;text-align:right}.lane{position:relative;background:#eef0ec;height:21px}
+.lane:after{position:absolute;height:100%;left:50%;border-left:1px solid #536963;content:''}
+.lane i{position:absolute;top:3px;height:15px}
+@media(max-width:600px){body{padding:18px 4%}table,button,select{font-size:13px}.trace{grid-template-columns:100px 1fr 54px;font-size:12px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; SEQUENTIAL MEASUREMENTS</small>
+<h1>What might explain a treatment effect?</h1>
+<p>Randomization assigns the intervention. How much of its effect travels through an earlier measurement depends on additional assumptions.</p>
+<nav aria-label="Analysis"></nav>
+<div id="controls">
+<label>Study · intermediate measurement → later outcome<select id="path"></select></label>
+<div id="scale">
+<label for="rho">Assumed residual correlation (ρ) &nbsp; <output id="display"></output></label>
+<input id="rho" type="range" min="-0.8" max="0.8" step="0.01" value="0">
+<div id="window"><span>−0.80</span><span>0 · default</span><span>+0.80</span></div>
+<p>Move the slider to vary the assumed correlation between unmeasured influences on the intermediate measurement and on the outcome. The total effect stays fixed.</p>
+</div></div>
+<article aria-live="polite"></article>
+<footer>These exploratory models cannot establish a personal treatment effect. <a href="https://github.com/mrlzla/nutriform/blob/main/docs/MEDIATION.md">Methods, sources and limitations</a></footer>
+</main>
+<script>
+const data=__DATA__, $=q=>document.querySelector(q), f=x=>Number(x).toFixed(3);
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const table=(heads,rows)=>'<div class="scroller"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const part=(head,note,body)=>'<section><h2>'+head+'</h2><p>'+note+'</p>'+body+'</section>';
+const labels={homa:'HOMA1-IR',glucose:'Glucose',nefa:'NEFA',lpir:'LP-IR',insulin:'Insulin',peptide:'C-peptide',ci_ratio:'C-peptide / insulin',leptin:'Leptin',bcaa:'BCAA',weight:'Weight change',fat:'Fat change',liver:'Liver fat',tg:'Triglycerides',hdl:'HDL',activity:'Activity energy',session_fat:'First-session lipid use',peak_fat:'Peak fat use',cgm_cv:'Glucose CV',cgm_peak:'Glucose peak',cgm_mean:'Mean glucose',matsuda:'Matsuda',ogis:'OGIS',adipose_si:'Adipose sensitivity',adipose_glut4:'Adipose GLUT4',adipose_hsl:'Adipose HSL',muscle_pdk4:'Muscle PDK4',muscle_glut4:'Muscle GLUT4',waist:'Waist'};
+const label=s=>s.split('+').map(k=>labels[k]||k.replaceAll('_',' ')).join(' + ');
+const study=r=>(r.study==='Hall'?'NIH':r.study)+(r.contrast==='lower_sugar'?' · sugar':r.contrast==='sequence'?' · order':'');
+const desc=r=>study(r)+' · '+label(r.mediator)+' → '+label(r.outcome)+' · days '+r.day_m+' → '+r.day_y;
+const pct=v=>(100*v).toFixed(0)+'%';
+const signed=x=>(x>0?'+':'')+f(x);
+const tests={lower_carb:'Lower-carbohydrate diet minus the study comparator',lower_sugar:'Lower free sugar minus moderate sugar',exercise_first:'Exercise before carbohydrate minus carbohydrate before exercise',fasting:'Morning fasting minus breakfast',sequence:'Randomized sequence effect including the switch to the opposite menu'};
+let page=0;
+const selector=$('#path');
+data.sequential.forEach((r,i)=>{
+ selector.add(new Option(desc(r),String(i)));
+ if(r.study==='Bath'&&r.contrast==='lower_carb'&&r.mediator==='nefa'&&r.outcome==='homa')selector.selectedIndex=i;
+});
+function decomposition(r,rho){
+ const a=+r.total;
+ const factor=(r.indirect_rho_minus_03-r.indirect_rho_plus_03)*Math.sqrt(.91)/.6;
+ const indirect=+r.indirect-factor*rho/Math.sqrt(1-rho*rho);
+ const values=[a,a-indirect,indirect],labels=['Total','Direct','Through marker'],colors=['#64798b','#c37c42','#027463'];
+ const width=Math.max(.001,Math.abs(a),Math.abs(+r.indirect)+4*Math.abs(factor)/3,Math.abs(a-r.indirect)+4*Math.abs(factor)/3);
+ const bars=values.map((v,i)=>'<div class="trace"><span>'+labels[i]+'</span><div class="lane"><i style="background:'+colors[i]+';left:'+(50+Math.min(0,v)*47/width)+'%;width:'+Math.abs(v)*47/width+'%"></i></div><b>'+signed(v)+'</b></div>').join('');
+ const overlap=+r.overlap;
+ const note=overlap===0?'The observed arm ranges do not overlap. The decomposition relies on extrapolation.':overlap<.5?'The observed ranges have limited overlap. Interpret the split cautiously.':'Range overlap alone cannot establish that the comparison is unbiased.';
+ return part('Estimated difference in log change',tests[r.contrast]+'. Positive values indicate a higher outcome in the active arm, conditional on the fitted model.',
+ bars+'<aside>'+note+' The slope reaches zero at ρ = '+f(r.rho_zero)+'.</aside>')+
+ part('Matched records at ρ = 0','The standard error comes from deleting one participant at a time within each arm. The two counts show how many people had complete records in each released group.',
+ table(['Active','Control','Common range','Indirect','Indirect SE'],[[r.used_active+' / '+r.assigned_n,r.used_reference+' / '+r.reference_n,pct(r.overlap),signed(+r.indirect),f(r.se_indirect)]]));
+}
+function render(){
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(page===i)));
+ $('#controls').hidden=page!==0;
+ const rho=+$('#rho').value;
+ $('#display').textContent=rho.toFixed(2);
+ let html='';
+ if(page===0)html=decomposition(data.sequential[+selector.value],rho);
+ if(page===1){
+  const rs=data.transport.filter(r=>r.outcome==='homa');
+  const summary=rs=>table(['Test','Marker','People','Carry','Baseline','Updated','Gain ± SE'],rs.map(r=>[r.test,label(r.mediator),r.test_n,f(r.carry_mae),f(r.baseline_mae),f(r.updated_mae),signed(+r.mae_gain)+' ± '+f(r.paired_se)]));
+  html=part('HOMA1-IR on a new diet trial','Mean absolute errors of log changes. The baseline uses assignment and starting measurements. The update adds the measured intermediate. A positive gain favors updating.',summary(rs))+
+  part('Did the estimated group effect transfer?','A separate comparison against the adjusted total in the excluded study. The update uses the assignment difference in the early marker from that study.',
+  table(['Test','Marker','Observed total','Baseline','Updated'],rs.map(r=>[r.test,label(r.mediator),signed(+r.observed_total),signed(+r.baseline_total),signed(+r.updated_total)])))+
+  '<aside>These tests score observed responses and treatment contrasts. The true indirect effect cannot be observed in the test study.</aside>';
+ }else if(page===2){
+  const rs=data.joint.filter(r=>r.interaction==='true');
+  html=part('Move the marker panel together','The active and control columns hold different assignments fixed while shifting the marker distribution. Some comparisons require extrapolation, especially NIH glucose monitoring and Bath weight changes. The last column gives the estimate when both arms share slopes.',
+  table(['Study and pathway','People','Active','Control','Shared slope'],rs.map(r=>{
+   const other=data.joint.find(v=>v.interaction==='false'&&desc(v)===desc(r));
+   return [desc(r),Number(r.active)+Number(r.control),f(r.indirect_active),f(r.indirect_control),f(other.indirect_active)];
+  })))+'<aside>Each row uses the same people across all markers in the panel. Separate single-marker estimates do not add up to a joint effect.</aside>';
+ }else if(page===3){
+  html=part('Early intake during inpatient feeding','Intake is averaged over days 1–7. The intervals are nominal 95% participant bootstrap intervals. The last column shows how much adding intake reduced prediction error on held-out people.',
+   table(['Trial','Outcome','Total','Indirect','Interval','RMSE drop'],data.ward.filter(r=>r.visit_window==='period_one').map(r=>[r.study,label(r.endpoint),f(r.adjusted_total),f(r.indirect),f(r.indirect_lo)+' to '+f(r.indirect_hi),Number(r.loo_rmse_gain_percent).toFixed(1)+'%'])))+
+   '<aside>Weight is change in kg between days 8 and 14. These trials compare different diets. There is no second-period exposure in this test.</aside>';
+ }else if(page===4){
+  const rows=data.clamp.filter(r=>r.split==='participant_and_later_window');
+  html=part('Later clamp sensitivity after surgery','Mean absolute errors on the study’s clamp M scale. The models learn on earlier visits from other people. The all-positive comparison restores a near-zero baseline M value.',
+  table(['Panel','Later week','People','Prior clamps','Add markers'],rows.filter(r=>r.model==='prior_M').map(r=>{
+   const s=rows.find(v=>v.sample===r.sample&&v.test_outcome_week===r.test_outcome_week&&v.model==='prior_M_plus_both_markers');
+   return [label(r.sample),r.test_outcome_week,r.n_test,f(r.mae),f(s.mae)];
+  })))+
+  '<aside>The blood panel uses circulating fatty acids and insulin. The muscle panel uses DAG and ceramide. Everyone underwent surgery, so this test cannot identify an effect of surgery mediated by these markers.</aside>';
+ }
+ $('article').innerHTML=html;
+}
+['Pathway sensitivity','Excluded studies','Joint shifts','Energy intake','Surgery'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{page=i;render()};$('nav').append(b);
+});
+selector.onchange=render;$('#rho').oninput=render;render();
+</script>
+</html>
