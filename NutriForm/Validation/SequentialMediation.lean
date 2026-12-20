@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.RegressionCheck
 public import NutriForm.Validation.Sensitivity
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
@@ -209,7 +210,7 @@ def Fit.forecast (f : Fit) (x : Baseline) (active : Bool) (measured : Option Flo
   guard result.isFinite
   return result
 
-def fit (rows : Panel) : Option Fit := do
+def candidate (rows : Panel) : Option Fit := do
   guard (rows.size ≥ 7 && rows.any (·.active) && rows.any (!·.active))
   let xs := rows.map fun r => design r.x r.active
   let m := rows.map Case.m
@@ -225,6 +226,53 @@ def fit (rows : Panel) : Option Fit := do
   let ratio := (dot e e / s).sqrt
   guard (ratio.isFinite && ratio > 0)
   return ⟨alpha,reduced,b,ratio⟩
+
+/-- Reconstruct the coefficients of Y ~ X + M in the original coordinates.
+    The residualized slope is the final coefficient, not a separate design. -/
+def Fit.outcome (f : Fit) : Vec :=
+  (f.reduced.zipWith (fun theta a => theta - f.beta*a) f.mediator).push f.beta
+
+structure Evidence (f : Fit) where
+  mediator : Regression.Certificate f.mediator.size
+  reduced : Regression.Certificate f.reduced.size
+  outcome : Regression.Certificate f.outcome.size
+
+def checkFit (rows : Panel) (f : Fit) : Option (Evidence f) := do
+  let xs := rows.map fun r => design r.x r.active
+  let full := rows.map fun r => (design r.x r.active).push r.m
+  let y := rows.map Case.change
+  let mediator ← Regression.verify xs (rows.map Case.m) f.mediator
+  let reduced ← Regression.verify xs y f.reduced
+  let outcome ← Regression.verify full y f.outcome
+  return ⟨mediator,reduced,outcome⟩
+
+def fit (rows : Panel) : Option Fit := do
+  let f ← candidate rows
+  let _ ← checkFit rows f
+  return f
+
+def certificateHeader := "study,contrast,day_m,day_y,mediator,outcome,model,rows,columns,coefficient,fitted_bits,error_1e18"
+
+def certificateRows (g : Group) (name : String) (values : Vec)
+    (c : Regression.Certificate values.size) : List String :=
+  (List.finRange values.size).map fun i =>
+    s!"{g.key.label},{name},{g.rows.size},{values.size},{i.val},{values[i.val].toBits},{c.units i}"
+
+def certificates : IO UInt32 := do
+  let some groups ← load | return 2
+  let mut lines := #[certificateHeader]
+  for g in groups do
+    let some f := candidate g.rows | do
+      IO.eprintln s!"{g.key.label}: regression failed before certification"
+      return 1
+    let some cert := checkFit g.rows f | do
+      IO.eprintln s!"{g.key.label}: could not certify a unique optimum and errors ≤ 1e-8"
+      return 1
+    lines := lines ++ (certificateRows g "mediator" f.mediator cert.mediator ++
+      certificateRows g "reduced" f.reduced cert.reduced ++
+      certificateRows g "outcome" f.outcome cert.outcome).toArray
+  for line in lines do IO.println line
+  return 0
 
 /-- Aggregates required to evaluate the sensitivity curve without the panel. -/
 structure Curve where
@@ -290,7 +338,7 @@ def outHeader := "study,contrast,day_m,day_y,mediator,outcome,assigned_n,referen
 def report (gs : Array Group) (calibrate : Bool) : Except String (Array String) := do
   let mut lines := #[if calibrate then modelHeader else outHeader]
   for g in gs do
-    let some f := fit g.rows | throw s!"{g.key.label}: regression failed, check rank and residual variation"
+    let some f := fit g.rows | throw s!"{g.key.label}: regression or coefficient certification failed, check rank, residual variation and the 1e-8 error limit"
     let some se := jackknife g.rows | throw s!"{g.key.label}: leave-one-out fit failed"
     let some support := overlap g.rows | throw s!"{g.key.label}: missing comparison arm"
     if calibrate then

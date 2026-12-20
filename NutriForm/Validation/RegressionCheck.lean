@@ -8,14 +8,13 @@ public import NutriForm.Statistics
 @[expose] public section
 namespace NutriForm.Validation.Regression
 
-/-- Cache the entries, especially Gram entries reused in the inverse check. -/
-def materialize {n : Nat} {α : Type} (f : Fin n → α) : Fin n → α :=
-  let v := Vector.ofFn f
-  fun i => v[i.val]
+/-- Use a vector for storage before projecting entries. Returning a bare
+    function from a cache builder can recompute the vector at every lookup. -/
+def view {n : Nat} {α : Type} (v : Vector α n) (i : Fin n) : α := v[i.val]
 
-theorem materialize_eq {n : Nat} {α : Type} (f : Fin n → α) : materialize f = f := by
+theorem view_eq {n : Nat} {α : Type} (f : Fin n → α) : view (Vector.ofFn f) = f := by
   funext i
-  simp [materialize]
+  simp [view]
 
 structure Certificate (n : Nat) where
   optimum : Vec n
@@ -39,15 +38,17 @@ instance {n : Nat} (b : Vec n) (c : Certificate n) : Decidable (enclosed b c) :=
 def certify {m n : Nat} (x : Mat m n) (y : Vec m) (candidate : Vec n) :
     Option (Certificate n) := do
   guard (0 < n && n ≤ m)
-  let g := materialize fun i => materialize (gram x i)
+  let table := Vector.ofFn fun i => Vector.ofFn (gram x i)
+  let g := fun i => view (view table i)
   let w ← propose g
   guard (inverse g w)
-  let target := materialize (rhs x y)
-  let beta := materialize fun i => dot (w i) target
+  let target := Vector.ofFn (rhs x y)
+  let solution := Vector.ofFn fun i => dot (w i) (view target)
+  let beta := view solution
   guard (normal x y beta)
-  let units := materialize fun i =>
+  let units := Vector.ofFn fun i =>
     ((candidate i - beta i).abs * 1000000000000000000).ceil.toNat
-  let c : Certificate n := ⟨beta,units⟩
+  let c : Certificate n := ⟨beta,view units⟩
   guard (enclosed candidate c)
   return c
 
@@ -77,10 +78,13 @@ instance (xs : Array (Array Float)) (y b : Array Float) (p : Problem xs.size b.s
     any missing or nonfinite value, even if its placeholder happened to fit. -/
 def readProblem (xs : Array (Array Float)) (y b : Array Float) :
     Option (Problem xs.size b.size) := do
-  let read (v : Array Float) (n : Nat) : Vec n :=
-    materialize fun i => (entry v i.val).getD 0
+  let read (v : Array Float) (n : Nat) : Vector Rat n :=
+    Vector.ofFn fun i => (entry v i.val).getD 0
+  let rows := Vector.ofFn fun i : Fin xs.size => read xs[i.val] b.size
+  let yv := read y xs.size
+  let bv := read b b.size
   let p : Problem xs.size b.size :=
-    ⟨materialize (fun i => read xs[i.val] b.size), read y xs.size, read b b.size⟩
+    ⟨fun i => view (view rows i), view yv, view bv⟩
   guard (faithful xs y b p)
   return p
 

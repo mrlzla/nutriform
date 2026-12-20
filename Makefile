@@ -31,6 +31,7 @@ check-mediation: build
 		test -s "data/build/$$file" || { echo "Missing $$file. Run make prepare-mediation first." >&2; exit 1; }; \
 	done
 	$(PYTHON) -B -m unittest discover -s scripts -p 'test_mediation.py' -v
+	$(PYTHON) -B -m unittest discover -s scripts -p 'test_regression.py' -v
 	$(PYTHON) -B scripts/mediation_report.py
 	cmp docs/mediation.html data/build/mediation.html
 

@@ -29,7 +29,7 @@ theorem certify_sound {m n : Nat} {x : Mat m n} {y : Vec m} {b : Vec n}
     {c : Certificate n} (h : certify x y b = some c) : accurate x y b c := by
   simp only [certify, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
   obtain ⟨_,_,w,_,_,inv,_,sol,_,err,rfl⟩ := h
-  have hw : inverse (gram x) w := by simpa only [materialize_eq] using passed inv
+  have hw : inverse (gram x) w := by simpa only [view_eq] using passed inv
   refine ⟨optimal (passed sol) hw, ?_⟩
   intro i
   have bounds := passed err i
