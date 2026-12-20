@@ -1,5 +1,5 @@
 {
-  "analysis_commit": "1eda426b80684512366b84853eba1229aea0f5ba",
+  "analysis_commit": "5ca921b7a80bd72049e0d908763fda75eec0ca65",
   "schema": 1,
   "questions": {
     "assumptions": "Tests apply to matched endpoints only. Narrative scope can be broader.",
@@ -4524,12 +4524,14 @@
       "data/curated/studies/mediation-paths.tsv": "97267af4e8f6a9b58694a7f0a5a62ee1ddce224c91613b96a6e883a0967ee9ac",
       "data/curated/studies/mediation-replication.tsv": "a21259f2f1d93613397fac5d1acc5eb13653c5fb44838869cca8df904bc8f9ad",
       "data/curated/studies/mediation-fit.tsv": "657cc022407e0f9f5c844c13d63a2d2f1381b7859730324c9271ecb1ad66e6e3",
-      "docs/MEDIATION_PLAN.md": "93a740984905057e1b93dc74d10460b1fb76f802ee5a550ef62c6a7d19a374d0",
+      "docs/MEDIATION_PLAN.md": "841e96f4a2d3a7dae85fd6bf3deccc053f82ec07e27ccfe41d1660663327df9f",
       "NutriForm/Validation/SequentialMediation.lean": "7a3c3e5ba641275eb24c7b26a868238353196be939612e8675bedc805aade3f4",
       "NutriForm/Validation/MediationTransport.lean": "096e1ce9449d13c3bf8003709e08c241616119b42f0be67dd0fab82791f842fc",
-      "NutriForm/Validation/MediationScreen.lean": "55069bf6e86c684de136281713007b37d7fe7fb71626b0a0a81b997ee1c67c9f",
+      "NutriForm/Validation/MediationScreen.lean": "02f123632c1d9a4e5de63c3c485d7a1602bc92fcad4222484c6f41b78ab2d858",
+      "NutriForm/Records.lean": "7614207b10238d86d7900e5b3504170731fefc83b86f436bcca7bbc0db305b7b",
       "scripts/prepare_mediation.py": "21008ca46ba7dee516306ca69e933c9e2264da9d71e185d65e7607fa98c4168e",
       "scripts/mediation_screen.py": "f229e71e32199bdc8c5e99ba570b38b3764046c81ced7830d8f325bada9f2dfa",
+      "scripts/mediation_power.py": "a19a2449a0ad7ab2a13bc0b5472150c832962c6ae64462c9ca16d1614a736912",
       "scripts/mediation_papers.py": "dcfd1404e9b90f10efb7d0c4f48ca0a1a8125f97311ca636d47e3c7057ca0dc0",
       "scripts/prepare_paper_checks.py": "66e14358844031ed39d61fd987cf25fd81b74be805a0d550481462598baa36c9",
       "docs/mediation-sequential.csv": "4b9abb7c9b3436512c71619a344c07a45dab0a71dcf4982e39a54fe53d44009e",
