@@ -38,6 +38,8 @@ The [meal template](../examples/synthetic-meals.tsv) has one row per eligible lo
 | `bolus` | Already recorded bolus units in the preceding hour up to the meal, or `NA` |
 | `change`, `peak` | Mean and highest recorded glucose in the next 120 minutes, each minus `pre`, in mg/dL |
 
+Both forecast modes check that `pre`, `pre − trend`, `pre + change` and `pre + peak` are positive and at most 600 mg/dL when available. They require peak ≥ change, sleep in (0, 16] hours and recorded bolus in [0, 40] units. Reported carbohydrate above 250 g triggers a units warning. Amounts above 1,300 g exceed the prepared panel maximum and are rejected. These are input checks for this dataset. They do not define clinical targets, and forecasts remain unconstrained.
+
 This is a research forecast of signed changes. The two targets have separate fits and may disagree. The tool flags a peak below the predicted mean. The band is omitted for a first meal. The outputs do not establish clinical thresholds or support insulin dosing. The peak and mean have different noise and scale. Their errors do not tell us which causes long-term disease.
 
 ### Daily history

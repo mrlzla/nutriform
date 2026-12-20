@@ -2,6 +2,34 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## What is verified
+
+The claim checker, Hall argument, glucose bounds and finite menu search have proofs about their executable definitions under explicit assumptions. The personal forecasts, cohort regressions and mediation estimates use floating-point arithmetic. We test those calculations against independent numerical implementations and held-out observations. The proof audit gives no guarantee about their numerical accuracy, causal interpretation or clinical usefulness.
+
+## Build and reproduce
+
+Use the pinned Lean toolchain. From a fresh checkout with Elan installed, run
+
+```sh
+lake exe cache get
+make build
+.lake/build/bin/nutriform --help
+.lake/build/bin/nutriform personal forecast examples/synthetic-meals.tsv
+```
+
+The compiled program runs without Python. Packaged forecasts and sensitivity queries use the committed data. Rebuilding participant panels requires separate downloads and Python preprocessing. For tests, use Python 3.12 in a virtual environment outside this checkout.
+
+```sh
+python3.12 -m venv ../nutriform-venv
+. ../nutriform-venv/bin/activate
+python -m pip install -r requirements.txt
+make test
+```
+
+CI runs these tests on a clean checkout. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. Other study pipelines have their own preparation instructions in the linked reports.
+
+The Lake binary locates `data/` from its installed path. A relocated binary can use `NUTRIFORM_DATA_ROOT=/absolute/path/to/data`. Relative input paths resolve from your current directory. Lean exports go to `data/build/reports/` by default, or to `NUTRIFORM_REPORT_DIR`. Commands that print CSV still write to standard output. Review generated files before updating published snapshots in `docs/`.
+
 ## Causal mediation and later insulin sensitivity
 
 [Sequential measurements and study exclusions](docs/MEDIATION.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mediation.html) · [Surgery clamp follow-up](docs/MEDIATION_CLAMP.md)
@@ -194,8 +222,6 @@ lake exe nutriform claims validate
 **[Sugar, processing and adaptation results](docs/TRANSFER.md)** · The new opt-in pathways improve selected liver-fat and glucose-peak predictions. The juice insulin-sensitivity comparison barely changes. Run `python3 scripts/transfer_report.py` to build the offline scorecard in `data/build/sugar-transfer.html` and the underlying CSV. All model calculations run in Lean.
 
 **[Validation report](docs/VALIDATION.md)** · The fitted settings improved one held-out metric but performed worse under leave-one-study-out testing. The original model remains the default. The report separates liver fat, insulin sensitivity and post-meal responses.
-
-In the surrounding math workspace, run `source ./lean-env.zsh` from the parent directory before `cd nutriform` if Lake is missing from your PATH. A standalone checkout uses the pinned `lean-toolchain`. The core runs without Python.
 
 | Try after `lake exe nutriform` | What it checks |
 |---|---|

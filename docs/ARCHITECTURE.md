@@ -2,7 +2,21 @@
 
 The [claim evaluation layer](CLAIMS.md) adds evidence requirements, cross-study comparisons and an offline explorer of the seven questions.
 
-**NutriForm checks health claims against explicit study comparisons, mathematical models and assumptions.** Lean owns the definitions, executable decisions and correctness proofs. Python is optional and confined to source preprocessing and auxiliary scripts.
+NutriForm separates formally checked implications from empirical estimates. Both run in Lean. Each needs a different kind of evidence.
+
+| Layer | What a successful check establishes | Limits |
+|---|---|---|
+| Exact rules | The kernel checks theorems about executable definitions for the claim checker, Hall argument, glucose bounds and finite menu search. | The stated assumptions, study scope and transcribed measurements still require review. |
+| Model algebra | [MediationProofs](../NutriForm/Validation/MediationProofs.lean) proves identities for rational linear models, including preservation of the total under slope reassignment. | These identities do not verify the [floating-point estimator](../NutriForm/Validation/SequentialMediation.lean), its input data or causal assumptions. |
+| Numerical analysis | Regression tests compare selected fits, forecasts, jackknife estimates and study exclusions with independent calculations. | Passing tests cover the cases exercised. Prediction on a held-out cohort cannot by itself identify a causal pathway. |
+
+The axiom audit counts declarations in imported NutriForm modules and checks their dependencies. Its count includes definitions. It is not a measure of theorem coverage.
+
+### Data and computation
+
+The native executable uses packaged coefficients for local replay and sensitivity. Expensive validation fits are evaluated on demand. [Paths](../NutriForm/Paths.lean) resolves application data independently of user-specified input paths. Python prepares external data, performs numerical cross-checks and builds standalone reports. The [build instructions](../README.md#build-and-reproduce) distinguish clean-checkout tests from cohort replication.
+
+For sequential mediation, the [study registry](../data/curated/studies/mediation-paths.tsv) defines the visit pairs and transformations. Lean checks the panel before fitting. [Statistics](../NutriForm/Statistics.lean) supplies a shared mean, stratified jackknife variance component and a scaled QR solver with two orthogonalization passes. Each fit must have independent design columns at the specified tolerance. A failed pathway stops publication of the table and identifies the affected group. The [packaged parameters](../data/curated/studies/mediation-fit.tsv) retain full binary64 precision for sensitivity calculations. The rounded CSV is a display artifact.
 
 The first complete argument asks whether a person must cut dietary carbohydrate to lose body fat. The checked version concerns reported mean fat loss under a controlled energy cut. [Hall 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4603544/) supplies a counterexample at that scope. Translating a reported arm mean into an underlying biological quantity requires additional assumptions. [Hall analysis and proof guide](HALL.md)
 
@@ -65,7 +79,10 @@ flowchart TD
     Verdict --> Findings
     Identify --> Findings
     Optimize --> Findings
-    Findings --> Audit["Lean kernel and dependency audit"]
+    Findings --> Audit["Kernel checks for stated theorems"]
+    Source --> Panels["Prepared participant panels"]
+    Panels --> Estimates["Floating-point estimates"]
+    Estimates --> CrossChecks["Numerical checks and cohort exclusions"]
 ```
 
 There are three distinct levels of conclusion.
@@ -125,7 +142,7 @@ Ratio measures have a null of one. Signed differences have a null of zero. Absol
 
 `assess_correct` proves that any successful verdict meets `Verdict.Means` for the chosen `Compatible` predicate. Entailed means a nonempty set entirely at or above the threshold. Refuted means a nonempty set strictly below it. Undetermined requires witnesses on both sides. Inconsistent means the set is empty. A missing interval, mismatched scope, negative error, invalid record or inappropriate design gives a separate error. None is evidence for the opposite claim.
 
-The CLI exits 0 for an evaluated query, including a refuted or undetermined claim, 1 for an evidence gap or invalid physical assumptions, and 2 for usage errors. The `claims` command distinguishes computed comparisons from editorial scope notes.
+For claim queries, exit 0 includes refuted and undetermined claims. Exit 1 indicates an evidence gap or invalid assumptions, and exit 2 indicates a usage error. Research commands also use 1 for failed fitting or invalid model files and 2 for missing or malformed input. Check diagnostics for the specific reason.
 
 ### Necessity is a universal implication
 
@@ -177,7 +194,7 @@ Under the stipulated 4/9/4 kcal/g model, reducing fat at fixed energy requires a
 
 - `lean-toolchain` and `lake-manifest.json` pin the Lean and Mathlib versions. [NutriForm.lean](../NutriForm.lean) imports the findings and checks axiom dependencies of exported declarations in those modules. Only `propext`, `Classical.choice` and `Quot.sound` are permitted. Add every finding to the import graph.
 - [Tests.lean](../Tests.lean) checks exact boundaries, all topics, record validity, unique IDs, missing comparisons, invalid queries and earlier glucose behavior. Source parsing, the native CLI, labels and scientific relevance remain outside the proof kernel.
-- The optional [source inspector](../scripts/inspect_sources.py) emits deterministic JSON with status, IDs and SHA-256 hashes. Run `python3 -B -m unittest discover -s scripts -v` and `python3 scripts/inspect_sources.py`. The latter exits nonzero for invalid input. Five pre-existing PMC payloads are server errors. They were excluded from evidence. The Hall tables were checked in the published article.
+- The optional [source inspector](../scripts/inspect_sources.py) reads local files ending in `.pubmed.xml` or `.pmc.xml`. Use `python3 scripts/inspect_sources.py --source-dir /path/to/snapshots` with your own saved XML. Its default directory, `data/raw/pubmed/`, is ignored by Git and absent from a fresh checkout. The command reports IDs, hashes and status, and returns a nonzero exit code for missing or invalid input.
 - The local Hall 2015 PubMed abstract has SHA-256 `17b187262d63929c3f1786c2159f10455ef2a8c9a4f972ec61fd49814b06ed11`. External source links and table locators document the other inputs. Rebuilding the proofs reuses the transcribed data. It does not retrieve or certify the papers.
 - Before a result can be described as reviewed, a curator should verify the full paper, study registration where available, corrections, endpoint direction, enrollment, missing observations, uncertainty and risk of bias. Record the reviewer, date, snapshot hash and locator. The current package has no automated publication gate.
 
