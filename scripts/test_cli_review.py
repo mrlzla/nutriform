@@ -29,6 +29,21 @@ class CommandTests(unittest.TestCase):
                 self.assertEqual(missing.returncode, 2)
                 self.assertIn("NUTRIFORM_DATA_ROOT", missing.stderr)
 
+    def test_bad_packaged_model(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / "curated/studies"
+            folder.mkdir(parents=True)
+            for args, name in [(["personal"], "personal-glucose.tsv"),
+                               (["personal", "hierarchy"], "hier-bands.tsv")]:
+                path = folder / name
+                path.write_text("invalid\nx\ny\n")
+                p = subprocess.run([BIN, *args, "forecast", "input.tsv"], cwd=work,
+                                   env=dict(os.environ, NUTRIFORM_DATA_ROOT=work),
+                                   text=True, capture_output=True)
+                self.assertEqual(p.returncode, 1)
+                self.assertIn(f"{path}:1:", p.stderr)
+                self.assertFalse(p.stdout)
+
     def test_forecast_diagnostics(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "meals.tsv"

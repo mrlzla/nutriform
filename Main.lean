@@ -846,9 +846,26 @@ def dispatch (args : List String) : IO UInt32 := do
     hall e
   | _ => invalid
 
+/-- Preserve streaming for large CSVs. Only add a fallback if the command
+    returned a failure code without writing to either stream. -/
+private def monitor (stream : IO.FS.Stream) (wrote : IO.Ref Bool) : IO.FS.Stream :=
+  { stream with
+    putStr := fun s => do wrote.set true; stream.putStr s
+    write := fun bytes => do wrote.set true; stream.write bytes }
+
 def main (args : List String) : IO UInt32 := do
   try
-    dispatch args
+    let wrote ← IO.mkRef false
+    let out := monitor (← IO.getStdout) wrote
+    let err := monitor (← IO.getStderr) wrote
+    let code ← IO.withStdout out (IO.withStderr err (dispatch args))
+    if code != 0 && !(← wrote.get) then
+      let command := args.headD "demo"
+      if code == 2 then
+        IO.eprintln s!"nutriform {command}: invalid arguments or missing input. Check --help and NUTRIFORM_DATA_ROOT."
+      else
+        IO.eprintln s!"nutriform {command}: evaluation failed. Check assumptions, model files and data coverage."
+    return code
   catch err =>
     IO.eprintln s!"nutriform: {err}"
     return 2

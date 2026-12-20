@@ -131,10 +131,12 @@ def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Missing packaged model. Check NUTRIFORM_DATA_ROOT."
     return 2
-  let [h,s,t] ← fileLines file | return 1
-  unless h == modelHeader do return 1
-  let some avg := parseFit .average s | return 1
-  let some peak := parseFit .peak t | return 1
+  let [h,s,t] ← fileLines file | do
+    IO.eprintln s!"{file}: expected a header and two fitted models"
+    return 1
+  unless h == modelHeader do IO.eprintln s!"{file}:1: unexpected model columns"; return 1
+  let some avg := parseFit .average s | do IO.eprintln s!"{file}:2: invalid mean model"; return 1
+  let some peak := parseFit .peak t | do IO.eprintln s!"{file}:3: invalid peak model"; return 1
   if alternatives then return ← MealOptions.run path avg peak
   let some records ← MealInput.read path | return 2
   let some (a,b) := predict avg peak records | do

@@ -251,10 +251,12 @@ def scenario (file : String) : IO UInt32 := do
   unless ← System.FilePath.pathExists modelFile do
     IO.eprintln "Missing packaged model. Check NUTRIFORM_DATA_ROOT."
     return 2
-  let [header,meanRow,peakRow] ← fileLines modelFile | return 1
-  unless header == modelHeader do return 1
-  let some avg := parseModel .average meanRow | return 1
-  let some peak := parseModel .peak peakRow | return 1
+  let [header,meanRow,peakRow] ← fileLines modelFile | do
+    IO.eprintln s!"{modelFile}: expected a header and two fitted models"
+    return 1
+  unless header == modelHeader do IO.eprintln s!"{modelFile}:1: unexpected model columns"; return 1
+  let some avg := parseModel .average meanRow | do IO.eprintln s!"{modelFile}:2: invalid mean model"; return 1
+  let some peak := parseModel .peak peakRow | do IO.eprintln s!"{modelFile}:3: invalid peak model"; return 1
   let some records ← MealInput.read file | return 2
   let rows := records.map fun r => (r.x,r.y)
   let some a := predict .average avg rows | do IO.eprintln "Mean model update failed."; return 1
