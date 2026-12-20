@@ -65,6 +65,9 @@ check-nonlinear: build
 	PYTHONPATH=scripts $(PYTHON) -B -m unittest -v test_logistic \
 		test_physiology.Physiology.test_egp_exclusions \
 		test_physiology.Physiology.test_day_fit_night_score
+	$(MAKE) replay-nonlinear
+
+replay-nonlinear: build
 	@set -e; nf=.lake/build/bin/nutriform; \
 		out=$$(mktemp -d data/build/replay.XXXXXXXX); trap 'rm -rf "$$out"' EXIT; \
 		for task in tracer disposal adipose; do \
@@ -88,3 +91,11 @@ prepare-vascular:
 check-vascular: build
 	@test -s data/build/nhanes/vascular.tsv || { echo "Run make prepare-vascular first." >&2; exit 1; }
 	$(PYTHON) -B -m unittest discover -s scripts -p 'test_vascular_*.py' -v
+
+# Full local verification. Unlike source-only CI, any skipped test is a failure.
+.PHONY: check-data replay-nonlinear
+check-data: test-lean
+	$(PYTHON) -B scripts/check_prepared.py
+	$(PYTHON) -B scripts/mediation_report.py
+	cmp docs/mediation.html data/build/mediation.html
+	$(MAKE) replay-nonlinear
