@@ -1342,4 +1342,16 @@ private def y : Array Float := #[1,3,5,7]
 -- Even a nearly singular system can have an exactly represented solution.
 #guard (verify #[#[1,1],#[1,1+1/1073741824]] #[3,3+2/1073741824] #[1,2]).isSome
 
+-- With x = ±1 and lambda = 2 the intercept remains 3 and the slope
+-- shrinks from 2 to 1. Unequal weights change both the target and Hessian.
+private def ridgeX : Array (Array Float) := #[#[1,-1],#[1,1]]
+#guard (verifyRidge ridgeX #[1,5] #[1,1] 2 #[3,1]).isSome
+#guard (verifyRidge ridgeX #[1,5] #[1,1] 2 #[3,2]).isNone
+#guard (verifyRidge ridgeX #[1,5] #[1,2] 2 #[3,1]).isNone
+#guard (verifyRidge ridgeX #[1,5] #[1,-1] 2 #[3,1]).isNone
+#guard (verifyRidge ridgeX #[1,5] #[1] 2 #[3,1]).isNone
+#guard (verifyRidge ridgeX #[1,5] #[1,1] 0 #[3,2]).isNone
+#guard (verifyRidge #[#[0,1],#[1,1]] #[1,5] #[1,1] 2 #[3,1]).isNone
+#guard (verifyRidge #[#[1],#[1]] #[1,5] #[1,3] 10 #[4]).isSome
+
 end RegressionTests

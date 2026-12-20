@@ -142,7 +142,7 @@ def fit (src : Panel) (excluded : String) (target : Target) : Option Fit := do
     src.all (fun r => names.contains r.study) && names.all (fun name => src.any (·.study == name)))
   let legacy := reference src target
   let k ← MealHistory.tune legacy excluded
-  let population ← MealHistory.fit legacy excluded
+  let population := (← MealHistory.certifiedFit legacy excluded).coefficients
   let folds ← names.mapM fun name => do
     let b ← MealHistory.fit (legacy.filter (·.study != name)) name
     return Inner.mk (src.filter (·.study == name)) b

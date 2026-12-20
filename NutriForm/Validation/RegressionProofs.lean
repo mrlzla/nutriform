@@ -16,7 +16,7 @@ def accurate {m n : Nat} (x : Mat m n) (y : Vec m) (b : Vec n) (c : Certificate 
   ∀ i, |(b i : ℝ) - (c.optimum i : ℝ)| ≤ (c.units i : ℝ)/1000000000000000000 ∧
     (c.units i : ℝ)/1000000000000000000 ≤ 1/100000000
 
-private theorem passed {p : Prop} [Decidable p] {x : Unit}
+theorem passed {p : Prop} [Decidable p] {x : Unit}
     (h : (guard p : Option Unit) = some x) : p := by
   by_cases ok : p
   · exact ok
@@ -25,12 +25,16 @@ private theorem passed {p : Prop} [Decidable p] {x : Unit}
 private theorem lift_le {a b : ℚ} (h : a ≤ b) : (a : ℝ) ≤ (b : ℝ) := by
   exact_mod_cast h
 
-theorem certify_sound {m n : Nat} {x : Mat m n} {y : Vec m} {b : Vec n}
-    {c : Certificate n} (h : certify x y b = some c) : accurate x y b c := by
-  simp only [certify, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
-  obtain ⟨_,_,w,_,_,inv,_,sol,_,err,rfl⟩ := h
-  have hw : inverse (gram x) w := by simpa only [view_eq] using passed inv
-  refine ⟨optimal (passed sol) hw, ?_⟩
+theorem certifySystem_sound {n : Nat} {g : Mat n n} {r b : Vec n} {c : Certificate n}
+    (h : certifySystem g r b = some c) :
+    (∃ w, inverse g w) ∧ system g r c.optimum ∧
+    ∀ i, |(b i : ℝ) - (c.optimum i : ℝ)| ≤ (c.units i : ℝ)/1000000000000000000 ∧
+      (c.units i : ℝ)/1000000000000000000 ≤ 1/100000000 := by
+  simp only [certifySystem, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
+  obtain ⟨w,_,_,inv,_,sol,_,err,rfl⟩ := h
+  refine ⟨⟨w,?_⟩,?_,?_⟩
+  · simpa only [view_eq] using passed inv
+  · simpa only [view_eq] using passed sol
   intro i
   have bounds := passed err i
   change -bound _ ≤ _ ∧ _ ≤ bound _ ∧ bound _ ≤ tolerance at bounds
@@ -39,6 +43,13 @@ theorem certify_sound {m n : Nat} {x : Mat m n} {y : Vec m} {b : Vec n}
   rw [abs_le]
   push_cast at castBounds
   exact castBounds
+
+theorem certify_sound {m n : Nat} {x : Mat m n} {y : Vec m} {b : Vec n}
+    {c : Certificate n} (h : certify x y b = some c) : accurate x y b c := by
+  simp only [certify,bind,Option.bind_eq_some_iff] at h
+  obtain ⟨_,_,hc⟩ := h
+  obtain ⟨⟨w,hw⟩,hs,he⟩ := certifySystem_sound hc
+  exact ⟨optimal hs hw,he⟩
 
 /-- This covers the actual array inputs and every output coefficient.
     Even a faulty witness generator cannot bypass the acceptance checks. -/

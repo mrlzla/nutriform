@@ -3,7 +3,7 @@ public import NutriForm.Validation.RegressionWitness
 public import NutriForm.Validation.Sensitivity
 public import NutriForm.Statistics
 
-/-! A posteriori verification of dense, unweighted least-squares coefficients.
+/-! A posteriori verification of dense least-squares coefficients.
     Check an exact witness, not the numerical path that produced either vector. -/
 @[expose] public section
 namespace NutriForm.Validation.Regression
@@ -35,22 +35,34 @@ instance {n : Nat} (b : Vec n) (c : Certificate n) : Decidable (enclosed b c) :=
   unfold enclosed
   infer_instance
 
-def certify {m n : Nat} (x : Mat m n) (y : Vec m) (candidate : Vec n) :
+/-- Exact normal system shared by ordinary and weighted ridge regression. -/
+def system {n : Nat} (g : Mat n n) (r b : Vec n) : Prop :=
+  ∀ i, dot (g i) b = r i
+
+instance {n : Nat} (g : Mat n n) (r b : Vec n) : Decidable (system g r b) := by
+  unfold system
+  infer_instance
+
+def certifySystem {n : Nat} (matrix : Mat n n) (right candidate : Vec n) :
     Option (Certificate n) := do
-  guard (0 < n && n ≤ m)
-  let table := Vector.ofFn fun i => Vector.ofFn (gram x i)
+  let table := Vector.ofFn fun i => Vector.ofFn (matrix i)
   let g := fun i => view (view table i)
   let w ← propose g
   guard (inverse g w)
-  let target := Vector.ofFn (rhs x y)
+  let target := Vector.ofFn right
   let solution := Vector.ofFn fun i => dot (w i) (view target)
   let beta := view solution
-  guard (normal x y beta)
+  guard (system g (view target) beta)
   let units := Vector.ofFn fun i =>
     ((candidate i - beta i).abs * 1000000000000000000).ceil.toNat
   let c : Certificate n := ⟨beta,view units⟩
   guard (enclosed candidate c)
   return c
+
+def certify {m n : Nat} (x : Mat m n) (y : Vec m) (candidate : Vec n) :
+    Option (Certificate n) := do
+  guard (0 < n && n ≤ m)
+  certifySystem (gram x) (rhs x y) candidate
 
 structure Problem (m n : Nat) where
   design : Mat m n

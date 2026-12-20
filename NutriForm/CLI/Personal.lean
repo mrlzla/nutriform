@@ -39,7 +39,7 @@ def hierarchy : List String → IO UInt32
   | [] | ["--help"] => do IO.println hierarchyHelp; return 0
   | _ => do IO.eprintln hierarchyHelp; return 2
 
-def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | forecast HISTORY.tsv\n" ++
+def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | markers | trajectory | calibrate | certificates | forecast HISTORY.tsv\n" ++
   "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
   "nutriform personal repeats [noise|peers|third] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
@@ -53,6 +53,21 @@ def exportFit (target : Target) (f : Fit) : String :=
   String.intercalate "\t" ([target.label,toString f.rule.shift,toString f.rule.slopes,
     toString f.rule.context,toString f.rule.decay,toString f.radius,toString f.sourceMAE] ++
     f.population.toList.map toString)
+
+def certificates : IO UInt32 := do
+  let some data ← loadPanel | return 2
+  let mut lines := #["excluded,target,rows,coefficient,fitted_bits,error_1e18"]
+  for excluded in MealHistory.studies ++ ["deployment"] do
+    let train := data.filter (·.study != excluded)
+    for target in [Target.average,.peak] do
+      let some result := MealHistory.certifiedFit (reference train target) excluded | do
+        IO.eprintln s!"{excluded}, {target.label}: population fit or coefficient verification failed"
+        return 1
+      for i in List.finRange result.coefficients.size do
+        let bits := result.coefficients[i.val].toBits
+        lines := lines.push s!"{excluded},{target.label},{train.size},{i.val},{bits},{result.certificate.units i}"
+  for line in lines do IO.println line
+  return 0
 
 def calibrate : IO UInt32 := do
   let some data ← loadPanel | return 2
@@ -180,6 +195,7 @@ def run (args : List String) : IO UInt32 := do
   | ["daily-fit"] => PersonalDays.exportModels
   | ["daily",k,f,path] => PersonalDays.run k f path
   | ["calibrate"] => calibrate
+  | ["certificates"] => certificates
   | ["forecast",path] => forecastFile path
   | ["--help"] => IO.println help; return 0
   | _ => IO.eprintln help; return 2

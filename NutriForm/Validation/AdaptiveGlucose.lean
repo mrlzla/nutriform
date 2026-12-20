@@ -128,7 +128,7 @@ def calibrate (src : Panel) (excluded : String) (target : Target) : Option Calib
   guard ((excluded == "deployment" || MealHistory.studies.contains excluded) &&
     src.all (fun r => names.contains r.study) && names.all (fun name => src.any (·.study == name)))
   let legacy := PersonalTransfer.reference src target
-  let population ← MealHistory.fit legacy excluded
+  let population := (← MealHistory.certifiedFit legacy excluded).coefficients
   let validation ← names.mapM fun name => do
     let training ← MealHistory.fit (legacy.filter (·.study != name)) name
     return (src.filter (·.study == name), training)

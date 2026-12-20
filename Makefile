@@ -48,7 +48,7 @@ check-glucose: build
 	@for file in history personal context; do \
 		test -s "data/build/sensor-panel/$$file.tsv" || { echo "Missing $$file.tsv. Run make prepare-glucose first." >&2; exit 1; }; \
 	done
-	PYTHONPATH=scripts $(PYTHON) -B -m unittest -v test_personal test_meal_context \
+	PYTHONPATH=scripts $(PYTHON) -B -m unittest -v test_personal test_meal_context test_glucose_regression \
 		test_hierarchy.NumericalChecks.test_inner_search_is_source_only \
 		test_hierarchy.NumericalChecks.test_personal_ridge_solutions \
 		test_hierarchy.ReplayTests.test_forecast test_hierarchy.ReplayTests.test_cgm

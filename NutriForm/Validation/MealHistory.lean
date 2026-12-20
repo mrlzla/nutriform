@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.RidgeCheck
 public import NutriForm.Statistics
 public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
@@ -59,7 +60,7 @@ def key (r : Meal) : Key := (r.study,r.person)
 def features (r : Meal) : Vec :=
   #[1,(r.pre-120)/40,r.trend/25,Float.log (1+r.carbs/30)]
 
-def fit (src : Panel) (excluded : String) : Option Vec := do
+def trainingRows (src : Panel) (excluded : String) : Option (Array VascularRisk.Row) := do
   guard (!src.isEmpty && src.all (·.study != excluded))
   let mut sizes : Std.HashMap Key Nat := {}
   let mut counts : Std.HashMap String Nat := {}
@@ -70,7 +71,26 @@ def fit (src : Panel) (excluded : String) : Option Vec := do
   let rows := src.map fun r =>
     let w := 1 / Float.ofNat (sizes[key r]! * counts[r.study]!)
     VascularRisk.Row.mk (features r) r.delta w
-  ProcessingCohort.linear rows 10
+  return rows
+
+def fit (src : Panel) (excluded : String) : Option Vec := do
+  ProcessingCohort.linear (← trainingRows src excluded) 10
+
+structure Verified where
+  coefficients : Vec
+  certificate : Regression.Certificate coefficients.size
+
+def normalizedWeights (rows : Array VascularRisk.Row) : Vec :=
+  let scale := ProcessingCohort.weightScale rows
+  rows.map (fun r => scale*r.w)
+
+/-- Check the population coefficients at the outer study or deployment fit.
+    Inner tuning replays still use the numerical fit above. -/
+def certifiedFit (src : Panel) (excluded : String) : Option Verified := do
+  let rows ← trainingRows src excluded
+  let b ← ProcessingCohort.linear rows 10
+  let c ← Regression.verifyRidge (rows.map (·.x)) (rows.map (·.y)) (normalizedWeights rows) 10 b
+  return ⟨b,c⟩
 
 structure Memory where
   n : Nat := 0

@@ -43,12 +43,16 @@ def markers : List (String × (Panel → Float)) :=
   [("BMI",fun p => p.d.bmi), ("waist_cm",Panel.waist), ("ApoB_mg_dL",Panel.apo),
    ("HOMA_IR",homa), ("CRP_mg_L",Panel.crp)]
 
+/-- Mean-one weight scale used both for fitting and exact verification. -/
+def weightScale (rows : Array Row) : Float :=
+  Float.ofNat rows.size / (rows.map (·.w)).sum
+
 /-- Same mean-one case weights and unpenalized intercept as the logistic fit. -/
 def linear (rows : Array Row) (ridge : Float) : Option Vec := do
   let n := (← rows[0]?).x.size
   guard (n > 0 && ridge > 0 && rows.all fun r => r.x.size == n && r.w > 0 &&
     r.y.isFinite && r.x[0]? == some 1 && r.x.all Float.isFinite)
-  let scale := Float.ofNat rows.size / (rows.map (·.w)).sum
+  let scale := weightScale rows
   let mut lhs := Array.replicate (n*n) 0.0
   let mut rhs := Array.replicate n 0.0
   for i in [1:n] do lhs := lhs.set! (i*n+i) ridge
