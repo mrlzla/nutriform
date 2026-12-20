@@ -28,7 +28,7 @@ For private data, use a local path outside the repository or the ignored `data/b
 
 The [sensor study registry](../data/curated/studies/sensor-studies.tsv) assigns each reader a study name and sets the order of the study columns in the hierarchical parameter report. Lean embeds it during the build. Python checks the four registered readers against the same table. Use `make prepare-glucose` to recreate the chronological, personal and meal-context panels from the public recordings. This fetches large source archives if absent. Then `make check-glucose` checks the fits, forecasts and release comparisons. The separate matched-window and feeding studies below have their own inputs.
 
-The [meal template](../examples/synthetic-meals.tsv) has one row per eligible logged meal in one recording. The last row contains only inputs. Use `NA` in both of its response fields.
+The [meal template](../examples/synthetic-meals.tsv) has one row per eligible logged meal in one recording. Trailing blank lines are ignored. Blank lines between observations are rejected with a line number. The last row contains only inputs. Use `NA` in both of its response fields.
 
 | Column | Meaning |
 |---|---|

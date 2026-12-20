@@ -4,6 +4,8 @@ The [comparison with earlier personal intervals](HIERARCHY.md#how-reliable-are-t
 
 The adaptive nominal 80% bands lowered the interval score against both a frozen ridge band and a hierarchical fixed-width band for both glucose targets in all four held-out studies after at least one completed meal. Mean-response coverage across individual studies ranged from 66.8% to 92.7%. Peak coverage ranged from 71.5% to 88.8%. These ranges matter more for transfer to a new study than the average coverage near 80%. The [results ledger](hier-bands-results.csv) includes first-meal, updated and combined results.
 
+The [executable band proofs](../NutriForm/Validation/BandProofs.lean) check the ceiling rank used after ten completed meals, membership of the cutoff in the observed scores, and the response-window timing for each accepted forecast. Both bands must have finite, ordered endpoints. These properties do not establish 80% coverage in a new recording.
+
 ## Local forecasts
 
 From the `nutriform` directory, build the executable and load the synthetic example. The forecast reads the local history and [packaged coefficients and radii](../data/curated/studies/hier-bands.tsv). It runs offline and writes no history or profile.

@@ -23,6 +23,8 @@ Each calibration fits `ĉ = a g` with `a ≥ 0` and independently fits `r̂ = b
 
 C-peptide reflects secretion subject to its own clearance and distribution. The C-peptide-to-insulin ratio also reflects differences in insulin and C-peptide kinetics. It has no clearance units. Fasting glucose and oral glucose summaries cannot identify the separate effect of insulin resistance on pancreatic compensation. No insulin-containing sensitivity index enters these fits, avoiding a shared term with the insulin endpoint. [Comparison of insulin-clearance measurement methods](https://doi.org/10.2337/dc20-0750) · [Population C-peptide kinetic model](https://doi.org/10.2337/diab.41.3.368)
 
+The [calibration proof](../NutriForm/Validation/PancreasProofs.lean) checks both numerical slopes within 10⁻⁸ of the exact study-weighted through-origin fits on decoded log changes. It verifies minimization of the slope-dependent quadratic, including the nonnegative constraint on the C-peptide gain. Zero glucose variation stops calibration. The bound excludes the upstream log computation, assay quality and interpretation of the slopes.
+
 ### Fasting transfer at the first follow-up
 
 Every fold fits on the first follow-up from the other three studies only, with the same total fit weight per training study. The table gives mean absolute error in natural-log change units. The CSV also gives bias, RMSE, errors from the training-study mean-change comparators, and paired standard errors for gains versus persistence.

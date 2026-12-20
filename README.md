@@ -2,6 +2,8 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+[Study reports and prepared-data checks](docs/README.md) · [Validation module map](NutriForm/Validation/README.md)
+
 ## What is verified
 
 The claim checker, Hall argument, glucose bounds and finite menu search have proofs about their executable definitions under explicit assumptions. The numerical models also have targeted guarantees.
@@ -34,7 +36,7 @@ python -m pip install -r requirements.txt
 make test
 ```
 
-CI runs these tests on a clean checkout. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. For the four glucose cohorts, use `make prepare-glucose` followed by `make check-glucose`. The source archives require several gigabytes. For the nonlinear transfer panels, follow the [study-specific preparation links](docs/NONLINEAR.md#scope-and-reproducibility) and run `make check-nonlinear`. Other pipelines have preparation instructions in their linked reports.
+CI runs these tests on a clean checkout. On a host with all prepared panels, `make check-data` rejects any skipped tests. See [nightly verification](docs/README.md#linux-nightly-job) for the schedule and private logs. Tests that require unavailable participant data are marked as skipped. To reproduce the mediation analysis, run `make prepare-mediation` to download and prepare the studies, then `make check-mediation` to require all three panels and compare results with the reference tables and explorer. For the four glucose cohorts, use `make prepare-glucose` followed by `make check-glucose`. The source archives require several gigabytes. For the nonlinear transfer panels, follow the [study-specific preparation links](docs/NONLINEAR.md#scope-and-reproducibility) and run `make check-nonlinear`. Other pipelines have preparation instructions in their linked reports.
 
 The Lake binary locates `data/` from its installed path. A relocated binary can use `NUTRIFORM_DATA_ROOT=/absolute/path/to/data`. Relative input paths resolve from your current directory. Lean exports go to `data/build/reports/` by default, or to `NUTRIFORM_REPORT_DIR`. Commands that print CSV still write to standard output. Review generated files before updating published snapshots in `docs/`.
 
