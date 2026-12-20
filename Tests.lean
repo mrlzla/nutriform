@@ -1414,3 +1414,19 @@ private def sample : List (ChallengeNNLS.Row Float) := [⟨1,0,2⟩,⟨0,1,-1⟩
 #guard (PersonalMass.fit []).isNone
 #guard (AdiposeLong.fit #[] "Bath").isNone
 end NonnegativeTests
+
+namespace PancreasGainTests
+open NutriForm.Validation.PancreasTransfer
+
+private def assay (study : String) (id : Nat) (g c i : Float) : AssayChange :=
+  ⟨study,id,"fasting","entry-first",g,c,i⟩
+
+#guard (calibrate #[]).isNone
+#guard (calibrate #[assay "a" 1 0 2 1]).isNone
+#guard (calibrate #[assay "a" 1 1 (1/0) 1]).isNone
+#guard (calibrate #[assay "a" 1 1 (-2) 0.5]).any fun g => g.peptide == 0 && g.ratio == -2.5
+-- The second study has twice as many rows but equal weight.
+#guard (calibrate #[assay "a" 1 1 1 1,assay "b" 1 1 3 1,assay "b" 2 1 3 1]).any
+  fun g => g.peptide == 2 && g.ratio == 1
+
+end PancreasGainTests

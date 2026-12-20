@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.Sensitivity
 public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
 public import NutriForm.Validation.StudyRegistry
@@ -152,7 +153,7 @@ structure Gains where
 
 /-- Fit through the origin. Equal study weights keep a larger training
     cohort from dominating either of the two slopes. -/
-private def calibrate (source : Array AssayChange) : Gains := Id.run do
+def numericalGains (source : Array AssayChange) : Gains := Id.run do
   let studies := (source.toList.map (·.study)).eraseDups
   let groups := studies.toArray.map fun s => source.filter (·.study == s)
   let moment := fun f => average groups (fun rows => average rows f)
@@ -160,6 +161,40 @@ private def calibrate (source : Array AssayChange) : Gains := Id.run do
   if gg == 0 then return ⟨0, 0⟩
   let slope := fun (f : AssayChange → Float) => (moment fun r => r.glucose * f r) / gg
   return ⟨max 0 (slope (·.peptide)), slope (·.ratio)⟩
+
+structure Moments where
+  gg : Rat
+  gc : Rat
+  gr : Rat
+
+/-- All studies receive the same total weight. The common division by
+    the number of studies cancels between numerator and denominator. -/
+@[expose] def moments (source : Array AssayChange) : Option Moments := do
+  let studies := (source.toList.map (·.study)).eraseDups
+  let groups ← studies.mapM fun name => do
+    let rows ← (source.filter (·.study == name)).toList.mapM fun r => do
+      let g ← Sensitivity.binary64 r.glucose
+      let c ← Sensitivity.binary64 r.peptide
+      let i ← Sensitivity.binary64 r.insulin
+      return Moments.mk (g*g) (g*c) (g*(c-i))
+    guard (!rows.isEmpty)
+    let avg := fun f => (rows.map f).sum / (rows.length : Rat)
+    return Moments.mk (avg Moments.gg) (avg Moments.gc) (avg Moments.gr)
+  return ⟨(groups.map Moments.gg).sum,(groups.map Moments.gc).sum,(groups.map Moments.gr).sum⟩
+
+/-- Accept the original two slopes only after checking them against
+    the exact through-origin fits on the decoded log measurements. -/
+@[expose] def calibrate (source : Array AssayChange) : Option Gains := do
+  let m ← moments source
+  guard (m.gg > 0)
+  let f := numericalGains source
+  let a ← Sensitivity.binary64 f.peptide
+  let b ← Sensitivity.binary64 f.ratio
+  let u := max 0 (m.gc / m.gg)
+  let v := m.gr / m.gg
+  guard (0 ≤ a ∧ -1/100000000 ≤ a-u ∧ a-u ≤ 1/100000000 ∧
+    -1/100000000 ≤ b-v ∧ b-v ≤ 1/100000000)
+  return f
 
 structure AssayPrediction where
   observed : AssayChange
@@ -202,8 +237,6 @@ private def loadAssays (groups : List AssayGroup) : IO (Array AssayChange) := do
     (groups.map fun a => (a.key,a.people)))
   return rows
 
-private def Gains.finite (g : Gains) := g.peptide.isFinite && g.ratio.isFinite
-
 private def frozenRows (groups : List AssayGroup) (rows : Array AssayChange) :=
   rows.filter (fun r => groups.any (fun a => a.frozenSource && a.key == r.key))
 
@@ -212,9 +245,8 @@ private def frozenRows (groups : List AssayGroup) (rows : Array AssayChange) :=
 def sourceGains : IO (Option Gains) := do
   let groups ← checked assayRegistry
   let rows ← loadAssays groups
-  let gains := calibrate (frozenRows groups rows)
-  unless gains.finite do
-    IO.eprintln "Pancreas frozen fasting source fit produced nonfinite gains."
+  let some gains := calibrate (frozenRows groups rows) | do
+    IO.eprintln "Pancreas fasting fit failed. Check glucose variation and numerical coefficient bounds."
     return none
   return some gains
 
@@ -268,8 +300,8 @@ private def assayTables (rows : Array AssayChange) (groups : List AssayGroup) :
   for test in studies do
     let names := String.intercalate "+" (studies.filter (· != test))
     let source := baseline.filter (·.study != test)
-    let f := calibrate source
-    unless f.finite do throw s!"{test}: excluded-study fasting calibration produced nonfinite gains"
+    let some f := calibrate source
+      | throw s!"{test}: excluded-study fasting fit lacks glucose variation or failed the gain check"
     gains := gains.push s!"excluded-study,{names},{test},fasting,entry-first,{source.size},{source.size},{f.peptide},{f.peptide},{f.ratio},{f.ratio}"
     let means := trainingMeans source
     for a in groups.filter (fun a => a.study == test && a.phase == "fasting") do
@@ -282,12 +314,11 @@ private def assayTables (rows : Array AssayChange) (groups : List AssayGroup) :
     let pool := rows.filter fun r => r.study == study && r.phase == phase
     let source := pool.filter (·.key == a.key)
     let train := fun person => source.filter (·.person != person)
-    let leftOut := source.map fun r => calibrate (train r.person)
-    let full := calibrate source
+    let some leftOut := source.mapM (fun r => calibrate (train r.person))
+      | throw s!"{study} {phase}: leave-one-out gain check failed"
+    let some full := calibrate source | throw s!"{study} {phase}: pooled gain check failed"
     let hasFull := pool.any fun r => r.interval != "entry-first" && !(source.any (·.person == r.person))
     let variants := if hasFull then leftOut.push full else leftOut
-    unless variants.all Gains.finite do
-      throw s!"{study} {phase}: held-out person calibration produced nonfinite gains"
     let bounds := fun (f : Gains → Float) =>
       (variants.foldl (fun v g => min v (f g)) (1.0 / 0.0),
         variants.foldl (fun v g => max v (f g)) (-1.0 / 0.0))
@@ -300,7 +331,8 @@ private def assayTables (rows : Array AssayChange) (groups : List AssayGroup) :
       let target := pool.filter (·.key == followup.key)
       let predictions := target.map fun r =>
         let other := train r.person
-        (⟨r, calibrate other, trainingMeans other⟩ : AssayPrediction)
+        let gains := ((source.zip leftOut).find? fun pair => pair.1.person == r.person).map Prod.snd
+        (⟨r, gains.getD full, trainingMeans other⟩ : AssayPrediction)
       scores := scores ++ scoreAssays predictions "held-out-person-and-visit" study study phase followup.interval
   return (scores, gains)
 

@@ -8,6 +8,7 @@ public import NutriForm.Validation.MediationProofs
 public import NutriForm.Validation.SensitivityProofs
 public import NutriForm.Validation.ReplayProofs
 public import NutriForm.Validation.BandProofs
+public import NutriForm.Validation.PancreasProofs
 public import NutriForm.Validation.RegressionProofs
 public import NutriForm.Validation.MediationRegressionProofs
 public import NutriForm.Validation.RidgeProofs
