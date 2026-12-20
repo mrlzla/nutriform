@@ -79,6 +79,18 @@ private def load (file header : String) (parse : String → Option α) : IO (Arr
     rows := rows.push r
   return rows
 
+/-- Freeze both fasting slopes on the original four cohorts only. No
+    outcomes or assignments from the new placebo trial enter calibration. -/
+def sourceGains : IO (Option Gains) := do
+  let rows ← load "data/build/pancreas/assays.tsv"
+    "study\tperson\tphase\tinterval\tglucose_start\tpeptide_start\tinsulin_start\tglucose_end\tpeptide_end\tinsulin_end" parseAssay
+  let train := rows.filter fun r => r.phase == "fasting" && r.interval == "entry-first"
+  let names := ["Bath","UPF","LCLF","Luukkonen"]
+  unless train.size == 93 && train.all (fun r => names.contains r.study) &&
+      names.all (fun s => train.any (·.study == s)) &&
+      (train.map fun r => (r.study,r.person)).toList.eraseDups.length == train.size do return none
+  return some (calibrate train)
+
 private def statistics (rows : Array α) (observed : α → Float) (predict : α → Float) :
     Float × Float × Float × Float := Id.run do
   let error := fun row => predict row - observed row
