@@ -154,19 +154,16 @@ def fit (src : Panel) (excluded : String) (target : Target) : Option Fit := do
   let folds ← names.mapM fun name => do
     let b ← MealHistory.fit (legacy.filter (·.study != name)) name
     return Inner.mk (src.filter (·.study == name)) b
-  let mut best : Option (Rule × List Series) := none
-  let mut loss := 1.0e12
-  for rule in candidates k do
+  let results ← (candidates k).mapM fun rule => do
     let held ← folds.mapM fun f => do
       let events ← replay target f.data f.population k rule
       let later := events.filter (·.history > 0)
       guard (!later.isEmpty)
       return later
-    let risk := MealHistory.mean ((held.map (mean · distance)).toArray)
-    if risk < loss then
-      best := some (rule,held)
-      loss := risk
-  let (r,held) ← best
+    let losses := (held.map (mean · distance)).toArray
+    return (rule,held,losses)
+  let (r,held,losses) ← StudySelection.choose names.length (·.2.2) results
+  let loss := MealHistory.mean losses
   guard (loss > 0)
   return ⟨population,k,r,← band held,loss⟩
 

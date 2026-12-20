@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.StudySelection
 public import NutriForm.Validation.InputTable
 public import NutriForm.Validation.RidgeCheck
 public import NutriForm.Statistics
@@ -151,14 +152,9 @@ def tune (train : Panel) (excluded : String) : Option (Option Nat) := do
     let eligible := preds.filter (·.memory.n > 0)
     guard (!eligible.isEmpty)
     residuals := eligible :: residuals
-  let mut best := none
-  let mut bestLoss := 1.0e12
-  for k in [none,some 50,some 15,some 7,some 3,some 1,some 0] do
-    let value := mean ((residuals.map fun xs => mean (aggregate xs (error k))).toArray)
-    if value < bestLoss then
-      best := k
-      bestLoss := value
-  return best
+  let options : List (Option Nat) := [none,some 50,some 15,some 7,some 3,some 1,some 0]
+  StudySelection.choose residuals.length
+    (fun k => (residuals.map fun xs => mean (aggregate xs (error k))).toArray) options
 
 def report (data : Panel) : Option (List String) := do
   let mut lines := ["test,prior_meals,history,people,meals,frozen_mae,personal_mae,history_mean_mae,gain,gain_se,people_better"]

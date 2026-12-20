@@ -140,8 +140,7 @@ def calibrate (src : Panel) (excluded : String) (target : Target) : Option Calib
       return MealHistory.mean (personMeans updated Prediction.person Prediction.error)
     guard (losses.all Float.isFinite)
     return Candidate.mk prior losses.toArray
-  let first :: others := scores | none
-  let best := others.foldl (fun best c => if c.loss < best.loss then c else best) first
+  let best ← StudySelection.choose names.length Candidate.studyLosses scores
   return ⟨⟨population, best.prior, best.loss⟩, names.toArray, scores.toArray⟩
 
 def fit (src : Panel) (excluded : String) (target : Target) : Option Fit :=

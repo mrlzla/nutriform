@@ -1470,3 +1470,13 @@ private def obs : Obs := ⟨"synthetic","one",⟨1,1,[]⟩,2⟩
 #guard (checkFit [((obs,0),1)] 1 0 4).isNone
 #guard (checkFit [(({obs with change := -2},2),1)] 1 0 4).isSome
 end TissueChecks
+
+namespace SelectionChecks
+open NutriForm.Validation.StudySelection
+#guard choose 2 (fun n => if n == 1 then #[1,2] else #[1,3]) [0,1] == some 1
+#guard choose 2 (fun _ => #[1,2]) [2,1] == some 2
+#guard (choose 2 (fun n => if n == 1 then #[1,2] else #[1]) [0,1]).isNone
+#guard (checkedMean 1 #[0/0]).isNone
+#guard (checkedMean 1 #[-1]).isNone
+#guard (checkedMean 0 #[]).isNone
+end SelectionChecks
