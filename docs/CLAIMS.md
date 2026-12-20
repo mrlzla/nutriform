@@ -47,6 +47,8 @@ The [evaluation code](../NutriForm/ClaimEvaluation.lean) never turns a successfu
 
 ### 1. Glucose, fat type and insulin resistance
 
+The [sequential mediation tests](MEDIATION.md) examine early energy intake, weight, sensor glucose, tissue lipids and hormonal markers before later insulin-sensitivity measurements. No single intermediate reliably explained the diet contrasts.
+
 The [randomized diet comparisons](CAUSAL.md) distinguish assignment effects on fasting glucose from changes in insulin-resistance indices. Neither the fasting measures nor the diet contrasts isolate glucose, insulin clearance or a particular fat as the cause.
 
 The [longitudinal tests](INTERVENTIONS.md) compare follow-up forecasts based on diet and weight, tissue lipids, fasting fatty acids and pancreatic markers. The additional measurements did not consistently improve predictions in excluded studies.

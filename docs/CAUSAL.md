@@ -1,5 +1,7 @@
 # Can effects of randomized diets be predicted in a new study?
 
+See [causal mediation and study exclusions](MEDIATION.md) for early measurements, later outcomes and sensitivity to mediator–outcome confounding.
+
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/causal.html) · [Trial estimates](causal-effects.csv) · [Excluded studies](causal-transport.csv) · [Matched tissue panels](causal-joint.csv)
 
 **Fasting glucose transferred more reliably than insulin resistance.** The baseline-adjusted fasting glucose contrasts favored the lower-carbohydrate arms in both short-term food trials. The model learned on the opposite trial missed those differences by 2.16 and 1.99 mg/dL. For the HOMA1-IR fasting resistance index, predicting zero effect was more accurate on average than transferring the fitted diet effect.

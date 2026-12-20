@@ -1,5 +1,7 @@
 # Can we estimate insulin resistance from an oral glucose test?
 
+See [causal mediation and study exclusions](MEDIATION.md) for early measurements, later outcomes and sensitivity to mediator–outcome confounding.
+
 See [randomized intervention models](CAUSAL.md) for effects of assigned diets, crossover order, trial exclusions and limitations of mediation analysis.
 
 See [longitudinal intervention tests](INTERVENTIONS.md) for prospective timing, repeated measurements and comparisons on excluded studies.

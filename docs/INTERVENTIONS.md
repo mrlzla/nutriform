@@ -1,5 +1,7 @@
 # Can earlier measurements predict a change in insulin resistance?
 
+See [causal mediation and study exclusions](MEDIATION.md) for early measurements, later outcomes and sensitivity to mediator–outcome confounding.
+
 See [randomized intervention models](CAUSAL.md) for effects of assigned diets, crossover order, trial exclusions and limitations of mediation analysis.
 
 [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/intervention.html) · [Study results](intervention-ir.csv) · [Ward comparison](intervention-ward.csv) · [Synthetic history](../examples/synthetic-intervention.tsv)

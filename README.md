@@ -2,6 +2,17 @@
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
+## Causal mediation and later insulin sensitivity
+
+[Sequential measurements and study exclusions](docs/MEDIATION.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mediation.html) · [Surgery clamp follow-up](docs/MEDIATION_CLAMP.md)
+
+Measured intermediates reduced prediction error in 12 of 24 whole-study comparisons. The treatment was randomized in the diet and exercise trials. Intermediate measurements can still share unmeasured causes with later outcomes. Explore how the modeled indirect component changes under a different assumption about that confounding.
+
+```sh
+lake build nutriform
+.lake/build/bin/nutriform ir mediation sensitivity Bath lower_carb 28 nefa homa 0.3
+```
+
 ## Causal intervention models
 
 [Randomized assignments and excluded-study tests](docs/CAUSAL.md) · [Download the interactive comparison](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/causal.html) · [Linked measurements](docs/causal-joint.csv)
