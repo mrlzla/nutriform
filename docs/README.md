@@ -2,6 +2,8 @@
 
 Start with the [seven health questions](CLAIMS.md), the [evidence table](EVIDENCE.md) and the [scope of the Lean proofs](ARCHITECTURE.md). Study reports link to their aggregate CSVs. Participant records stay in the local data directory.
 
+[Internal paper checks](PAPER_CONSISTENCY.md) · [Simulated reporting errors and forecast sensitivity](PAPER_STRESS.md)
+
 ## Find a report
 
 | Question | Reports |

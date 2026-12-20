@@ -1,0 +1,4 @@
+source_error_probability,patterns,probability_any_reversal,probability_any_direction_change,expected_directions_changed_of_14,expected_correct_directions_of_14,expected_families_beating_both_of_11,probability_losing_any_original_win
+0.0,8192,0.0,0.0,0.0,11.0,3.0,0.0
+0.05,8192,0.486658,0.4312,0.7,10.6,2.85,0.142625
+0.1,8192,0.745813,0.686189,1.4,10.2,2.7,0.271

@@ -2,6 +2,8 @@
 
 The [audit script](../scripts/paper_consistency.py) screens structured tables for internal inconsistencies. A conflict names the assumptions and cells to investigate. It does not identify a faulty author, establish why a mismatch occurred or justify discarding a whole paper. The two examples were selected for investigation. They cannot estimate how often papers contain errors.
 
+[Stress tests with 5% and 10% hypothetical errors](PAPER_STRESS.md) cover detection, false alarms and the effect on excluded-study forecasts.
+
 ## Edinburgh exercise study
 
 The [numeric extract](../data/curated/studies/edinburgh-table2.tsv) follows [Edinburgh et al., Table 2](https://academic.oup.com/jcem/article/105/3/660/5599745), training study. The index is recorded without assuming its identity. Each printed number stands for a closed interval of half a last digit on either side. The [24 row checks](paper-within.csv) use exact rational arithmetic before display rounding.

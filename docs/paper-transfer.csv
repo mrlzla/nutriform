@@ -1,0 +1,15 @@
+family,training,excluded,unit,null,forecast,observed,opposite_direction,single_source
+sugar,Aeberli,Kuzma-B,ratio of means,1.0,0.963093,1.134146,1,1
+fat-type,KANWU,RISCK,percentage points,0.0,-6.000000,-6.200000,0,1
+lifestyle,Finnish-DPS,DPP,rate ratio,1.0,0.705128,0.436364,0,1
+lifestyle,Finnish-DPS,Da-Qing,rate ratio,1.0,0.705128,0.611465,0,1
+walking,Dunstan,Dempsey,ratio of means,1.0,0.876812,0.611570,0,1
+sleep,Donga,Rao,ratio of means,1.0,1.111111,0.633333,1,1
+heart,Oslo,Sydney,RR,1.0,0.920213,1.613861,1,1
+spf,Vail,Florida,percentage points,0.0,25.125628,16.666667,0,1
+meat,SWAP-MEAT,Toh,mg/dL,0.0,-5.400000,-3.088803,0,1
+meat,SWAP-MEAT,FOOD-1,mg/dL,0.0,-5.400000,-6.000000,0,1
+plants,Barnard-diabetes / Kahleova,Barnard-Med,mg/dL,0.0,-7.801673,-14.800000,0,0
+plants,Barnard-diabetes / Kahleova,Twins,mg/dL,0.0,-7.801673,-13.900000,0,0
+macros,Stern / Bazzano,DIETFITS,kg,0.0,1.800000,0.700000,0,0
+keto,Brinkworth,Umea-LCHF,mmol/L,0.0,0.300000,1.820000,0,1
