@@ -1,4 +1,6 @@
 module
+public import NutriForm.Validation.CertifiedLogistic
+public import NutriForm.Validation.EstimateCheck
 public import NutriForm.Validation.Artery
 
 /-! Transfer from imaging progression to the ordering of later events.
@@ -18,12 +20,13 @@ def estimate (s : Spec) (train test : Array Biomarker) : Option Forecast := do
   let mut cv := Array.replicate train.size (-1.0)
   for fold in [:5] do
     let omitted := fun (i : Nat) => (train[i]?.map (·.foldOrTime)) == some (Float.ofNat fold)
-    let b ← VascularRisk.fit ((indices.filter (fun i => !omitted i)).map fun i => rows[i]!)
+    let b ← Logistic.fit ((indices.filter (fun i => !omitted i)).map fun i => rows[i]!)
     for i in indices.filter omitted do
-      cv := cv.set! i (VascularRisk.probability b rows[i]!.x)
+      cv := cv.set! i (← Logistic.predict b rows[i]!.x)
   guard (cv.all fun x => x ≥ 0)
-  let beta ← VascularRisk.fit rows
-  return ⟨cv,ext.map fun x => VascularRisk.probability beta x.x⟩
+  let beta ← Logistic.fit rows
+  let external ← ext.mapM fun x => Logistic.predict beta x.x
+  return ⟨cv,external⟩
 
 /-- Count every comparable pair on both of its participants. Deleting a
     participant then removes all their pairs including as the later comparator. -/
@@ -31,20 +34,30 @@ def jackknife (events : Array Biomarker) (scores : Array Float) :
     Option (Float × Array Float) := do
   guard (events.size == scores.size && scores.all Float.isFinite)
   let mut counts := Array.replicate events.size 0
-  let mut wins := Array.replicate events.size 0.0
+  let mut wins := Array.replicate events.size 0
   let mut n := 0
-  let mut sum := 0.0
+  let mut sum := 0
   for h : i in [:events.size] do
     if events[i].outcome != 1 then continue
     for hj : j in [:events.size] do
       if events[j].foldOrTime ≤ events[i].foldOrTime then continue
-      let score := if scores[i]! > scores[j]! then 1.0 else if scores[i]! == scores[j]! then 0.5 else 0
+      -- Count in half-points. Each deletion removes an integer subtotal.
+      let score := if scores[i]! > scores[j]! then 2 else if scores[i]! == scores[j]! then 1 else 0
       sum := sum + score
       n := n+1
       counts := (counts.modify i (· + 1)).modify j (· + 1)
       wins := (wins.modify i (· + score)).modify j (· + score)
   guard (n > 0 && counts.all (· < n))
-  return (sum / Float.ofNat n, counts.zipWith (fun k s => (sum-s)/Float.ofNat (n-k)) wins)
+  let proportion := fun (pts total : Nat) => do
+    guard (total > 0 && pts ≤ 2*total)
+    let p := Float.ofNat pts / Float.ofNat (2*total)
+    let _ ← EstimateCheck.value ((pts : Rat)/(2*total : Nat)) p
+    return p
+  let overall ← proportion sum n
+  let deleted ← (counts.zip wins).mapM fun (k,s) => do
+    guard (s ≤ sum)
+    proportion (sum-s) (n-k)
+  return (overall,deleted)
 
 def jackSE (leaveOut : Array Float) : Float :=
   let avg := mean leaveOut
@@ -67,8 +80,10 @@ def report (name : String) (train random extra : Array Biomarker) : Option (List
     let auc ← VascularRisk.auc cv
     let (c,loo) ← jackknife random (f.external.extract 0 random.size)
     let (sensitivity,_) ← Artery.concordance test f.external random.size
-    let paired := jackSE (loo.zipWith (· - ·) baseLOO)
-    out := out ++ [s!"  {label} cvAUC={auc} cvBrier={brier} externalC={c} jackSE={jackSE loo} vsTwoMarkers={c-base} pairedSE={paired} sampledRiskSets={sensitivity}"]
+    let differences := loo.zipWith (· - ·) baseLOO
+    let paired ← EstimateCheck.jackSE differences (jackSE differences)
+    let sampling ← EstimateCheck.jackSE loo (jackSE loo)
+    out := out ++ [s!"  {label} cvAUC={auc} cvBrier={brier} externalC={c} jackSE={sampling} vsTwoMarkers={c-base} pairedSE={paired} sampledRiskSets={sensitivity}"]
   return out
 
 end NutriForm.Validation.EventUncertainty

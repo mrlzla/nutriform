@@ -1437,3 +1437,16 @@ private def assay (study : String) (id : Nat) (g c i : Float) : AssayChange :=
   fun g => g.peptide == 2 && g.ratio == 1
 
 end PancreasGainTests
+
+namespace UncertaintyChecks
+open NutriForm.Validation
+#guard (EstimateCheck.jackSE #[0,1] 0.5).isSome
+#guard (EstimateCheck.jackSE #[0,1] 0.50001).isNone
+#guard (EstimateCheck.jackSE #[1] 0).isNone
+#guard (EstimateCheck.root (-1) 0).isNone
+#guard (EstimateCheck.root 0 0).isSome
+#guard (EstimateCheck.root 1 (-1)).isNone
+#guard (LesionUncertainty.fitRisk #[]).any (·.predictive == 0.5)
+#guard (LesionUncertainty.fitRisk #[⟨1,false,true⟩,⟨1,false,false⟩,⟨2,false,true⟩]).any
+  fun r => r.people == 2 && r.predictive == (2:Float)/3
+end UncertaintyChecks

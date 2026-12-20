@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.EstimateCheck
 public import NutriForm.Validation.LesionTransitions
 
 /-! Six-month binary OCT forecasts with one effective training trial per
@@ -12,7 +13,7 @@ private def bit (b : Bool) : Float := if b then 1 else 0
 private def laterMeans (rows : Array Pair) : Array Float :=
   personMeans (rows.map fun r => Point.mk r.person 0 (bit r.later)) (·.y)
 
-private structure RiskFit where
+public structure RiskFit where
   observed : Option Float
   predictive : Float
   riskSD : Float
@@ -20,13 +21,35 @@ private structure RiskFit where
 
 /-- Jeffreys prior for a Bernoulli risk, updated with a fractional likelihood.
     A participant with fraction f positive contributes p^f (1-p)^(1-f). -/
-private def fitRisk (rows : Array Pair) : RiskFit :=
+private def numericalRisk (rows : Array Pair) : RiskFit :=
   let fractions := laterMeans rows
   let a := 0.5 + fractions.sum
   let b := 0.5 + (fractions.map (1 - ·)).sum
   let p := a / (a + b)
   ⟨if fractions.isEmpty then none else some (mean fractions),
     p, (p * (1 - p) / (a + b + 1)).sqrt, fractions.size⟩
+
+/-- Rebuild the fractional success count directly from each person's lesions.
+    An empty stratum has the prior mean and variance. -/
+@[expose] public def exactRisk (rows : Array Pair) : Rat × Rat := Id.run do
+  let ids := (rows.toList.map (·.person)).eraseDups
+  let success := (ids.map fun person =>
+    let group := rows.filter (·.person == person)
+    (group.countP (·.later) : Rat) / group.size).sum
+  let n : Rat := ids.length
+  let p := (1/2+success)/(1+n)
+  return (p,p*(1-p)/(2+n))
+
+@[expose] public def checkRisk (rows : Array Pair) (r : RiskFit) : Option Unit := do
+  let (p,v) := exactRisk rows
+  guard (0 ≤ p ∧ p ≤ 1)
+  let _ ← EstimateCheck.value p r.predictive
+  EstimateCheck.root v r.riskSD
+
+public def fitRisk (rows : Array Pair) : Option RiskFit := do
+  let r := numericalRisk rows
+  let _ ← checkRisk rows r
+  return r
 
 private structure Prediction where
   row : Pair
@@ -64,15 +87,15 @@ private def evaluate (t : Target) (label : String) (data : Array Lesion) : Optio
     let train := rows.filter (·.person != person)
     let test := rows.filter (·.person == person)
     let baseline := mean (laterMeans train)
-    let negative := fitRisk (train.filter (!·.initial))
-    let positive := fitRisk (train.filter (·.initial))
+    let negative ← fitRisk (train.filter (!·.initial))
+    let positive ← fitRisk (train.filter (·.initial))
     for row in test do
       let fit := if row.initial then positive else negative
       scored := scored.push ⟨row, fit.predictive, fit.observed.getD baseline, baseline,
         fit.observed.isNone⟩
   let mut out := [label]
   for (present, stateLabel) in [(false, "baseline negative (onset)"), (true, "baseline positive")] do
-    let fit := fitRisk (rows.filter (·.initial == present))
+    let fit ← fitRisk (rows.filter (·.initial == present))
     out := out ++ [s!"  Full data {stateLabel}, people={fit.people}, Jeffreys " ++
       s!"six-month presence risk {fit.predictive}, posterior risk SD {fit.riskSD}"]
   return out ++ scoreLines "All held out" scored ++
