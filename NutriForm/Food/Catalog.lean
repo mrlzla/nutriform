@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Food.Composition
 public import NutriForm.Numbers
 
@@ -94,11 +95,7 @@ def quantity (raw : String) : Option (Quantity × String) := do
   return (if lt then .below x else if approx || method == "Z" then .estimate x else .value x,method)
 
 def dataDir : IO System.FilePath := do
-  let localDir : System.FilePath := "data/foods"
-  if ← (localDir / "us.tsv").pathExists then return localDir
-  let some root := (← IO.appPath).parent.bind (·.parent) >>= (·.parent) >>= (·.parent)
-    | throw (IO.userError "Run from the NutriForm root.")
-  return root / localDir
+  return (← NutriForm.Paths.root) / "foods"
 
 def readLines (file : String) : IO (Array String) := do
   IO.FS.lines ((← dataDir) / file)

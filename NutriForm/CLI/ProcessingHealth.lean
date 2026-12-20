@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.CLI.UPF
 public import NutriForm.Validation.AdaptiveProcessing
 public import NutriForm.CLI.OilContext
@@ -21,7 +22,7 @@ def parse (line : String) : Option ProcessingCohort.Panel := do
   return ⟨d,g,w,a,c,x,i,h,b⟩
 
 def cohort : IO UInt32 := do
-  let path := "data/build/oil-context/health.tsv"
+  let path ← NutriForm.Paths.data "build/oil-context/health.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 scripts/prepare_oil_context.py and python3 scripts/prepare_processing_health.py."
     return 2

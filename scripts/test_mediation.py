@@ -1,5 +1,6 @@
 """Independent least squares and held-out checks for the mediation reports."""
 from pathlib import Path
+import os
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -189,7 +190,7 @@ class Numerical(unittest.TestCase):
 @unittest.skipUnless(BIN.exists(),"Build nutriform first")
 class Commands(unittest.TestCase):
     def cli(self,*args,valid=True,root=ROOT):
-        p=subprocess.run([BIN,"ir","mediation",*args],cwd=root,text=True,capture_output=True)
+        p=subprocess.run([BIN,"ir","mediation",*args],cwd=root,env=dict(os.environ, NUTRIFORM_REPORT_DIR=str(root/"reports")),text=True,capture_output=True)
         self.assertEqual(p.returncode==0,valid,p.stderr)
         return p.stdout
 
@@ -211,7 +212,7 @@ class Commands(unittest.TestCase):
         with TemporaryDirectory() as temp:
             root=Path(temp)
             (root/"data").symlink_to(ROOT/"data",target_is_directory=True)
-            out=root/"docs"
+            out=root/"reports"
             out.mkdir()
             self.cli("export-clamp",root=root)
             files=list(out.glob("mediation-clamp*.csv"))

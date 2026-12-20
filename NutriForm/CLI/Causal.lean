@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.CausalHeterogeneity
 public import NutriForm.Validation.CausalCrossover
 public import NutriForm.Validation.CausalLipids
@@ -15,7 +16,6 @@ def help := "nutriform ir causal effects | joint | transport | modifiers | cross
   "nutriform ir causal calibrate | contrast OUTCOME COHORT_BASELINE_MEAN"
 
 def header := "study\tweek\toutcome\tunit\tn\tcenter\tsource_effect\tinteraction\toverlap_min\toverlap_max"
-def path := "data/curated/studies/causal-diets.tsv"
 
 def calibrate : IO UInt32 := do
   let some rows ← load | return 2
@@ -42,6 +42,7 @@ def contrast (e value : String) : IO UInt32 := do
   unless (["homa","bcaa"] ++ markers).contains e do IO.eprintln help; return 2
   let some x := MealHistory.scalar value | return 2
   unless x ≥ 0 && (e != "lpir" || x ≤ 100) && (e != "liver" || x ≤ 100) do return 2
+  let path ← NutriForm.Paths.data "curated/studies/causal-diets.tsv"
   unless ← System.FilePath.pathExists path do IO.eprintln "Missing packaged diet fits."; return 2
   let h :: body := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 1
   unless h == header do return 1

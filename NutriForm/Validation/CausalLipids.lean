@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 
 /-! Published two-week diet arm means from Wang et al. (2026), with a
 reconciliation against the separately published pooled means. -/
@@ -91,18 +92,20 @@ private def auditRow (row : Endpoint) : String :=
 private def contrastHeader := "endpoint,unit,low_calorie_n,low_carbohydrate_n,low_calorie_baseline,low_calorie_followup,low_carbohydrate_baseline,low_carbohydrate_followup,low_calorie_change,low_carbohydrate_change,low_carbohydrate_minus_low_calorie_change,interaction_p"
 private def auditHeader := "endpoint,unit,pooled_n,reweighted_arm_baseline,published_pooled_baseline,reweighted_arm_followup,published_pooled_followup,baseline_check,followup_check"
 
-/-- Write aggregate contrasts and the cross-table source checks. -/
-def run : IO UInt32 := do
-  let input ← IO.FS.readFile "data/build/causal-lipids/wang.tsv"
+def tables : IO (List String × List String) := do
+  let input ← IO.FS.readFile (← NutriForm.Paths.data "build/causal-lipids/wang.tsv")
   let header :: lines := (input.splitOn "\n").filter (!·.isEmpty) | throw (IO.userError "Missing Wang source data")
   unless header == inputHeader do
     throw (IO.userError "Unexpected Wang table header")
   let some rows := lines.mapM parse | throw (IO.userError "Invalid Wang endpoint or visit data")
   unless rows.map (fun row => (row.name, row.unit)) == fields do
     throw (IO.userError "Unexpected Wang endpoint coverage")
-  IO.FS.writeFile "docs/causal-lipids-wang.csv" (String.intercalate "\n" (contrastHeader :: rows.map contrastRow) ++ "\n")
-  IO.FS.writeFile "docs/causal-lipids-wang-audit.csv" (String.intercalate "\n" (auditHeader :: rows.map auditRow) ++ "\n")
-  IO.println "Wang diet contrasts and pooled-mean checks written to docs/."
+  return (contrastHeader :: rows.map contrastRow, auditHeader :: rows.map auditRow)
+
+def run : IO UInt32 := do
+  let (contrasts,audit) ← tables
+  NutriForm.Paths.writeReport "causal-lipids-wang.csv" (String.intercalate "\n" contrasts ++ "\n")
+  NutriForm.Paths.writeReport "causal-lipids-wang-audit.csv" (String.intercalate "\n" audit ++ "\n")
   return 0
 
 end NutriForm.Validation.CausalLipids

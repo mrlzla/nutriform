@@ -1,5 +1,6 @@
 """Regression tests for diagnostics that should work in a source checkout."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -15,6 +16,18 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         self.assertEqual(p.stdout, "")
         self.assertIn("nonnegative", p.stderr)
+
+    def test_data_root_and_caller_paths(self):
+        with tempfile.TemporaryDirectory() as work:
+            Path(work, "input.tsv").write_text(MEALS)
+            for args in (["personal"], ["personal", "hierarchy"]):
+                cmd = [BIN, *args, "forecast", "input.tsv"]
+                ok = subprocess.run(cmd, cwd=work, text=True, capture_output=True)
+                self.assertEqual(ok.returncode, 0, ok.stderr)
+                env = dict(os.environ, NUTRIFORM_DATA_ROOT=work)
+                missing = subprocess.run(cmd, cwd=work, env=env, text=True, capture_output=True)
+                self.assertEqual(missing.returncode, 2)
+                self.assertIn("NUTRIFORM_DATA_ROOT", missing.stderr)
 
     def test_forecast_diagnostics(self):
         with tempfile.TemporaryDirectory() as work:

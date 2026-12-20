@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import Mathlib.Data.List.Defs
 
 public import NutriForm.Validation.ProcessingCohort
@@ -154,7 +155,7 @@ def diagnosticRow (r : Array Record) : String :=
      {mean (r.map (·.lateGlucose))},{late},{outside}"
 
 def run : IO UInt32 := do
-  let path := "data/build/clamp-ir/participants.tsv"
+  let path ← NutriForm.Paths.data "build/clamp-ir/participants.tsv"
   let lines ← IO.FS.lines path
   unless lines[0]? == some header do
     throw (IO.userError "Invalid clamp TSV header")
@@ -174,8 +175,8 @@ def run : IO UInt32 := do
   let diagnosticHeader := "study,n,mean_fasting_glucose_mg_dl,mean_fasting_insulin_uu_ml,\
     mean_gir_mg_kg_min,mean_late_glucose_mg_dl,mean_late_insulin_uu_ml,late_glucose_outside_70_110"
   let diagnoses := String.intercalate "\n" [diagnosticHeader, diagnosticRow ohashi, diagnosticRow nicolaisen]
-  IO.FS.writeFile "docs/clamp-transfer-diagnostics.csv" (diagnoses ++ "\n")
-  IO.FS.writeFile "docs/clamp-transfer.csv" (String.intercalate "\n" results.toList ++ "\n")
+  NutriForm.Paths.writeReport "clamp-transfer-diagnostics.csv" (diagnoses ++ "\n")
+  NutriForm.Paths.writeReport "clamp-transfer.csv" (String.intercalate "\n" results.toList ++ "\n")
   IO.println s!"Clamp transfer completed over {records.size} independent participant visits and two studies."
   return 0
 

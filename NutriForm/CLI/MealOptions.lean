@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ContextTransfer
 public import NutriForm.Food.Catalog
 
@@ -143,9 +144,9 @@ def comparison (rows : Array Meal) (mean peak : Session) : Option (List String) 
   return lines
 
 def run (path : String) (avg peak : Fit) : IO UInt32 := do
-  let file := "data/curated/studies/meal-context.tsv"
+  let file ← NutriForm.Paths.data "curated/studies/meal-context.tsv"
   unless (← System.FilePath.pathExists file) && (← System.FilePath.pathExists path) do
-    IO.eprintln "Check the local TSV and run from the project root."
+    IO.eprintln "Check the local TSV and the packaged model under NUTRIFORM_DATA_ROOT."
     return 2
   let saved := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
   let setup := fun t f => do startSession f (← readModels saved t)

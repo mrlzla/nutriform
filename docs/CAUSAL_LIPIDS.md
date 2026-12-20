@@ -37,4 +37,4 @@ The search did not verify a downloadable trial with repeated linked liver fat, m
 
 ## Reproduction
 
-Run `python scripts/prepare_causal_lipids.py` from the repository root. The script verifies the two publisher files, reads the published means, interaction p-values and endpoint counts, and writes an aggregate input table under `data/build/causal-lipids/`. Use `--offline` to reuse verified cached files. The Lean entry point is `NutriForm.Validation.CausalLipids.run`. It computes the arm changes and the pooled checks and writes both aggregate CSVs under `docs/`.
+Run `python scripts/prepare_causal_lipids.py` from the repository root. The script verifies the two publisher files, reads the published means, interaction p-values and endpoint counts, and writes an aggregate input table under `data/build/causal-lipids/`. Use `--offline` to reuse verified cached files. The Lean entry point is `NutriForm.Validation.CausalLipids.run`. It computes the arm changes and the pooled checks and writes both aggregate CSVs under `data/build/reports/`.

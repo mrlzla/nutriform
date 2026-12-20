@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.PersonalIntake
 
 /-! Whole-trial transfer of an empirical Bayes model for next-day ward intake. -/
@@ -191,7 +192,7 @@ def report (data : Array Day) : Option Reports := do
   return rows
 
 private def runReport (select : Reports → Array String) : IO UInt32 := do
-  let path := "data/build/feeding/personal-intake.tsv"
+  let path ← NutriForm.Paths.data "build/feeding/personal-intake.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_personal_intake.py"
     return 2

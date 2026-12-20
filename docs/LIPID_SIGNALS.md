@@ -35,4 +35,4 @@ The measured pathway markers offer additional descriptive checks. Within the com
 
 ## Reproduction
 
-Run `python scripts/prepare_lipid_signals.py` with openpyxl installed. The extractor verifies the publisher workbooks and writes the paired records under the ignored `data/build/lipid-signals/` directory. Add `--offline` to reuse verified source files. The Lean entry point is `NutriForm.Validation.LipidSignals.run`. It reads those records, checks dataset coverage and writes aggregate CSVs under `docs/`. The extraction writes local ordinal IDs and the published CSVs contain cohort, fold and arm summaries only.
+Run `python scripts/prepare_lipid_signals.py` with openpyxl installed. The extractor verifies the publisher workbooks and writes the paired records under the ignored `data/build/lipid-signals/` directory. Add `--offline` to reuse verified source files. The Lean entry point is `NutriForm.Validation.LipidSignals.run`. It reads those records, checks dataset coverage and writes aggregate CSVs under `data/build/reports/`. The extraction writes local ordinal IDs and the published CSVs contain cohort, fold and arm summaries only.

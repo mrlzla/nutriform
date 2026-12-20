@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Single-mediator, additive structural regressions on ordered observations.
@@ -136,7 +137,7 @@ def groups (data : Array Entry) : Option (Array Group) := do
     return Group.mk k all.size (all.countP (·.active)) rows (all.filterMap Entry.early)
 
 def load : IO (Option (Array Group)) := do
-  let path := "data/build/mediation/panel.tsv"
+  let path ← NutriForm.Paths.data "build/mediation/panel.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Prepare the ordered records using scripts/prepare_mediation.py"
     return none

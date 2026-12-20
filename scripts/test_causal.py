@@ -1,6 +1,7 @@
 """Independent assignment, overlap and held-out checks, plus CLI regeneration."""
 import csv
 from pathlib import Path
+import os
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -190,7 +191,7 @@ class CausalChecks(unittest.TestCase):
 @unittest.skipUnless(BIN.exists(),"Build nutriform first")
 class Commands(unittest.TestCase):
     def cli(self,*args,valid=True,root=ROOT):
-        p=subprocess.run([BIN,"ir","causal",*args],cwd=root,text=True,capture_output=True)
+        p=subprocess.run([BIN,"ir","causal",*args],cwd=root,env=dict(os.environ, NUTRIFORM_REPORT_DIR=str(root/"reports")),text=True,capture_output=True)
         self.assertEqual(p.returncode==0,valid,p.stderr)
         return p.stdout
 
@@ -216,10 +217,10 @@ class Commands(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
             (root/"data").symlink_to(ROOT/"data",target_is_directory=True)
-            (root/"docs").mkdir()
+            (root/"reports").mkdir()
             self.cli("export-wang",root=root)
             for path in DOC.glob("causal-lipids-wang*.csv"):
-                self.assertEqual((root/"docs"/path.name).read_text(),path.read_text())
+                self.assertEqual((root/"reports"/path.name).read_text(),path.read_text())
 
 
 if __name__=="__main__":

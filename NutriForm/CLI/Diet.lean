@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.StudyFolds
 public import NutriForm.Food.Plans
 public import NutriForm.CLI.Pathways
@@ -263,7 +264,7 @@ def main (args : List String) : IO UInt32 := do
     let some lines := PressureTrials.results | return 1
     for line in lines do IO.println line
     return 0
-  | ["validate","risk"] => VascularRisk.run "data/build/nhanes/vascular.tsv"
+  | ["validate","risk"] => do VascularRisk.run (← NutriForm.Paths.data "build/nhanes/vascular.tsv")
   | ["validate","risk",path] => VascularRisk.run path
   | ["validate","vascular"] => Vascular.report
   | "apob" :: readings => Vascular.exposure readings

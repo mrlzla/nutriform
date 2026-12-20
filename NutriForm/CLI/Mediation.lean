@@ -11,7 +11,7 @@ open NutriForm.Validation
 open MealHistory (scalar)
 
 def help := "nutriform ir mediation sequential | joint | transport | bridge | ward\n" ++
-  "nutriform ir mediation export-clamp (refresh aggregate surgery tables in docs/)\n" ++
+  "nutriform ir mediation export-clamp (refresh aggregate surgery tables in the report directory)\n" ++
   "nutriform ir mediation sensitivity STUDY CONTRAST DAY_M MEDIATOR OUTCOME RHO"
 
 def sensitivity (args : List String) : IO UInt32 := do
@@ -19,7 +19,7 @@ def sensitivity (args : List String) : IO UInt32 := do
   let some rho := scalar r | return 2
   unless rho.abs < 1 do IO.eprintln "Use a residual correlation strictly between -1 and 1."; return 2
   let path := "docs/mediation-sequential.csv"
-  unless ← System.FilePath.pathExists path do IO.eprintln "Run from the repository root."; return 2
+  unless ← System.FilePath.pathExists path do IO.eprintln "Check NUTRIFORM_DATA_ROOT."; return 2
   let header :: lines := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | return 1
   unless header == SequentialMediation.outHeader do return 1
   let found := (lines.map (·.splitOn ",")).filter fun row =>

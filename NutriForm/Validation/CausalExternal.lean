@@ -1,4 +1,6 @@
 module
+public import NutriForm.Paths
+public import NutriForm.Validation.CausalLipids
 public import NutriForm.Validation.DietTransport
 
 /-! Independent arm summaries can test a mean contrast. They never enter a
@@ -53,9 +55,9 @@ def report (data : Array Row) (targets : List External) : Option (List String) :
 
 def run : IO UInt32 := do
   let some data ← load | return 2
-  let some a := keto (← IO.FS.lines "data/build/causal-diet/keto-means.tsv").toList | return 2
-  let some b := wang (← IO.FS.lines "docs/causal-lipids-wang.csv").toList
-    (← IO.FS.lines "docs/causal-lipids-wang-audit.csv").toList | return 2
+  let some a := keto (← IO.FS.lines (← NutriForm.Paths.data "build/causal-diet/keto-means.tsv")).toList | return 2
+  let (contrasts,audit) ← CausalLipids.tables
+  let some b := wang contrasts audit | do IO.eprintln "Invalid Wang contrasts or audit."; return 2
   let some lines := report data (a++b) | return 1
   IO.println header
   for s in lines do IO.println s

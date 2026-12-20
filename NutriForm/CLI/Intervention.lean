@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.InterventionWard
 public import NutriForm.Validation.ExpansionIR
 public import NutriForm.Validation.AdiposeLong
@@ -11,7 +12,6 @@ public import NutriForm.Validation.LipidSignals
 namespace CLI.Intervention
 open NutriForm.Validation InterventionIR
 
-def file := "data/curated/studies/intervention-ir.tsv"
 def header := "excluded\ttarget\tmodel\tcoefficients"
 def choices := [Model.history,.diet,.adipose,.pancreas,.joint]
 
@@ -49,8 +49,9 @@ def readLines (path : String) : IO (List String) := do
   return ((← IO.FS.readFile path).trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
 
 def scenario (path : String) : IO UInt32 := do
+  let file ← NutriForm.Paths.data "curated/studies/intervention-ir.tsv"
   unless (← System.FilePath.pathExists path) && (← System.FilePath.pathExists file) do
-    IO.eprintln "Check the history path and run from the project root."
+    IO.eprintln "Check the history path and the packaged model under NUTRIFORM_DATA_ROOT."
     return 2
   let [h,r] ← readLines path | do IO.eprintln "Use a header and one complete prior history."; return 2
   unless h == inputHeader do IO.eprintln s!"Expected {inputHeader}"; return 2

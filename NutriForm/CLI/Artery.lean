@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ArteryTransfer
 public import NutriForm.Numbers
 
@@ -15,7 +16,7 @@ def readNumbers (line : String) : Option (List Float) := do
   return values
 
 def loadTable {α : Type} (file : String) (parse : List Float → Option α) : IO (Array α) := do
-  let path := s!"data/build/artery/{file}.tsv"
+  let path := (← NutriForm.Paths.data s!"build/artery/{file}.tsv")
   unless ← System.FilePath.pathExists path do
     throw <| IO.userError "Run python3 scripts/prepare_artery.py first"
   let mut out := #[]

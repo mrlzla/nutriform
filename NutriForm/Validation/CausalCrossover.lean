@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import Lean
 
 /-! Randomized first-period and sequence contrasts in the two NIH ward trials. -/
@@ -155,7 +156,7 @@ def report (rows : Array Observation) : Option (Array String) := do
   return output
 
 def run : IO UInt32 := do
-  let path : System.FilePath := "data/build/causal-crossover/panel.tsv"
+  let path : System.FilePath := (← NutriForm.Paths.data "build/causal-crossover/panel.tsv")
   unless ← path.pathExists do
     IO.eprintln "Run python scripts/prepare_causal_crossover.py first."
     return 2

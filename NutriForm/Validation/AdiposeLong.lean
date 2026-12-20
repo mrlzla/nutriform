@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Repeated standardized meal challenges. Source fits use first visits only.
@@ -154,7 +155,7 @@ def report (rows : Array Visits) : Option (Array String) := do
   return out
 
 def run : IO UInt32 := do
-  let file := "data/build/intervention-ir/meals.tsv"
+  let file ← NutriForm.Paths.data "build/intervention-ir/meals.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the intervention records with scripts/prepare_intervention_ir.py"
     return 2

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.CLI.Intervention
 public import NutriForm.Validation.PancreasTransfer
 public import NutriForm.Validation.SurgeryIR
@@ -17,10 +18,9 @@ open MealHistory (scalar)
 def help := CLI.Intervention.help ++ "\n" ++
   "nutriform ir physiology pancreas | export-surgery (refresh aggregate tables)\n" ++
   "nutriform ir physiology suppression | kinetics | fasting | tracer | disposal\n" ++
-  "nutriform ir physiology export-clamp | export-peptide (regenerate aggregate files in docs/)\n" ++
+  "nutriform ir physiology export-clamp | export-peptide (regenerate aggregate files in the report directory)\n" ++
   "nutriform ir physiology calibrate | estimate G0 G30 G120 [INSULIN0]"
 
-def file := "data/curated/studies/suppression.tsv"
 def heading := "source\tmodel\tn\tradius80\tcoefficients\tminimum_inputs\tmaximum_inputs"
 
 def features (r : Inputs) : Array Float :=
@@ -81,8 +81,9 @@ def describe (x : Inputs) (m : Model) (source : String) (lines : List String) : 
 
 def scenario (args : List String) : IO UInt32 := do
   let some x := input args | do IO.eprintln help; return 2
+  let file ← NutriForm.Paths.data "curated/studies/suppression.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Missing packaged coefficients. Run from the repository root."
+    IO.eprintln "Missing packaged coefficients. Check NUTRIFORM_DATA_ROOT."
     return 2
   let h :: lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n" | return 1
   unless h == heading && lines.length == 4 do return 1

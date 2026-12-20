@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingTrials
 public import NutriForm.Validation.OilHistory
 public import NutriForm.Validation.OilContext
@@ -79,7 +80,7 @@ def run (args : List String) : IO UInt32 := do
   let matched := args.length == 2 && args[1]? == some "matched"
   let [mode] := (if two || matched then args.take 1 else args) | do IO.eprintln help; return 2
   unless ["sample","odds","predictions"].contains mode do IO.eprintln help; return 2
-  let file := "data/build/oil-context/" ++ if two then "two.tsv" else if matched then "matched.tsv" else "cohort.tsv"
+  let file := (← NutriForm.Paths.data "build/oil-context/") ++ if two then "two.tsv" else if matched then "matched.tsv" else "cohort.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln ("Prepare the public data with python3 scripts/prepare_oil_context.py" ++ if two then " --two-days" else if matched then " --matched-day-one" else "")
     return 2

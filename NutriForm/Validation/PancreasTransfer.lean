@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
 
 /-! Glucose-conditional longitudinal C-peptide and insulin changes. The
@@ -82,7 +83,7 @@ private def load (file header : String) (parse : String → Option α) : IO (Arr
 /-- Freeze both fasting slopes on the original four cohorts only. No
     outcomes or assignments from the new placebo trial enter calibration. -/
 def sourceGains : IO (Option Gains) := do
-  let rows ← load "data/build/pancreas/assays.tsv"
+  let rows ← load (← NutriForm.Paths.data "build/pancreas/assays.tsv")
     "study\tperson\tphase\tinterval\tglucose_start\tpeptide_start\tinsulin_start\tglucose_end\tpeptide_end\tinsulin_end" parseAssay
   let train := rows.filter fun r => r.phase == "fasting" && r.interval == "entry-first"
   let names := ["Bath","UPF","LCLF","Luukkonen"]
@@ -280,13 +281,13 @@ private def oxfordWeight (rows : Array OxfordWeight) : Array String := Id.run do
   return result
 
 def run : IO UInt32 := do
-  let assays ← load "data/build/pancreas/assays.tsv"
+  let assays ← load (← NutriForm.Paths.data "build/pancreas/assays.tsv")
     "study\tperson\tphase\tinterval\tglucose_start\tpeptide_start\tinsulin_start\tglucose_end\tpeptide_end\tinsulin_end" parseAssay
-  let clamps ← load "data/build/pancreas/clamps.tsv"
+  let clamps ← load (← NutriForm.Paths.data "build/pancreas/clamps.tsv")
     "study\tperson\tvisit\tdose_increment\tlow_insulin\thigh_insulin" parseClamp
-  let stages ← load "data/build/pancreas/oxford-stages.tsv"
+  let stages ← load (← NutriForm.Paths.data "build/pancreas/oxford-stages.tsv")
     "group\tperson\tstage\tpeptide_day\tpeptide_night\tisr_day\tisr_night\tinsulin_day\tinsulin_night\tclearance_day\tclearance_night\tgain_day\tgain_night" parseOxfordStage
-  let weight ← load "data/build/pancreas/oxford-weight.tsv"
+  let weight ← load (← NutriForm.Paths.data "build/pancreas/oxford-weight.tsv")
     "person\tsession\tstage\tlinked\tisr_before\tisr_after\tinsulin_before\tinsulin_after" parseOxfordWeight
   let assayKeys := assays.toList.map fun r => (r.study, r.person, r.phase, r.interval)
   let clampKeys := clamps.toList.map fun r => (r.study, r.person, r.visit)
@@ -294,15 +295,14 @@ def run : IO UInt32 := do
       assayKeys.eraseDups.length == assays.size && clampKeys.eraseDups.length == clamps.size do
     throw <| IO.userError "Unexpected pancreas study counts or duplicate records"
   let (scores, gains) := assayTables assays
-  let oral := "docs/pancreas-assays.csv"
-  let fit := "docs/pancreas-gains.csv"
-  let iv := "docs/pancreas-clamps.csv"
-  let reference := "docs/pancreas-oxford-clearance.csv"
-  let followup := "docs/pancreas-oxford-weight-loss.csv"
+  let oral := "pancreas-assays.csv"
+  let fit := "pancreas-gains.csv"
+  let iv := "pancreas-clamps.csv"
+  let reference := "pancreas-oxford-clearance.csv"
+  let followup := "pancreas-oxford-weight-loss.csv"
   for (path, lines) in [(oral, scores), (fit, gains), (iv, clampTable clamps),
       (reference, oxfordStages stages), (followup, oxfordWeight weight)] do
-    IO.FS.writeFile path (String.intercalate "\n" lines.toList ++ "\n")
-  IO.println "Wrote five aggregate pancreas transfer tables to docs/."
+    NutriForm.Paths.writeReport path (String.intercalate "\n" lines.toList ++ "\n")
   return 0
 
 end NutriForm.Validation.PancreasTransfer

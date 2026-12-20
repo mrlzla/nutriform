@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.PersonalGlucose
 
 /-! Each outer study is untouched during population fitting, choice of
@@ -34,7 +35,7 @@ def parse (line : String) : Option Record := do
 abbrev Panel := Array Record
 
 def loadPanel : IO (Option Panel) := do
-  let file := "data/build/sensor-panel/personal.tsv"
+  let file ← NutriForm.Paths.data "build/sensor-panel/personal.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the public data with python3 -B scripts/prepare_personal_glucose.py"
     return none

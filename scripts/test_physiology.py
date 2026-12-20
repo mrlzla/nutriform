@@ -1,5 +1,6 @@
 """Independent physiological fits and whole-study exclusion checks."""
 from pathlib import Path
+import os
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -162,7 +163,7 @@ class Physiology(unittest.TestCase):
 @unittest.skipUnless(BIN.exists(),"Build nutriform first")
 class Commands(unittest.TestCase):
     def cli(self,*args,valid=True,root=ROOT):
-        p = subprocess.run([BIN,"ir","physiology",*args],cwd=root,text=True,capture_output=True)
+        p = subprocess.run([BIN,"ir","physiology",*args],cwd=root,env=dict(os.environ, NUTRIFORM_REPORT_DIR=str(root/"reports")),text=True,capture_output=True)
         self.assertEqual(p.returncode==0,valid,p.stderr)
         return p.stdout
 
@@ -190,10 +191,10 @@ class Commands(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/"data").symlink_to(ROOT/"data",target_is_directory=True)
-            (root/"docs").mkdir()
+            (root/"reports").mkdir()
             for command in ["export-clamp","export-peptide"]:
                 self.cli(command,root=root)
-            files = list((root/"docs").glob("*.csv"))
+            files = list((root/"reports").glob("*.csv"))
             self.assertEqual(len(files),5)
             for path in files:
                 self.assertEqual(path.read_bytes(),(DOC/path.name).read_bytes())

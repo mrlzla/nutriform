@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Three-visit intervention replay. The feature API accepts only previous
@@ -182,7 +183,7 @@ def report (data : Array Record) : Option (Array String) := do
   return lines
 
 def load : IO (Option (Array Record)) := do
-  let path := "data/build/intervention-ir/panel.tsv"
+  let path ← NutriForm.Paths.data "build/intervention-ir/panel.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Prepare the intervention records with scripts/prepare_intervention_ir.py"
     return none

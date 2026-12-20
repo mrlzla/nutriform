@@ -91,7 +91,7 @@ The second example gives estimates near 138 mg/dL under both fits, with respecti
 
 ## Reproduce the research
 
-With the repository's Lean environment, Python 3, NumPy, pandas, requests, openpyxl, SciPy, curl and uv available, run the following from the repository root. The preparers verify source hashes and cache participant records under ignored `data/build/`. The two export commands refresh aggregate CSVs under `docs/`. Other commands print tables or fitted coefficients.
+With the repository's Lean environment, Python 3, NumPy, pandas, requests, openpyxl, SciPy, curl and uv available, run the following from the repository root. The preparers verify source hashes and cache participant records under ignored `data/build/`. The two export commands refresh aggregate CSVs under `data/build/reports/`. Other commands print tables or fitted coefficients.
 
 ```sh
 python3 -B scripts/prepare_hall_ir.py

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Numbers
 
 public section
@@ -96,7 +97,7 @@ private def metrics (p : PairedFit) : List (String × Float) :=
 
 /-- Independently fit and score the packaged crossover recipe from the local data export. -/
 def calibrate : IO UInt32 := do
-  let path : System.FilePath := "data/build/personal-processing/hutchins-pairs.tsv"
+  let path : System.FilePath := (← NutriForm.Paths.data "build/personal-processing/hutchins-pairs.tsv")
   if !(← path.pathExists) then
     IO.eprintln "Run python3 scripts/prepare_personal_processing.py --export-pairs first."
     return 2

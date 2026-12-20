@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ClampTransfer
 
 /-! Transfers for paired hepatic and intramyocellular lipid and resistance measures.
@@ -202,7 +203,7 @@ def liverStudies := #["Hall2019", "Hall2021", "Remie2021", "Luukkonen2020"]
 def muscleArms := #["athlete_deconditioning", "diabetes_training"]
 
 def run : IO UInt32 := do
-  let lines ← IO.FS.lines "data/build/ectopic/paired.tsv"
+  let lines ← IO.FS.lines (← NutriForm.Paths.data "build/ectopic/paired.tsv")
   unless lines[0]? == some header do throw (IO.userError "Invalid ectopic TSV header")
   let records ← (lines.extract 1 lines.size).mapIdxM fun k line => do
     let some r := parse line | throw (IO.userError s!"Invalid ectopic record at TSV line {k+2}")
@@ -239,9 +240,9 @@ def run : IO UInt32 := do
         unless eligible.isEmpty do
           summaries := summaries.push (summary "all" eligible)
   let direct ← directRanking liver records
-  IO.FS.writeFile "docs/ectopic-direct-rank.csv" (String.intercalate "\n" direct.toList ++ "\n")
-  IO.FS.writeFile "docs/ectopic-transfer.csv" (String.intercalate "\n" results.toList ++ "\n")
-  IO.FS.writeFile "docs/ectopic-paired.csv" (String.intercalate "\n" summaries.toList ++ "\n")
+  NutriForm.Paths.writeReport "ectopic-direct-rank.csv" (String.intercalate "\n" direct.toList ++ "\n")
+  NutriForm.Paths.writeReport "ectopic-transfer.csv" (String.intercalate "\n" results.toList ++ "\n")
+  NutriForm.Paths.writeReport "ectopic-paired.csv" (String.intercalate "\n" summaries.toList ++ "\n")
   IO.println s!"Ectopic transfer completed over {liver.size} liver HOMA pairs and 43 MISTY pairs."
   return 0
 

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Insulin.OralRecovery
 public import NutriForm.Validation.MealHistory
 
@@ -85,8 +86,8 @@ def metwally (draws : Array Draw) : Option (Array Subject) := do
   return rows.qsort fun a b => a.cohort < b.cohort || (a.cohort == b.cohort && a.id < b.id)
 
 def load : IO (Option (Array Subject)) := do
-  let a := "data/build/physiology/hall.tsv"
-  let b := "data/build/stanford-ir/ogtt.tsv"
+  let a ← NutriForm.Paths.data "build/physiology/hall.tsv"
+  let b ← NutriForm.Paths.data "build/stanford-ir/ogtt.tsv"
   unless (← System.FilePath.pathExists a) && (← System.FilePath.pathExists b) do
     IO.eprintln "Run scripts/prepare_hall_ir.py and scripts/prepare_stanford_ir.py."
     return none

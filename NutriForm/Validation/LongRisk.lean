@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.VascularRisk
 public import NutriForm.CLI.VascularRisk
 
@@ -164,7 +165,7 @@ def report (data : Data) : Option (List String) := do
   return lines
 
 def run : IO UInt32 := do
-  let file := "data/build/longrisk/cohort.tsv"
+  let file ← NutriForm.Paths.data "build/longrisk/cohort.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the public surveys with python3 -B scripts/prepare_longrisk.py"
     return 2

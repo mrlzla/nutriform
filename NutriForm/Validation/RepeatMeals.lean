@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Validation.MealHistory
 
@@ -213,7 +214,7 @@ def report (data : Array Visit) : Option (List String) := do
   return out
 
 def load : IO (Option (Array Visit)) := do
-  let file := "data/build/repeated/visits.tsv"
+  let file ← NutriForm.Paths.data "build/repeated/visits.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare public meal challenges with python3 -B scripts/prepare_repeated_meals.py"
     return none

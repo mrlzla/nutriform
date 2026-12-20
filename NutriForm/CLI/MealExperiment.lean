@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.RepeatEvidence
 public import NutriForm.Validation.DiabetesLong
 
@@ -139,7 +140,7 @@ def scenario (args : List String) : IO UInt32 := do
   let some [first,start,now] := [a,b,c].mapM MealHistory.scalar | return 2
   unless start > 0 && now > 0 && start ≤ 600 && now ≤ 600 &&
     (if t == .mean then first+start > 0 && first+start ≤ 600 else first ≥ 0) do return 2
-  let file := "data/curated/studies/repeat-model.tsv"
+  let file ← NutriForm.Paths.data "curated/studies/repeat-model.tsv"
   unless ← System.FilePath.pathExists file do IO.eprintln "Missing packaged calibration."; return 2
   let lines := (← IO.FS.readFile file).trimAscii.toString.splitOn "\n"
   let [line] := lines.filter (·.startsWith (t.label ++ "\t")) | return 1

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.TrialEffects
 public import NutriForm.Validation.PancreasTransfer
 
@@ -78,7 +79,7 @@ def test (people : Array Person) (b : PancreasTransfer.Gains) : Option (Array St
   return out
 
 def run (conditional : Bool) : IO UInt32 := do
-  let file := "data/build/causal/prediabetes.tsv"
+  let file ← NutriForm.Paths.data "build/causal/prediabetes.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Prepare the placebo trial using scripts/prepare_causal_prediabetes.py"
     return 2

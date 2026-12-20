@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Numbers
 
@@ -274,7 +275,9 @@ private def readRows {α : Type} (path : System.FilePath) (header : String)
   return some rows
 
 def run (args : List String) : IO UInt32 := do
-  let paths := if args.isEmpty then ["data/build/eating/recall.tsv", "data/build/eating/ward.tsv"] else args
+  let paths ← if args.isEmpty then
+      ["build/eating/recall.tsv", "build/eating/ward.tsv"].mapM NutriForm.Paths.data
+    else pure args
   let [recallPath, wardPath] := paths | do
     IO.eprintln "Usage: eating-behavior [recall.tsv ward.tsv]"
     return 2

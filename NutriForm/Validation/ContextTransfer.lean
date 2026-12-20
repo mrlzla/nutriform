@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealContext
 
 /-! Complete-study transfer for meal context. Nutrients are scored only
@@ -11,7 +12,7 @@ open PersonalTransfer (Target Fit)
 def columns := PersonalTransfer.columns ++ "\tprotein\tfat\tfiber\texercise_minutes\tgap_minutes"
 
 def load : IO (Option MealContext.Panel) := do
-  let path := "data/build/sensor-panel/context.tsv"
+  let path ← NutriForm.Paths.data "build/sensor-panel/context.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_meal_context.py"
     return none

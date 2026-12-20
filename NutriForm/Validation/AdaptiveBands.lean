@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealInput
 public import NutriForm.Validation.AdaptiveGlucose
 
@@ -162,7 +163,6 @@ def run : IO UInt32 := do
   for line in result do IO.println line
   return 0
 
-private def modelFile := "data/curated/studies/hier-bands.tsv"
 private def modelHeader := "target\tshift_precision\tslope_precision\tcontext_precision\tsource_mae\tfixed_radius\tadaptive_quantile\tpopulation_coefficients"
 
 def exportModel (target : Target) (m : Calibrated) : String :=
@@ -247,8 +247,9 @@ private def describe (name : String) (r : Estimate) : String :=
   s!"{name} predicted change {r.point} mg/dL (population {r.population}, empirical 80% band {r.point-r.radius} to {r.point+r.radius} mg/dL){extra}"
 
 def scenario (file : String) : IO UInt32 := do
+  let modelFile ← NutriForm.Paths.data "curated/studies/hier-bands.tsv"
   unless ← System.FilePath.pathExists modelFile do
-    IO.eprintln "Run from the nutriform directory with the packaged hierarchy model present."
+    IO.eprintln "Missing packaged model. Check NUTRIFORM_DATA_ROOT."
     return 2
   let [header,meanRow,peakRow] ← fileLines modelFile | return 1
   unless header == modelHeader do return 1

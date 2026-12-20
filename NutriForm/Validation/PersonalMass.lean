@@ -323,7 +323,7 @@ private def report (people : List Person) : Option (List String) := do
       output := output ++ [row]
   return output
 
-def run (path : String := "data/build/feeding/personal_mass.tsv") : IO UInt32 := do
+def run (path : String) : IO UInt32 := do
   if !(← System.FilePath.pathExists path) then
     IO.eprintln s!"Missing {path}. Run python3 scripts/prepare_personal_mass.py first."
     return 1

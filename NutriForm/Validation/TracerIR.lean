@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Fit suppression against infused dose, separately from the disposal model
@@ -195,7 +196,7 @@ def nightReport (data : Array Pair) : Option (Array String) := do
   return out
 
 def run (disposal := false) : IO UInt32 := do
-  let file := "data/build/clamp-ir/" ++ if disposal then "disposal.tsv" else "suppression.tsv"
+  let file := (← NutriForm.Paths.data "build/clamp-ir/") ++ if disposal then "disposal.tsv" else "suppression.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Run python3 -B scripts/prepare_tracer_ir.py"
     return 2

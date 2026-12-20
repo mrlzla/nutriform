@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
 
 /-! Whole-cohort transfer of a glucose-driven C-peptide response during oral challenges. -/
@@ -206,7 +207,7 @@ private def scheduleError : IO UInt32 := do
   return 2
 
 def run : IO UInt32 := do
-  let input : System.FilePath := "data/build/challenge-dynamics/curves.tsv"
+  let input : System.FilePath := (← NutriForm.Paths.data "build/challenge-dynamics/curves.tsv")
   unless ← input.pathExists do
     IO.eprintln "Prepare the measured challenges with python3 -B scripts/prepare_challenge_dynamics.py"
     return 2
@@ -247,10 +248,9 @@ def run : IO UInt32 := do
   unless future.size > 1 do
     IO.eprintln "Expected dense Bath profiles with measured C-peptide at 30, 60 and 120 min"
     return 2
-  IO.FS.writeFile "docs/challenge-dynamics-scores.csv" (String.intercalate "\n" scores.toList ++ "\n")
-  IO.FS.writeFile "docs/challenge-dynamics-fits.csv" (String.intercalate "\n" fits.toList ++ "\n")
-  IO.FS.writeFile "docs/challenge-dynamics-time-holdout.csv" (String.intercalate "\n" future.toList ++ "\n")
-  IO.println "Wrote aggregate challenge fits and held-out scores to docs/challenge-dynamics-*.csv"
+  NutriForm.Paths.writeReport "challenge-dynamics-scores.csv" (String.intercalate "\n" scores.toList ++ "\n")
+  NutriForm.Paths.writeReport "challenge-dynamics-fits.csv" (String.intercalate "\n" fits.toList ++ "\n")
+  NutriForm.Paths.writeReport "challenge-dynamics-time-holdout.csv" (String.intercalate "\n" future.toList ++ "\n")
   return 0
 
 end NutriForm.Validation.ChallengeDynamics

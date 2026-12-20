@@ -111,7 +111,7 @@ lake build nutriform
 
 The first five arguments identify a row of [the single-marker table](mediation-sequential.csv). Use any residual correlation strictly between −1 and 1. The explorer and CLI reconstruct the sensitivity curve from the two rounded probe estimates.
 
-To regenerate the research tables, use the Lean toolchain and Python with pandas, NumPy, requests and openpyxl. Original workbooks and participant files remain under the ignored `data/build/` directory. The clamp command refreshes its three aggregate files under `docs/`. The other reporting commands print CSV.
+To regenerate the research tables, use the Lean toolchain and Python with pandas, NumPy, requests and openpyxl. Original workbooks and participant files remain under the ignored `data/build/` directory. The clamp command refreshes its three aggregate files under `data/build/reports/`. The other reporting commands print CSV.
 
 ```sh
 python3 -B scripts/prepare_feeding_panel.py

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.SensorPanel
 
 /-! Study-level transfer of context terms around an individual's earlier similar meal. -/
@@ -216,10 +217,10 @@ private def read (path : System.FilePath) : IO (Option (Array Meal)) := do
     result := result.push r
   return some result
 
-private def prepared : System.FilePath := "data/build/sensor-panel/prior-day.tsv"
 
 private def load : IO (Option (Array Meal)) := do
-  unless ← prepared.pathExists do
+  let prepared ← NutriForm.Paths.data "build/sensor-panel/prior-day.tsv"
+  unless ← System.FilePath.pathExists prepared do
     IO.eprintln "Prepare the meal data with python3 -B scripts/prepare_prior_day.py"
     return none
   let some rows ← read prepared | return none

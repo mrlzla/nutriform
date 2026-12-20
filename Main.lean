@@ -1,3 +1,4 @@
+import NutriForm.Paths
 import NutriForm.CLI.Mediation
 import NutriForm.CLI.Causal
 import NutriForm.CLI.Physiology
@@ -766,7 +767,7 @@ def dispatch (args : List String) : IO UInt32 := do
   | ["sensor-panel"] => Validation.SensorPanel.run
   | "eating-behavior" :: rest => Validation.EatingBehavior.run rest
   | ["incident-diabetes"] => do
-    let path := "data/build/incident-diabetes/diabetes.tsv"
+    let path ← NutriForm.Paths.data "build/incident-diabetes/diabetes.tsv"
     unless ← System.FilePath.pathExists path do
       IO.eprintln "Prepare the public surveys with scripts/prepare_incident_diabetes.py"
       return 2

@@ -1,6 +1,7 @@
 """Independent computations for the longitudinal insulin resistance tests."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import os
 import subprocess
 import unittest
 
@@ -163,7 +164,7 @@ class Estimates(unittest.TestCase):
 @unittest.skipUnless(BIN.exists(),"Build nutriform first")
 class Commands(unittest.TestCase):
     def cli(self,*args,valid=True,root=ROOT):
-        p=subprocess.run([BIN,"ir","physiology",*args],cwd=root,text=True,capture_output=True)
+        p=subprocess.run([BIN,"ir","physiology",*args],cwd=root,env=dict(os.environ, NUTRIFORM_REPORT_DIR=str(root/"reports")),text=True,capture_output=True)
         self.assertEqual(p.returncode==0,valid,p.stderr)
         return p.stdout
 
@@ -189,7 +190,7 @@ class Commands(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
             (root/"data").symlink_to(ROOT/"data",target_is_directory=True)
-            out=root/"docs"
+            out=root/"reports"
             out.mkdir()
             for cmd in ["export-ectopic","export-lipids","pancreas","export-surgery"]:
                 self.cli(cmd,root=root)

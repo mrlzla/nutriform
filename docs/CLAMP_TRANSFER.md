@@ -41,4 +41,4 @@ lake build nutriform
 .lake/build/bin/nutriform ir physiology export-clamp
 ```
 
-The extractor checks all three source files against pinned SHA-256 digests, verifies the source layout and writes paired measurements to the ignored `data/build/clamp-ir/participants.tsv`. The Lean runner reads that table and writes aggregate CSVs in `docs/`.
+The extractor checks all three source files against pinned SHA-256 digests, verifies the source layout and writes paired measurements to the ignored `data/build/clamp-ir/participants.tsv`. The Lean runner reads that table and writes aggregate CSVs in `data/build/reports/`.

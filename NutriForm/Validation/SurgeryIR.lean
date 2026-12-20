@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 
 /-! Forecasts of measured clamp M after surgery using information available
@@ -148,10 +149,10 @@ def report (sample : String) (data : Array Visit) (models : Array Model)
     return reportRow sample data model (← predict model) copy prior
 
 def writeReport (path header : String) (rows : Array String) : IO Unit :=
-  IO.FS.writeFile path (String.intercalate "\n" (header :: rows.toList) ++ "\n")
+  NutriForm.Paths.writeReport path (String.intercalate "\n" (header :: rows.toList) ++ "\n")
 
 def run : IO UInt32 := do
-  let lines ← IO.FS.lines "data/build/surgery-ir/forecasts.tsv"
+  let lines ← IO.FS.lines (← NutriForm.Paths.data "build/surgery-ir/forecasts.tsv")
   unless lines[0]? == some header do
     throw (IO.userError "Invalid surgery clamp TSV header")
   let records ← (lines.extract 1 lines.size).mapIdxM fun k line =>
@@ -183,10 +184,10 @@ def run : IO UInt32 := do
         ("muscle_lipids_available", lipid, lipidModels, .copyWeek2, .prior),
         ("muscle_lipids_available_M_above_0.01", lipidSensitivity, lipidModels, .copyWeek2, .prior)] do
       result := result ++ (← report sample data models reference priorModel)
-  writeReport "docs/surgery-ir.csv"
+  writeReport "surgery-ir.csv"
     ("sample,held_out_week,people,model,mae_M,rmse_M,bias_M,mae_log_M," ++
       "delta_mae_vs_copy,delta_mae_vs_calibrated_prior_M,people_with_lower_error_than_prior") result
-  writeReport "docs/surgery-ir-coverage.csv"
+  writeReport "surgery-ir-coverage.csv"
     ("week,observed_M,baseline_M_available,week2_M_available,week2_complete," ++
       "week2_complete_M_above_0_01,muscle_lipids_available,muscle_lipids_available_M_above_0_01") coverage
   IO.println s!"Surgery M forecasts evaluated over {records.size} observed follow-up visits."

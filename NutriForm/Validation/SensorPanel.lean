@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Numbers
 
@@ -179,7 +180,7 @@ def report (data : Panel) : List String := Id.run do
   return output
 
 def run : IO UInt32 := do
-  let path : System.FilePath := "data/build/sensor-panel/panel.tsv"
+  let path : System.FilePath := (← NutriForm.Paths.data "build/sensor-panel/panel.tsv")
   unless ← path.pathExists do
     IO.eprintln "Prepare the public data with python3 -B scripts/prepare_sensor_panel.py"
     return 2

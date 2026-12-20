@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.SurgeryIR
 
 /-! Adjacent-visit lipid changes and future whole-body clamp sensitivity after surgery.
@@ -147,7 +148,7 @@ def associationReport (sample : String) (windows : Array Window) (markers : Arra
       s!"{beta},{lower},{upper}"
 
 def run : IO UInt32 := do
-  let lines ← IO.FS.lines "data/build/mediation-clamp/windows.tsv"
+  let lines ← IO.FS.lines (← NutriForm.Paths.data "build/mediation-clamp/windows.tsv")
   unless lines[0]? == some header do
     throw (IO.userError "Invalid serial clamp TSV header")
   let windows ← (lines.extract 1 lines.size).mapIdxM fun k line =>
@@ -178,14 +179,14 @@ def run : IO UInt32 := do
           s!"Failed serial clamp forecast for {sample}, week {trainWeek} training and week {week} testing")
     coverage := coverage.push (s!"{r.startWeek},{r.markerWeek},{week},{all.size}," ++
       String.intercalate "," (counts.toList.map toString))
-  writeReport "docs/mediation-clamp.csv"
+  writeReport "mediation-clamp.csv"
     ("sample,split,training_outcome_week,test_start_week,test_marker_week,test_outcome_week," ++
       "n_train_min,n_train_max,n_test,model,mae,rmse,mean_error,mean_absolute_log_error," ++
       "mae_minus_prior_m,paired_wins_vs_prior_m,paired_losses_vs_prior_m") forecasts
-  writeReport "docs/mediation-clamp-associations.csv"
+  writeReport "mediation-clamp-associations.csv"
     ("sample,start_week,marker_week,outcome_week,n,marker,log_ratio_slope," ++
       "delete_one_min,delete_one_max") associations
-  writeReport "docs/mediation-clamp-coverage.csv"
+  writeReport "mediation-clamp-coverage.csv"
     "start_week,marker_week,outcome_week,observed_clamp_triples,blood,muscle,blood_all_positive,muscle_all_positive"
     coverage
   return 0

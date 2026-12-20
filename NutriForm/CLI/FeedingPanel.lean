@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.FeedingPanel
 public import NutriForm.CLI.VascularRisk
 
@@ -46,7 +47,7 @@ def complete (data : Panel) : Bool := Id.run do
   return true
 
 def loadPanel : IO (Option Panel) := do
-  let path := "data/build/feeding/panel.tsv"
+  let path ← NutriForm.Paths.data "build/feeding/panel.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Prepare the two public archives with python3 -B scripts/prepare_feeding_panel.py"
     return none

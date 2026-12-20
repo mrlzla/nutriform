@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 
 /-! Paired human muscle biopsies and insulin resistance. The model tests two
@@ -274,13 +275,13 @@ def signalingRow (name : String) (x : Pair → Float) (y : Pair → Option Float
   s!"{data[0]!.study.label},{name},{people rs},{rs.size},{correlation}"
 
 def writeReport (path header : String) (rows : Array String) : IO Unit :=
-  IO.FS.writeFile path (String.intercalate "\n" (header :: rows.toList) ++ "\n")
+  NutriForm.Paths.writeReport path (String.intercalate "\n" (header :: rows.toList) ++ "\n")
 
 def withSample (sample : String) (rows : Array String) : Array String :=
   rows.map (sample ++ "," ++ ·)
 
 def run : IO UInt32 := do
-  let lines ← IO.FS.lines "data/build/lipid-signals/pairs.tsv"
+  let lines ← IO.FS.lines (← NutriForm.Paths.data "build/lipid-signals/pairs.tsv")
   unless lines[0]? == some header do
     throw (IO.userError "Invalid lipid signal TSV header")
   let records ← (lines.extract 1 lines.size).mapIdxM fun k line =>
@@ -300,17 +301,17 @@ def run : IO UInt32 := do
   let trimmedFits := (← reportWithin sensitivity) ++ (← reportBetween sensitivity b) ++ (← reportBetween b sensitivity)
   let trimmedExternal ← reportDube sensitivity
   let trimmedTrajectory ← reportTrajectories sensitivity
-  writeReport "docs/lipid-signals.csv" ("sample," ++ analysisHeader)
+  writeReport "lipid-signals.csv" ("sample," ++ analysisHeader)
     (withSample "all" fits ++ withSample sample trimmedFits)
-  writeReport "docs/lipid-signals-dube.csv"
+  writeReport "lipid-signals-dube.csv"
     ("sample,training_study,training_endpoint,held_out_study,arm,held_out_endpoint,arm_n,assay,model," ++
       "DAG_pct_change,ceramide_pct_change,clamp_Rd_pct_change,observed_log_resistance," ++
       "predicted_log_resistance,abs_error") (withSample "all" external ++ withSample sample trimmedExternal)
-  writeReport "docs/lipid-signals-trajectories.csv"
+  writeReport "lipid-signals-trajectories.csv"
     ("sample,study,endpoint,group,week,people,held_out_participant_model,mean_log_DAG_change," ++
       "mean_log_ceramide_change,mean_log_NEFA_change,mean_observed_log_resistance,mean_predicted_log_resistance")
     (withSample "all" trajectory ++ withSample sample trimmedTrajectory)
-  writeReport "docs/lipid-signals-markers.csv" "study,marker_comparison,people,pairs,weighted_pearson"
+  writeReport "lipid-signals-markers.csv" "study,marker_comparison,people,pairs,weighted_pearson"
     #[signalingRow "DAG_vs_PKCtheta_membrane_over_cytosol" Pair.dag Pair.pkc a,
       signalingRow "ceramide_vs_pJNK_over_tJNK" Pair.ceramide Pair.downstream a,
       signalingRow "ceramide_vs_pAKT_over_total_AKT" Pair.ceramide Pair.downstream b]

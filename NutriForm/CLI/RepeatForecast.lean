@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.AdaptiveRepeat
 public import NutriForm.CLI.MealExperiment
 
@@ -8,7 +9,6 @@ namespace CLI.RepeatForecast
 open NutriForm.Validation RepeatMeals AdaptiveRepeat
 
 def header := "target\tcenter\tbaseline_slope\tstable_variance_raw\tnoise_variance"
-def file := "data/curated/studies/hier-repeat.tsv"
 
 def calibrate : IO UInt32 := do
   let some data ← load | return 2
@@ -55,8 +55,9 @@ def scenario (args : List String) : IO UInt32 := do
   unless history.length == 1 || history.length == 2 do IO.eprintln help; return 2
   let some u := startLevel next | do IO.eprintln help; return 2
   let some observed := history.mapM (parseVisit t) | do IO.eprintln help; return 2
+  let file ← NutriForm.Paths.data "curated/studies/hier-repeat.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Missing packaged repeat coefficients. Run from the repository root."
+    IO.eprintln "Missing packaged repeat coefficients. Check NUTRIFORM_DATA_ROOT."
     return 2
   let some p := readPrior t ((← IO.FS.readFile file).trimAscii.toString.splitOn "\n") | return 1
   let x := RepeatEvidence.avgF (observed.map Prod.fst).toArray

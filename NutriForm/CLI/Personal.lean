@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealInput
 public import NutriForm.CLI.RepeatForecast
 public import NutriForm.Validation.LocalCoverage
@@ -126,9 +127,9 @@ def fileLines (file : String) : IO (List String) := do
   return (text.trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
 
 def forecastFile (path : String) (alternatives := false) : IO UInt32 := do
-  let file := "data/curated/studies/personal-glucose.tsv"
+  let file ← NutriForm.Paths.data "curated/studies/personal-glucose.tsv"
   unless ← System.FilePath.pathExists file do
-    IO.eprintln "Run from the repository root with the fitted model present."
+    IO.eprintln "Missing packaged model. Check NUTRIFORM_DATA_ROOT."
     return 2
   let [h,s,t] ← fileLines file | return 1
   unless h == modelHeader do return 1
@@ -170,7 +171,7 @@ def run (args : List String) : IO UInt32 := do
   | ["pairs"] => MealPairs.run
   | ["context"] => ContextTransfer.run
   | ["glucose"] => PersonalTransfer.run
-  | ["mass"] => PersonalMass.run "data/build/feeding/personal_mass.tsv"
+  | ["mass"] => do PersonalMass.run (← NutriForm.Paths.data "build/feeding/personal_mass.tsv")
   | ["intake"] => PersonalIntake.run
   | ["markers"] => PersonalMarkers.run
   | ["trajectory"] => PersonalTrajectory.run

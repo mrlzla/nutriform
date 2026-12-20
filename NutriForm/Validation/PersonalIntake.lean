@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Daily intake forecasts in two ward crossover trials. A forecast receives
@@ -282,7 +283,7 @@ def report (data : Array Day) : Option (List String) := do
   return result
 
 def run : IO UInt32 := do
-  let path := "data/build/feeding/personal-intake.tsv"
+  let path ← NutriForm.Paths.data "build/feeding/personal-intake.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Run python3 -B scripts/prepare_personal_intake.py"
     return 2

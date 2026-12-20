@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.CausalCrossover
 
 /-! First-period assignment, early intake and later outcomes in two NIH ward trials. -/
@@ -233,7 +234,7 @@ def report (records : Array Record) : Option (Array String) := do
   return output
 
 def run : IO UInt32 := do
-  let path : System.FilePath := "data/build/mediation-ward/panel.tsv"
+  let path : System.FilePath := (← NutriForm.Paths.data "build/mediation-ward/panel.tsv")
   unless ← path.pathExists do
     IO.eprintln "Prepare the public ward data with python scripts/prepare_mediation_ward.py."
     return 2

@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.ProcessingCohort
 public import NutriForm.Numbers
 
@@ -177,7 +178,7 @@ def offsetReport (data : Panel) : Option (List String) := do
   return out
 
 def run (offsets := false) : IO UInt32 := do
-  let file := "data/build/sensor-panel/history.tsv"
+  let file ← NutriForm.Paths.data "build/sensor-panel/history.tsv"
   unless ← System.FilePath.pathExists file do
     IO.eprintln "Run python3 -B scripts/prepare_meal_history.py"
     return 2

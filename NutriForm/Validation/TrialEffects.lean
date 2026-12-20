@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Randomized diet contrasts. One assignment per person per trial.
@@ -86,7 +87,7 @@ def valid (data : Array Row) : Bool := Id.run do
   return true
 
 def load : IO (Option (Array Row)) := do
-  let path := "data/build/causal/panel.tsv"
+  let path ← NutriForm.Paths.data "build/causal/panel.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Prepare the released trial records with scripts/prepare_causal_panel.py"
     return none

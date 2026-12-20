@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.PersonalTrajectory
 
 /-! Local daily research replay. Two independently fitted source models
@@ -23,7 +24,7 @@ def parseModel (expected line : String) : Option PersonalTrajectory.Model := do
   return ⟨⟨a.extract 0 4,a.extract 4 14,a.extract 14 27⟩,⟨c,s,m,l,t⟩⟩
 
 def exportModels : IO UInt32 := do
-  let dir := "data/build/feeding/"
+  let dir ← NutriForm.Paths.data "build/feeding/"
   let mass := dir ++ "personal_mass.tsv"
   let intake := dir ++ "personal-intake.tsv"
   unless (← System.FilePath.pathExists mass) && (← System.FilePath.pathExists intake) do
@@ -85,9 +86,9 @@ def invalid : IO UInt32 := do
   return 2
 
 def run (ree fat file : String) : IO UInt32 := do
-  let coefs := "data/curated/studies/personal-days.tsv"
+  let coefs ← NutriForm.Paths.data "curated/studies/personal-days.tsv"
   unless (← System.FilePath.pathExists coefs) && (← System.FilePath.pathExists file) do
-    IO.eprintln "Missing local history or model file. Run from repository root."
+    IO.eprintln "Missing local history or model file. Check NUTRIFORM_DATA_ROOT."
     return 2
   let read := fun p => do
     return ((← IO.FS.readFile p).trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)

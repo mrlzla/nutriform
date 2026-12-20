@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
 /-! Hall → Stanford CGMDB. This sensitivity check uses a separate release of
@@ -61,9 +62,9 @@ def loadFile (path heading : String) (source : Bool) : IO (Option (Array Lab)) :
   return (lines.toArray.mapM (parse source)).map fun rows => rows.filterMap id
 
 def run : IO UInt32 := do
-  let some train ← loadFile "data/build/physiology/hall.tsv"
+  let some train ← loadFile (← NutriForm.Paths.data "build/physiology/hall.tsv")
     "person\tg0\tg30\tg120\tsspg\tinsulin0\tfasting_g\tfasting_i\tgap_days" true | return 2
-  let some test ← loadFile "data/build/stanford-ir/cgmdb.tsv"
+  let some test ← loadFile (← NutriForm.Paths.data "build/stanford-ir/cgmdb.tsv")
     "person\tfasting_g\tfasting_i\tg120\tsspg" false | return 2
   let some rows := report train test | return 1
   for r in rows do IO.println r

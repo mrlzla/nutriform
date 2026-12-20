@@ -1,4 +1,5 @@
 module
+public import NutriForm.Paths
 public import NutriForm.Validation.PersonalMass
 public import NutriForm.Validation.PersonalIntake
 
@@ -116,7 +117,7 @@ def report (persons : List PersonalMass.Person) (daily : Array PersonalIntake.Da
   return result
 
 def run : IO UInt32 := do
-  let dir := "data/build/feeding/"
+  let dir ← NutriForm.Paths.data "build/feeding/"
   let mass := dir ++ "personal_mass.tsv"
   let intake := dir ++ "personal-intake.tsv"
   unless (← System.FilePath.pathExists mass) && (← System.FilePath.pathExists intake) do
