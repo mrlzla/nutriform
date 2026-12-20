@@ -1,0 +1,4571 @@
+{
+  "analysis_commit": "ec9dc196e7153ca2723cbe847696fd3e09d5cc9f",
+  "schema": 1,
+  "questions": {
+    "assumptions": "Tests apply to matched endpoints only. Narrative scope can be broader.",
+    "records": [
+      {
+        "title": "1. Glucose, fat type and insulin resistance",
+        "conclusion": "Neither glucose nor fat is a universal cause. A short crossover found stronger suppression of liver glucose production with glucose than with fructose. In feeding trials, replacing saturated fat with polyunsaturated fat improved fasting HOMA-IR on average. A separate insulin sensitivity measure was inconclusive.",
+        "assumptions": "Energy balance, assay and comparator matter. The long-term pure glucose versus saturated fat comparison remains open.",
+        "unanswered": "No exact record · glucose (5% of energy) vs saturated fat (5% of energy) · Adults maintaining weight · 12 months · clamp insulin sensitivity change",
+        "registry_ids": [
+          "glucose-fructose",
+          "fasting-aeberli",
+          "fasting-kuzma",
+          "kanwu",
+          "risck",
+          "mufa-carb",
+          "pufa-carb",
+          "pufa-sfa",
+          "oj-restriction",
+          "walk-dunstan",
+          "walk-dempsey",
+          "sleep-donga",
+          "sleep-rao",
+          "dps",
+          "dpp",
+          "da-qing"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "sugar",
+              "endpoint": "Glucose / fructose fasting insulin",
+              "unit": "ratio of means",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "0.134146",
+              "average_mae": "0.207960",
+              "cautious_mae": "0.171053",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "0",
+              "limits": "Assume the ratio transfers from 3 weeks to 8 days at a different dose. Fasting insulin cannot establish clamp resistance.",
+              "agreement": "lower · direction reverses across studies. Estimates over margin 1/2."
+            },
+            "excluded": [
+              {
+                "family": "sugar",
+                "split": "fixed",
+                "training_cohorts": "Aeberli",
+                "excluded_cohort": "Kuzma-B",
+                "evidence_id": "fasting-kuzma",
+                "unit": "ratio of means",
+                "observed": "1.134146",
+                "null": "1.000000",
+                "average": "0.926186",
+                "cautious": "0.963093"
+              }
+            ]
+          },
+          {
+            "summary": {
+              "family": "fat-type",
+              "endpoint": "SFA minus MUFA insulin sensitivity change",
+              "unit": "percentage points",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "6.200000",
+              "average_mae": "5.800000",
+              "cautious_mae": "0.200000",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "1",
+              "limits": "Transfer between different populations, menus and durations. RISCK high-GI contrast uses displayed Table 2 arm means.",
+              "agreement": "lower · estimates agree but contrast intervals are missing. Estimates over margin 2/2."
+            },
+            "excluded": [
+              {
+                "family": "fat-type",
+                "split": "fixed",
+                "training_cohorts": "KANWU",
+                "excluded_cohort": "RISCK",
+                "evidence_id": "risck",
+                "unit": "percentage points",
+                "observed": "-6.200000",
+                "null": "0.000000",
+                "average": "-12.000000",
+                "cautious": "-6.000000"
+              }
+            ]
+          },
+          {
+            "summary": {
+              "family": "lifestyle",
+              "endpoint": "Combined lifestyle / control diabetes incidence",
+              "unit": "rate ratio",
+              "split": "fixed",
+              "n_test": "2",
+              "null_mae": "0.476086",
+              "average_mae": "0.113658",
+              "cautious_mae": "0.181214",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "2",
+              "limits": "Ratios of unadjusted reported rates. Different intervention packages, populations and follow-up. Da Qing randomized clinics.",
+              "agreement": "lower · estimates agree but contrast intervals are missing. Estimates over margin 3/3."
+            },
+            "excluded": [
+              {
+                "family": "lifestyle",
+                "split": "fixed",
+                "training_cohorts": "Finnish-DPS",
+                "excluded_cohort": "DPP",
+                "evidence_id": "dpp",
+                "unit": "rate ratio",
+                "observed": "0.436364",
+                "null": "1.000000",
+                "average": "0.410256",
+                "cautious": "0.705128"
+              },
+              {
+                "family": "lifestyle",
+                "split": "fixed",
+                "training_cohorts": "Finnish-DPS",
+                "excluded_cohort": "Da-Qing",
+                "evidence_id": "da-qing",
+                "unit": "rate ratio",
+                "observed": "0.611465",
+                "null": "1.000000",
+                "average": "0.410256",
+                "cautious": "0.705128"
+              }
+            ]
+          },
+          {
+            "summary": {
+              "family": "walking",
+              "endpoint": "Walking breaks / sitting glucose iAUC",
+              "unit": "ratio of means",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "0.388430",
+              "average_mae": "0.142053",
+              "cautious_mae": "0.265241",
+              "cautious_wins": "0",
+              "ties": "0",
+              "sign_matches": "1",
+              "limits": "Same fraction of time walking. Meals, windows and diabetes status differ.",
+              "agreement": "lower · estimates agree but contrast intervals are missing. Estimates over margin 2/2."
+            },
+            "excluded": [
+              {
+                "family": "walking",
+                "split": "fixed",
+                "training_cohorts": "Dunstan",
+                "excluded_cohort": "Dempsey",
+                "evidence_id": "walk-dempsey",
+                "unit": "ratio of means",
+                "observed": "0.611570",
+                "null": "1.000000",
+                "average": "0.753623",
+                "cautious": "0.876812"
+              }
+            ]
+          },
+          {
+            "summary": {
+              "family": "sleep",
+              "endpoint": "Short / normal sleep clamp glucose production",
+              "unit": "ratio of means",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "0.366667",
+              "average_mae": "0.588889",
+              "cautious_mae": "0.477778",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "0",
+              "limits": "Direct one-night ratio transferred to five nights. Clamp protocols and normal sleep windows differ.",
+              "agreement": "higher · direction reverses across studies. Estimates over margin 1/2."
+            },
+            "excluded": [
+              {
+                "family": "sleep",
+                "split": "fixed",
+                "training_cohorts": "Donga",
+                "excluded_cohort": "Rao",
+                "evidence_id": "sleep-rao",
+                "unit": "ratio of means",
+                "observed": "0.633333",
+                "null": "1.000000",
+                "average": "1.222222",
+                "cautious": "1.111111"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      },
+      {
+        "title": "2. Saturated fat and cardiovascular outcomes",
+        "conclusion": "Trials of reducing saturated fat found fewer combined cardiovascular events. The mortality comparison remains uncertain. Replacing saturated fat with polyunsaturated fat has more direct support for reducing nonfatal heart attacks than an unspecified reduction.",
+        "assumptions": "No universal saturated-fat limit or individual event probability follows. The review and its included trials can overlap.",
+        "unanswered": "No exact record · saturated fat vs refined starch · Adults with or without CVD · 10 years · cardiovascular mortality",
+        "registry_ids": [
+          "cv-events",
+          "cv-death",
+          "mi-pufa",
+          "oslo-chd",
+          "sydney-chd",
+          "sydney-hr"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "heart",
+              "endpoint": "Modified fat / usual diet coronary death risk",
+              "unit": "RR",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "0.613861",
+              "average_mae": "0.773436",
+              "cautious_mae": "0.693649",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "0",
+              "limits": "Stress test across different intervention packages and follow-up periods after coronary events. No trial review enters the fit.",
+              "agreement": "lower · direction reverses across studies. Estimates over margin 1/2."
+            },
+            "excluded": [
+              {
+                "family": "heart",
+                "split": "fixed",
+                "training_cohorts": "Oslo",
+                "excluded_cohort": "Sydney",
+                "evidence_id": "sydney-chd",
+                "unit": "RR",
+                "observed": "1.613861",
+                "null": "1.000000",
+                "average": "0.840426",
+                "cautious": "0.920213"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      },
+      {
+        "title": "3. Sunlight, UV dose and sunscreen",
+        "conclusion": "UVB contributes to vitamin D production. Excess UV damages skin and eyes. WHO recommends protection at UV index 3 or higher, including shade, clothing and broad-spectrum SPF 30 or higher on exposed skin.",
+        "assumptions": "There is no universal safe duration in minutes. UV intensity, skin response and protection vary. SPF cannot be multiplied by time to set a safe exposure.",
+        "unanswered": "No exact record · 10 minutes of midday sun daily vs 5 minutes of midday sun daily · Adults · 10 years · melanoma incidence",
+        "registry_ids": [
+          "scc-count",
+          "scc-first",
+          "sun-d",
+          "vail-spf",
+          "beach-spf",
+          "beach-cumulative"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "spf",
+              "endpoint": "Day-one excess worse sunburn on SPF 50+ side",
+              "unit": "percentage points",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "16.666667",
+              "average_mae": "33.584590",
+              "cautious_mae": "8.458961",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "1",
+              "limits": "Same two formulations. Mountain to beach, different exposure, body sites and application. Ratings include ties.",
+              "agreement": "higher · estimates agree but contrast intervals are missing. Estimates over margin 2/2."
+            },
+            "excluded": [
+              {
+                "family": "spf",
+                "split": "fixed",
+                "training_cohorts": "Vail",
+                "excluded_cohort": "Florida",
+                "evidence_id": "beach-spf",
+                "unit": "percentage points",
+                "observed": "16.666667",
+                "null": "0.000000",
+                "average": "50.251256",
+                "cautious": "25.125628"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      },
+      {
+        "title": "4. Meat and its replacements",
+        "conclusion": "The type of meat and its replacement matter. Substituting nuts, legumes or soy for red meat was associated with lower coronary risk in men. Trials of plant-based substitutes show variable LDL-C changes. Processed meat also has established colorectal cancer risk.",
+        "assumptions": "A cohort association cannot establish the mortality effect of assigning a meat substitution. These LDL-C trials do not cover every meat or every replacement.",
+        "unanswered": "No exact record · poultry (1 serving/day) vs unprocessed red meat (1 serving/day) · US male health professionals · 1986–2016 cohort · all-cause mortality",
+        "registry_ids": [
+          "meat-total",
+          "meat-processed",
+          "meat-unprocessed",
+          "red-high",
+          "red-low",
+          "white-high",
+          "white-low",
+          "swap-meat",
+          "toh",
+          "food-1"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "meat",
+              "endpoint": "Plant alternatives minus animal meat LDL-C",
+              "unit": "mg/dL",
+              "split": "fixed",
+              "n_test": "2",
+              "null_mae": "4.544402",
+              "average_mae": "6.255598",
+              "cautious_mae": "1.455598",
+              "cautious_wins": "2",
+              "ties": "0",
+              "sign_matches": "2",
+              "limits": "Compare phase-end differences with a difference in changes. Products, background diet and duration differ.",
+              "agreement": "lower · estimates agree but contrast intervals are missing. Estimates over margin 3/3. Intervals over margin 2/2 entered."
+            },
+            "excluded": [
+              {
+                "family": "meat",
+                "split": "fixed",
+                "training_cohorts": "SWAP-MEAT",
+                "excluded_cohort": "Toh",
+                "evidence_id": "toh",
+                "unit": "mg/dL",
+                "observed": "-3.088803",
+                "null": "0.000000",
+                "average": "-10.800000",
+                "cautious": "-5.400000"
+              },
+              {
+                "family": "meat",
+                "split": "fixed",
+                "training_cohorts": "SWAP-MEAT",
+                "excluded_cohort": "FOOD-1",
+                "evidence_id": "food-1",
+                "unit": "mg/dL",
+                "observed": "-6.000000",
+                "null": "0.000000",
+                "average": "-10.800000",
+                "cautious": "-5.400000"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      },
+      {
+        "title": "5. Plant-based diets",
+        "conclusion": "Specific vegan diets lowered LDL-C in several randomized comparisons. Effects differed across comparator diets, medication changes and energy intake. The trials do not establish that every plant-based diet is superior.",
+        "assumptions": "Short-term LDL-C or weight changes cannot settle lifelong event rates or dietary adequacy.",
+        "unanswered": "No exact record · healthy vegan vs healthy omnivorous · 22 identical twin pairs · 10 years · cardiovascular events",
+        "registry_ids": [
+          "twins-ldl",
+          "twins-weight",
+          "vegan-diabetes",
+          "vegan-habitual",
+          "vegan-med"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "plants",
+              "endpoint": "Vegan minus comparison diet LDL-C change",
+              "unit": "mg/dL",
+              "split": "fixed",
+              "n_test": "2",
+              "null_mae": "14.350000",
+              "average_mae": "2.647490",
+              "cautious_mae": "6.548327",
+              "cautious_wins": "0",
+              "ties": "0",
+              "sign_matches": "2",
+              "limits": "Different active and habitual comparators, energy changes, medications and durations. A diet-package test.",
+              "agreement": "lower · estimates agree but interval evidence is mixed or inconclusive. Estimates over margin 4/4. Intervals over margin 3/4 entered."
+            },
+            "excluded": [
+              {
+                "family": "plants",
+                "split": "fixed",
+                "training_cohorts": "Barnard-diabetes / Kahleova",
+                "excluded_cohort": "Barnard-Med",
+                "evidence_id": "vegan-med",
+                "unit": "mg/dL",
+                "observed": "-14.800000",
+                "null": "0.000000",
+                "average": "-11.702510",
+                "cautious": "-7.801673"
+              },
+              {
+                "family": "plants",
+                "split": "fixed",
+                "training_cohorts": "Barnard-diabetes / Kahleova",
+                "excluded_cohort": "Twins",
+                "evidence_id": "twins-ldl",
+                "unit": "mg/dL",
+                "observed": "-13.900000",
+                "null": "0.000000",
+                "average": "-11.702510",
+                "cautious": "-7.801673"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      },
+      {
+        "title": "6. Optimal macronutrient intake",
+        "conclusion": "No universal protein, fat and carbohydrate ratio emerged. Define the objective, energy intake, nutrient requirements and foods. For weight change, differences between assigned diets varied at 12 months and narrowed in some longer comparisons.",
+        "assumptions": "An optimum needs an objective and constraints. A weight-loss comparison cannot optimize strength, nutrient adequacy and survival at once.",
+        "unanswered": "No exact record · 25% protein target vs 15% protein target · 811 adults with overweight · 10 years · all-cause mortality",
+        "registry_ids": [
+          "pounds-protein",
+          "pounds-fat",
+          "pounds-carb",
+          "stern",
+          "bazzano",
+          "dietfits"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "macros",
+              "endpoint": "Low-fat minus low-carb 12-month weight change",
+              "unit": "kg",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "0.700000",
+              "average_mae": "2.000000",
+              "cautious_mae": "1.100000",
+              "cautious_wins": "1",
+              "ties": "0",
+              "sign_matches": "1",
+              "limits": "Diets specified different targets and energy advice. Twelve-month weight is the sole objective in this test.",
+              "agreement": "higher · estimates agree but interval evidence is mixed or inconclusive. Estimates over margin 3/3. Intervals over margin 1/3 entered."
+            },
+            "excluded": [
+              {
+                "family": "macros",
+                "split": "fixed",
+                "training_cohorts": "Stern / Bazzano",
+                "excluded_cohort": "DIETFITS",
+                "evidence_id": "dietfits",
+                "unit": "kg",
+                "observed": "0.700000",
+                "null": "0.000000",
+                "average": "2.700000",
+                "cautious": "1.800000"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      },
+      {
+        "title": "7. Ketogenic diets",
+        "conclusion": "Keto can lower triglycerides while raising LDL-C. Keto-Med found no clear HbA1c advantage over Mediterranean-plus at 12 weeks. Neither diet won on both lipid outcomes. The fat sources and the alternative diet matter.",
+        "assumptions": "Ketosis and short-term improvements do not establish long-term cardiovascular safety. The trials cannot supply a personal risk estimate.",
+        "unanswered": "No exact record · well-formulated ketogenic diet vs Mediterranean-plus · 33 completers with prediabetes or type 2 diabetes · 10 years · major cardiovascular events",
+        "registry_ids": [
+          "keto-tg",
+          "keto-ldl",
+          "brinkworth",
+          "buren"
+        ],
+        "transfer_tests": [
+          {
+            "summary": {
+              "family": "keto",
+              "endpoint": "Very-low-carb high-SFA minus control LDL-C",
+              "unit": "mmol/L",
+              "split": "fixed",
+              "n_test": "1",
+              "null_mae": "1.820000",
+              "average_mae": "1.220000",
+              "cautious_mae": "1.520000",
+              "cautious_wins": "0",
+              "ties": "0",
+              "sign_matches": "1",
+              "limits": "From a one-year weight-loss program to a four-week crossover. Different cohorts, adherence and comparators. No ketosis or event inference.",
+              "agreement": "higher · all entered intervals clear the margin. Estimates over margin 2/2. Intervals over margin 2/2 entered."
+            },
+            "excluded": [
+              {
+                "family": "keto",
+                "split": "fixed",
+                "training_cohorts": "Brinkworth",
+                "excluded_cohort": "Umea-LCHF",
+                "evidence_id": "buren",
+                "unit": "mmol/L",
+                "observed": "1.820000",
+                "null": "0.000000",
+                "average": "0.600000",
+                "cautious": "0.300000"
+              }
+            ]
+          }
+        ],
+        "checks_passed": [
+          "unique evidence IDs",
+          "matched score rows",
+          "excluded cohort absent from training"
+        ]
+      }
+    ]
+  },
+  "mediation": {
+    "assumptions": "Exploratory at rho=0. Linear Gaussian errors for the component tests. Causal interpretation also requires support, consistency, correct timing and no residual mediator-outcome confounding.",
+    "records": [
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_mean",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.003557,
+        "rho_zero": -0.08021,
+        "complete": 27,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_mean",
+          "outcome": "matsuda",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.000659,
+        "rho_zero": 0.064512,
+        "complete": 26,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_mean",
+          "outcome": "adipose_si",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.001217,
+        "rho_zero": -0.117744,
+        "complete": 29,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_mean",
+          "outcome": "nefa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.007296,
+        "rho_zero": 0.154966,
+        "complete": 32,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_cv",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.000324,
+        "rho_zero": -0.003335,
+        "complete": 27,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_cv",
+          "outcome": "matsuda",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.016032,
+        "rho_zero": 0.171664,
+        "complete": 26,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_cv",
+          "outcome": "adipose_si",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.003858,
+        "rho_zero": -0.296795,
+        "complete": 29,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_cv",
+          "outcome": "nefa",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.032624,
+        "rho_zero": -0.429821,
+        "complete": 32,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_peak",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.022258,
+        "rho_zero": -0.380434,
+        "complete": 27,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_peak",
+          "outcome": "matsuda",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.026865,
+        "rho_zero": 0.454308,
+        "complete": 26,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_peak",
+          "outcome": "adipose_si",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.003654,
+        "rho_zero": -0.197761,
+        "complete": 29,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "cgm_peak",
+          "outcome": "nefa",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.006612,
+        "rho_zero": -0.053341,
+        "complete": 32,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "activity",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.026303,
+        "rho_zero": -0.061991,
+        "complete": 25,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "activity",
+          "outcome": "matsuda",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.05138,
+        "rho_zero": 0.166129,
+        "complete": 24,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "activity",
+          "outcome": "adipose_si",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.015982,
+        "rho_zero": -0.196081,
+        "complete": 26,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Breakfast",
+          "contrast": "fasting",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "activity",
+          "outcome": "nefa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.001511,
+        "rho_zero": -0.003854,
+        "complete": 30,
+        "roster": 33,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "glucose",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.055736,
+        "rho_zero": 0.688188,
+        "complete": 16,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.875581813824,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "glucose",
+          "train": "Bath",
+          "train_n": "33",
+          "early_n": "16",
+          "test_n": "16",
+          "source_a": "-1.696224",
+          "target_early_a": "-1.482767",
+          "observed_total": "-0.068691",
+          "baseline_total": "-0.098063",
+          "updated_total": "-0.096492",
+          "zero_error": "0.068691",
+          "baseline_error": "0.029372",
+          "updated_error": "0.027801",
+          "carry_mae": "0.100322",
+          "baseline_mae": "0.074060",
+          "updated_mae": "0.071306",
+          "mae_gain": "0.002754",
+          "paired_se": "0.002922",
+          "people_better": "10"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "insulin",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.264768,
+        "rho_zero": 0.442465,
+        "complete": 16,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.94093968436,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "insulin",
+          "train": "Bath",
+          "train_n": "33",
+          "early_n": "16",
+          "test_n": "16",
+          "source_a": "-1.636292",
+          "target_early_a": "-2.820903",
+          "observed_total": "-0.384965",
+          "baseline_total": "0.077089",
+          "updated_total": "0.005106",
+          "zero_error": "0.384965",
+          "baseline_error": "0.462053",
+          "updated_error": "0.390071",
+          "carry_mae": "0.502825",
+          "baseline_mae": "0.281685",
+          "updated_mae": "0.262139",
+          "mae_gain": "0.019546",
+          "paired_se": "0.023795",
+          "people_better": "7"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "peptide",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.137009,
+        "rho_zero": 0.442297,
+        "complete": 16,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.94093968436,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "peptide",
+          "train": "Bath",
+          "train_n": "33",
+          "early_n": "16",
+          "test_n": "16",
+          "source_a": "-1.779080",
+          "target_early_a": "-2.613307",
+          "observed_total": "-0.401556",
+          "baseline_total": "-0.222778",
+          "updated_total": "-0.165008",
+          "zero_error": "0.401556",
+          "baseline_error": "0.178779",
+          "updated_error": "0.236548",
+          "carry_mae": "0.331117",
+          "baseline_mae": "0.147925",
+          "updated_mae": "0.192041",
+          "mae_gain": "-0.044117",
+          "paired_se": "0.021675",
+          "people_better": "6"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "nefa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.364398,
+        "rho_zero": -0.765506,
+        "complete": 16,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.566716418662,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "nefa",
+          "train": "Bath",
+          "train_n": "33",
+          "early_n": "16",
+          "test_n": "16",
+          "source_a": "-1.763275",
+          "target_early_a": "-2.018064",
+          "observed_total": "0.769582",
+          "baseline_total": "0.463242",
+          "updated_total": "0.472135",
+          "zero_error": "0.769582",
+          "baseline_error": "0.306340",
+          "updated_error": "0.297447",
+          "carry_mae": "0.716786",
+          "baseline_mae": "0.324500",
+          "updated_mae": "0.307413",
+          "mae_gain": "0.017088",
+          "paired_se": "0.012897",
+          "people_better": "10"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "tg",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.045644,
+        "rho_zero": 0.157456,
+        "complete": 16,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "tg",
+          "train": "Bath+Framingham",
+          "train_n": "133",
+          "early_n": "16",
+          "test_n": "16",
+          "source_a": "-0.974540",
+          "target_early_a": "-1.768270",
+          "observed_total": "-0.317296",
+          "baseline_total": "-0.034788",
+          "updated_total": "-0.056515",
+          "zero_error": "0.317296",
+          "baseline_error": "0.282508",
+          "updated_error": "0.260780",
+          "carry_mae": "0.343516",
+          "baseline_mae": "0.280782",
+          "updated_mae": "0.282228",
+          "mae_gain": "-0.001446",
+          "paired_se": "0.004919",
+          "people_better": "6"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.004296,
+        "rho_zero": 0.023866,
+        "complete": 16,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "train": "Bath+Framingham",
+          "train_n": "132",
+          "early_n": "16",
+          "test_n": "16",
+          "source_a": "-0.981345",
+          "target_early_a": "-2.199552",
+          "observed_total": "0.202548",
+          "baseline_total": "0.042490",
+          "updated_total": "0.049125",
+          "zero_error": "0.202548",
+          "baseline_error": "0.160059",
+          "updated_error": "0.153423",
+          "carry_mae": "0.321311",
+          "baseline_mae": "0.377817",
+          "updated_mae": "0.381390",
+          "mae_gain": "-0.003573",
+          "paired_se": "0.001194",
+          "people_better": "5"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "lpir",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.473802,
+        "rho_zero": 0.66153,
+        "complete": 15,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.566716418662,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "lpir",
+          "train": "Framingham",
+          "train_n": "99",
+          "early_n": "16",
+          "test_n": "15",
+          "source_a": "-0.240031",
+          "target_early_a": "-1.868298",
+          "observed_total": "0.132180",
+          "baseline_total": "-0.365942",
+          "updated_total": "-0.451023",
+          "zero_error": "0.132180",
+          "baseline_error": "0.498122",
+          "updated_error": "0.583204",
+          "carry_mae": "0.451142",
+          "baseline_mae": "0.562757",
+          "updated_mae": "0.568673",
+          "mae_gain": "-0.005916",
+          "paired_se": "0.024479",
+          "people_better": "5"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "homa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.332961,
+        "rho_zero": 0.525793,
+        "complete": 15,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.743799916583,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "weight",
+          "outcome": "homa",
+          "train": "Bath",
+          "train_n": "33",
+          "early_n": "16",
+          "test_n": "15",
+          "source_a": "-1.650969",
+          "target_early_a": "-2.765115",
+          "observed_total": "-0.557275",
+          "baseline_total": "-0.031190",
+          "updated_total": "-0.118816",
+          "zero_error": "0.557275",
+          "baseline_error": "0.526086",
+          "updated_error": "0.438460",
+          "carry_mae": "0.580885",
+          "baseline_mae": "0.317714",
+          "updated_mae": "0.313548",
+          "mae_gain": "0.004166",
+          "paired_se": "0.033253",
+          "people_better": "5"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "cgm_mean",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": -1.328766,
+        "rho_zero": 0.927842,
+        "complete": 12,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset",
+          "disjoint arm ranges"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 0.253915656603,
+        "bh_adjusted": 0.0495365909113,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "cgm_mean",
+          "outcome": "homa",
+          "train": "Bath",
+          "train_n": "18",
+          "early_n": "13",
+          "test_n": "12",
+          "source_a": "-15.491343",
+          "target_early_a": "-22.306108",
+          "observed_total": "-0.368475",
+          "baseline_total": "-0.241014",
+          "updated_total": "-0.194477",
+          "zero_error": "0.368475",
+          "baseline_error": "0.127461",
+          "updated_error": "0.173999",
+          "carry_mae": "0.468613",
+          "baseline_mae": "0.295086",
+          "updated_mae": "0.300334",
+          "mae_gain": "-0.005248",
+          "paired_se": "0.013762",
+          "people_better": "7"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "cgm_cv",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.05887,
+        "rho_zero": 0.050832,
+        "complete": 12,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Hall",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "14",
+          "mediator": "cgm_cv",
+          "outcome": "homa",
+          "train": "Bath",
+          "train_n": "18",
+          "early_n": "13",
+          "test_n": "12",
+          "source_a": "-2.815193",
+          "target_early_a": "-6.537157",
+          "observed_total": "-0.368475",
+          "baseline_total": "-0.241014",
+          "updated_total": "-0.128255",
+          "zero_error": "0.368475",
+          "baseline_error": "0.127461",
+          "updated_error": "0.240220",
+          "carry_mae": "0.468613",
+          "baseline_mae": "0.295086",
+          "updated_mae": "0.317917",
+          "mae_gain": "-0.022830",
+          "paired_se": "0.024899",
+          "people_better": "5"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "glucose",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.000569,
+        "rho_zero": -0.024955,
+        "complete": 32,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "insulin",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.005614,
+        "rho_zero": 0.099785,
+        "complete": 32,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "peptide",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.035,
+        "rho_zero": -0.293531,
+        "complete": 32,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "nefa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.054025,
+        "rho_zero": -0.320414,
+        "complete": 32,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "homa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.005764,
+        "rho_zero": 0.08761,
+        "complete": 32,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "tg",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.001668,
+        "rho_zero": -0.014085,
+        "complete": 32,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.000998,
+        "rho_zero": 0.035627,
+        "complete": 31,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "homa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.002962,
+        "rho_zero": 0.006522,
+        "complete": 27,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "fat",
+          "outcome": "homa",
+          "transform": "change"
+        },
+        "indirect_log_change": -0.233967,
+        "rho_zero": 0.393921,
+        "complete": 27,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.657039369029,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "nefa",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.02236,
+        "rho_zero": 0.150203,
+        "complete": 26,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "peptide",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.00048,
+        "rho_zero": -0.090166,
+        "complete": 26,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "insulin",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.085732,
+        "rho_zero": 0.440907,
+        "complete": 26,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "leptin",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.11811,
+        "rho_zero": 0.29075,
+        "complete": 26,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "muscle_glut4",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": -0.008943,
+        "rho_zero": 0.162733,
+        "complete": 12,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "adipose_glut4",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": 0.020107,
+        "rho_zero": -0.078324,
+        "complete": 18,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "muscle_pdk4",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": 0.046528,
+        "rho_zero": 0.144531,
+        "complete": 12,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "adipose_hsl",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": -0.007232,
+        "rho_zero": -0.031327,
+        "complete": 19,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "bcaa",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.010719,
+        "rho_zero": -0.452339,
+        "complete": 26,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "cgm_mean",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.010723,
+        "rho_zero": -0.109203,
+        "complete": 13,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review",
+          "uncertain CGM window"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "cgm_cv",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.001017,
+        "rho_zero": -0.142047,
+        "complete": 13,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review",
+          "uncertain CGM window"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "tg",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.03732,
+        "rho_zero": 0.112567,
+        "complete": 27,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_sugar",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "leptin",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.15704,
+        "rho_zero": 0.310212,
+        "complete": 27,
+        "roster": 38,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.94093968436,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "glucose",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.01248,
+        "rho_zero": 0.09133,
+        "complete": 33,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "glucose",
+          "train": "Hall",
+          "train_n": "16",
+          "early_n": "34",
+          "test_n": "33",
+          "source_a": "-1.482767",
+          "target_early_a": "-1.754618",
+          "observed_total": "-0.098063",
+          "baseline_total": "-0.068691",
+          "updated_total": "-0.078909",
+          "zero_error": "0.098063",
+          "baseline_error": "0.029372",
+          "updated_error": "0.019153",
+          "carry_mae": "0.080446",
+          "baseline_mae": "0.114365",
+          "updated_mae": "0.106576",
+          "mae_gain": "0.007789",
+          "paired_se": "0.011447",
+          "people_better": "19"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "insulin",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.099429,
+        "rho_zero": 0.17107,
+        "complete": 33,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "insulin",
+          "train": "Hall",
+          "train_n": "16",
+          "early_n": "34",
+          "test_n": "33",
+          "source_a": "-2.820903",
+          "target_early_a": "-1.714022",
+          "observed_total": "0.077089",
+          "baseline_total": "-0.384965",
+          "updated_total": "-0.281073",
+          "zero_error": "0.077089",
+          "baseline_error": "0.462053",
+          "updated_error": "0.358162",
+          "carry_mae": "0.323741",
+          "baseline_mae": "0.393250",
+          "updated_mae": "0.318346",
+          "mae_gain": "0.074904",
+          "paired_se": "0.023306",
+          "people_better": "25"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "peptide",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.123199,
+        "rho_zero": -0.196285,
+        "complete": 33,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "peptide",
+          "train": "Hall",
+          "train_n": "16",
+          "early_n": "34",
+          "test_n": "33",
+          "source_a": "-2.613307",
+          "target_early_a": "-1.839170",
+          "observed_total": "-0.222778",
+          "baseline_total": "-0.401556",
+          "updated_total": "-0.360970",
+          "zero_error": "0.222778",
+          "baseline_error": "0.178779",
+          "updated_error": "0.138193",
+          "carry_mae": "0.356758",
+          "baseline_mae": "0.570192",
+          "updated_mae": "0.439100",
+          "mae_gain": "0.131092",
+          "paired_se": "0.031166",
+          "people_better": "25"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "nefa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.061541,
+        "rho_zero": -0.100008,
+        "complete": 33,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "nefa",
+          "train": "Hall",
+          "train_n": "16",
+          "early_n": "34",
+          "test_n": "33",
+          "source_a": "-2.018064",
+          "target_early_a": "-1.818005",
+          "observed_total": "0.463242",
+          "baseline_total": "0.769582",
+          "updated_total": "0.733458",
+          "zero_error": "0.463242",
+          "baseline_error": "0.306340",
+          "updated_error": "0.270215",
+          "carry_mae": "0.481684",
+          "baseline_mae": "0.346929",
+          "updated_mae": "0.356085",
+          "mae_gain": "-0.009156",
+          "paired_se": "0.031233",
+          "people_better": "16"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "homa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.129846,
+        "rho_zero": 0.197819,
+        "complete": 33,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "homa",
+          "train": "Hall",
+          "train_n": "15",
+          "early_n": "34",
+          "test_n": "33",
+          "source_a": "-2.741819",
+          "target_early_a": "-1.724249",
+          "observed_total": "-0.031190",
+          "baseline_total": "-0.557275",
+          "updated_total": "-0.433703",
+          "zero_error": "0.031190",
+          "baseline_error": "0.526086",
+          "updated_error": "0.402514",
+          "carry_mae": "0.378368",
+          "baseline_mae": "0.505198",
+          "updated_mae": "0.424566",
+          "mae_gain": "0.080632",
+          "paired_se": "0.024787",
+          "people_better": "24"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "tg",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.054367,
+        "rho_zero": -0.110389,
+        "complete": 33,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "tg",
+          "train": "Hall+Framingham",
+          "train_n": "116",
+          "early_n": "34",
+          "test_n": "33",
+          "source_a": "-0.983842",
+          "target_early_a": "-1.796336",
+          "observed_total": "0.156778",
+          "baseline_total": "-0.271825",
+          "updated_total": "-0.294597",
+          "zero_error": "0.156778",
+          "baseline_error": "0.428603",
+          "updated_error": "0.451376",
+          "carry_mae": "0.254945",
+          "baseline_mae": "0.289092",
+          "updated_mae": "0.298642",
+          "mae_gain": "-0.009549",
+          "paired_se": "0.005770",
+          "people_better": "13"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.010598,
+        "rho_zero": 0.066955,
+        "complete": 32,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "7",
+          "day_y": "28",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "train": "Hall+Framingham",
+          "train_n": "116",
+          "early_n": "32",
+          "test_n": "32",
+          "source_a": "-1.201607",
+          "target_early_a": "-1.759027",
+          "observed_total": "-0.021564",
+          "baseline_total": "0.154546",
+          "updated_total": "0.161181",
+          "zero_error": "0.021564",
+          "baseline_error": "0.176109",
+          "updated_error": "0.182745",
+          "carry_mae": "0.088894",
+          "baseline_mae": "0.113315",
+          "updated_mae": "0.115974",
+          "mae_gain": "-0.002659",
+          "paired_se": "0.000806",
+          "people_better": "7"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "homa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.294067,
+        "rho_zero": -0.26809,
+        "complete": 27,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review",
+          "disjoint arm ranges"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "fat",
+          "outcome": "homa",
+          "transform": "change"
+        },
+        "indirect_log_change": -0.137411,
+        "rho_zero": 0.130347,
+        "complete": 27,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review",
+          "disjoint arm ranges"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "nefa",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.085096,
+        "rho_zero": 0.196773,
+        "complete": 26,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "peptide",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.031248,
+        "rho_zero": 0.24402,
+        "complete": 26,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "insulin",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.012708,
+        "rho_zero": 0.284321,
+        "complete": 26,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "leptin",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.018739,
+        "rho_zero": -0.031466,
+        "complete": 26,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "muscle_glut4",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": 0.026184,
+        "rho_zero": 0.096756,
+        "complete": 18,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "adipose_glut4",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": 0.075518,
+        "rho_zero": -0.280696,
+        "complete": 21,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "muscle_pdk4",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": -0.106651,
+        "rho_zero": -0.208381,
+        "complete": 18,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "adipose_hsl",
+          "outcome": "homa",
+          "transform": "log_level"
+        },
+        "indirect_log_change": 0.00409,
+        "rho_zero": -0.03267,
+        "complete": 22,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "bcaa",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.028851,
+        "rho_zero": -0.042736,
+        "complete": 26,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "cgm_mean",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.105789,
+        "rho_zero": -0.100363,
+        "complete": 18,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review",
+          "uncertain CGM window"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "cgm_mean",
+          "outcome": "homa",
+          "train": "Hall",
+          "train_n": "12",
+          "early_n": "25",
+          "test_n": "18",
+          "source_a": "-21.446381",
+          "target_early_a": "-10.841096",
+          "observed_total": "-0.241014",
+          "baseline_total": "-0.368475",
+          "updated_total": "0.288602",
+          "zero_error": "0.241014",
+          "baseline_error": "0.127461",
+          "updated_error": "0.529617",
+          "carry_mae": "0.300642",
+          "baseline_mae": "0.444917",
+          "updated_mae": "0.411467",
+          "mae_gain": "0.033451",
+          "paired_se": "0.086675",
+          "people_better": "8"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "cgm_cv",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.085288,
+        "rho_zero": -0.351323,
+        "complete": 18,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review",
+          "uncertain CGM window"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "cgm_cv",
+          "outcome": "homa",
+          "train": "Hall",
+          "train_n": "12",
+          "early_n": "25",
+          "test_n": "18",
+          "source_a": "-6.457810",
+          "target_early_a": "-4.485226",
+          "observed_total": "-0.241014",
+          "baseline_total": "-0.368475",
+          "updated_total": "-0.350493",
+          "zero_error": "0.241014",
+          "baseline_error": "0.127461",
+          "updated_error": "0.109479",
+          "carry_mae": "0.300642",
+          "baseline_mae": "0.444917",
+          "updated_mae": "0.432940",
+          "mae_gain": "0.011977",
+          "paired_se": "0.011553",
+          "people_better": "10"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "tg",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.15679,
+        "rho_zero": -0.123261,
+        "complete": 27,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review",
+          "disjoint arm ranges"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "leptin",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.359111,
+        "rho_zero": -0.273394,
+        "complete": 27,
+        "roster": 42,
+        "study_and_path_flags": [
+          "review",
+          "disjoint arm ranges"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Bath",
+          "contrast": "lower_carb",
+          "day_m": "28",
+          "day_y": "84",
+          "mediator": "weight",
+          "outcome": "leptin",
+          "train": "Framingham",
+          "train_n": "100",
+          "early_n": "35",
+          "test_n": "27",
+          "source_a": "-0.181001",
+          "target_early_a": "-2.852711",
+          "observed_total": "-0.648997",
+          "baseline_total": "-0.100576",
+          "updated_total": "-0.220881",
+          "zero_error": "0.648997",
+          "baseline_error": "0.548421",
+          "updated_error": "0.428115",
+          "carry_mae": "0.449055",
+          "baseline_mae": "0.603549",
+          "updated_mae": "0.561908",
+          "mae_gain": "0.041641",
+          "paired_se": "0.017309",
+          "people_better": "18"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "lpir",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.012542,
+        "rho_zero": 0.139313,
+        "complete": 99,
+        "roster": 111,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "lpir",
+          "train": "Hall",
+          "train_n": "15",
+          "early_n": "99",
+          "test_n": "99",
+          "source_a": "-1.961214",
+          "target_early_a": "-0.240031",
+          "observed_total": "-0.365942",
+          "baseline_total": "0.132180",
+          "updated_total": "0.547994",
+          "zero_error": "0.365942",
+          "baseline_error": "0.498122",
+          "updated_error": "0.913936",
+          "carry_mae": "0.460397",
+          "baseline_mae": "0.554735",
+          "updated_mae": "0.786604",
+          "mae_gain": "-0.231869",
+          "paired_se": "0.033866",
+          "people_better": "23"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "leptin",
+          "outcome": "lpir",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.066172,
+        "rho_zero": 0.21297,
+        "complete": 99,
+        "roster": 111,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.566716418662,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "tg",
+          "outcome": "lpir",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.184266,
+        "rho_zero": 0.368662,
+        "complete": 99,
+        "roster": 111,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 0.11411983563,
+        "bh_adjusted": 0.0222637220883,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "tg",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.005597,
+        "rho_zero": 0.126151,
+        "complete": 100,
+        "roster": 111,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "tg",
+          "train": "Hall+Bath",
+          "train_n": "49",
+          "early_n": "104",
+          "test_n": "100",
+          "source_a": "-1.758968",
+          "target_early_a": "-0.362434",
+          "observed_total": "-0.226355",
+          "baseline_total": "-0.080259",
+          "updated_total": "-0.083667",
+          "zero_error": "0.226355",
+          "baseline_error": "0.146096",
+          "updated_error": "0.142688",
+          "carry_mae": "0.285021",
+          "baseline_mae": "0.292679",
+          "updated_mae": "0.292729",
+          "mae_gain": "-0.000051",
+          "paired_se": "0.001559",
+          "people_better": "50"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 0.001625,
+        "rho_zero": -0.085905,
+        "complete": 100,
+        "roster": 111,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "hdl",
+          "train": "Hall+Bath",
+          "train_n": "48",
+          "early_n": "104",
+          "test_n": "100",
+          "source_a": "-1.979289",
+          "target_early_a": "-0.371749",
+          "observed_total": "0.106543",
+          "baseline_total": "0.090492",
+          "updated_total": "0.096456",
+          "zero_error": "0.106543",
+          "baseline_error": "0.016051",
+          "updated_error": "0.010087",
+          "carry_mae": "0.195792",
+          "baseline_mae": "0.377756",
+          "updated_mae": "0.376233",
+          "mae_gain": "0.001523",
+          "paired_se": "0.000732",
+          "people_better": "58"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "leptin",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.00815,
+        "rho_zero": 0.179227,
+        "complete": 100,
+        "roster": 111,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees",
+          "test study absent from listed training studies"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": {
+          "test": "Framingham",
+          "contrast": "lower_carb",
+          "day_m": "70",
+          "day_y": "140",
+          "mediator": "weight",
+          "outcome": "leptin",
+          "train": "Bath",
+          "train_n": "27",
+          "early_n": "104",
+          "test_n": "100",
+          "source_a": "-3.312272",
+          "target_early_a": "-0.357743",
+          "observed_total": "-0.100576",
+          "baseline_total": "-0.648997",
+          "updated_total": "-0.969321",
+          "zero_error": "0.100576",
+          "baseline_error": "0.548421",
+          "updated_error": "0.868746",
+          "carry_mae": "0.373689",
+          "baseline_mae": "0.640856",
+          "updated_mae": "0.784835",
+          "mae_gain": "-0.143979",
+          "paired_se": "0.022013",
+          "people_better": "29"
+        },
+        "forecast_scope": "Measured outcome only"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "21",
+          "day_y": "42",
+          "mediator": "weight",
+          "outcome": "ogis",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": 4.7e-05,
+        "rho_zero": -0.308782,
+        "complete": 20,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "21",
+          "day_y": "42",
+          "mediator": "weight",
+          "outcome": "homa",
+          "transform": "weight_change"
+        },
+        "indirect_log_change": -0.019599,
+        "rho_zero": 0.64613,
+        "complete": 21,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "21",
+          "day_y": "42",
+          "mediator": "waist",
+          "outcome": "ogis",
+          "transform": "change"
+        },
+        "indirect_log_change": 0.02955,
+        "rho_zero": 0.62403,
+        "complete": 20,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "21",
+          "day_y": "42",
+          "mediator": "waist",
+          "outcome": "homa",
+          "transform": "change"
+        },
+        "indirect_log_change": 0.016918,
+        "rho_zero": 0.053272,
+        "complete": 21,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "21",
+          "day_y": "42",
+          "mediator": "peak_fat",
+          "outcome": "ogis",
+          "transform": "change"
+        },
+        "indirect_log_change": 0.001455,
+        "rho_zero": 0.025328,
+        "complete": 20,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "21",
+          "day_y": "42",
+          "mediator": "peak_fat",
+          "outcome": "homa",
+          "transform": "change"
+        },
+        "indirect_log_change": -0.069584,
+        "rho_zero": -0.227982,
+        "complete": 21,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "session_fat",
+          "outcome": "ogis",
+          "transform": "level"
+        },
+        "indirect_log_change": 0.10745,
+        "rho_zero": 0.528446,
+        "complete": 20,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.566716418662,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Edinburgh",
+          "contrast": "exercise_first",
+          "day_m": "7",
+          "day_y": "42",
+          "mediator": "session_fat",
+          "outcome": "homa",
+          "transform": "level"
+        },
+        "indirect_log_change": -0.107376,
+        "rho_zero": -0.142402,
+        "complete": 21,
+        "roster": 21,
+        "study_and_path_flags": [
+          "definition unresolved"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "UPF",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "liver",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.062123,
+        "rho_zero": 0.569473,
+        "complete": 12,
+        "roster": 20,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "UPF",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "nefa",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.018652,
+        "rho_zero": 0.104921,
+        "complete": 19,
+        "roster": 20,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "UPF",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "insulin",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.015219,
+        "rho_zero": 0.080558,
+        "complete": 18,
+        "roster": 20,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "UPF",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "peptide",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": 0.00792,
+        "rho_zero": 0.14181,
+        "complete": 19,
+        "roster": 20,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "UPF",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "ci_ratio",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.003528,
+        "rho_zero": 0.048622,
+        "complete": 18,
+        "roster": 20,
+        "study_and_path_flags": [],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "liver",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.254261,
+        "rho_zero": 0.548604,
+        "complete": 11,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "nefa",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.62526,
+        "rho_zero": -0.33282,
+        "complete": 15,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "insulin",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.698208,
+        "rho_zero": 0.750998,
+        "complete": 15,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.566716418662,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "peptide",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.543796,
+        "rho_zero": 0.609837,
+        "complete": 15,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.566716418662,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      },
+      {
+        "registry_row": {
+          "study": "Hall",
+          "contrast": "sequence",
+          "day_m": "14",
+          "day_y": "28",
+          "mediator": "ci_ratio",
+          "outcome": "homa",
+          "transform": "log_ratio"
+        },
+        "indirect_log_change": -0.015294,
+        "rho_zero": -0.136942,
+        "complete": 14,
+        "roster": 16,
+        "study_and_path_flags": [
+          "released subset"
+        ],
+        "checks_passed": [
+          "unique path in registry, fit and screen",
+          "complete-case count agrees"
+        ],
+        "by_adjusted": 1.0,
+        "bh_adjusted": 0.996936373706,
+        "passes_by_005": false,
+        "observable_forecast": null,
+        "forecast_scope": "No matching transport test"
+      }
+    ]
+  },
+  "tissue": {
+    "assumptions": "Measured exposure, paired rate changes and refitted scale. Angles in degrees, cap in micrometres. No fitted event hazard.",
+    "records": [
+      {
+        "registry_row": {
+          "target": "maxArc",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "early",
+          "visit": "1"
+        },
+        "years": 0.057692,
+        "observed": 5.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -9.68018,
+              -0.230921
+            ],
+            "near": [
+              -0.340456,
+              -0.230921
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -26.022959,
+              -0.218426
+            ],
+            "near": [
+              -0.340456,
+              -0.218426
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "maxArc",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "early",
+          "visit": "2"
+        },
+        "years": 0.692308,
+        "observed": -22.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -32.447366,
+              -21.064402
+            ],
+            "near": [
+              -23.643718,
+              -21.064402
+            ],
+            "inside_all": true
+          },
+          "wide": {
+            "all": [
+              -32.447366,
+              -20.702917
+            ],
+            "near": [
+              -23.643718,
+              -20.702917
+            ],
+            "inside_all": true
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "maxArc",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "late",
+          "visit": "1"
+        },
+        "years": 0.057692,
+        "observed": -5.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              0.004507,
+              0.188916
+            ],
+            "near": [
+              0.004507,
+              0.006644
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              0.004263,
+              0.507857
+            ],
+            "near": [
+              0.004263,
+              0.006644
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "maxArc",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "late",
+          "visit": "2"
+        },
+        "years": 0.692308,
+        "observed": -22.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -27.502293,
+              -15.563826
+            ],
+            "near": [
+              -17.907565,
+              -15.563826
+            ],
+            "inside_all": true
+          },
+          "wide": {
+            "all": [
+              -27.502293,
+              -15.242455
+            ],
+            "near": [
+              -17.907565,
+              -15.242455
+            ],
+            "inside_all": true
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "maxArc",
+          "split": "external",
+          "study": "HUYGENS",
+          "arm": "control",
+          "visit": "1"
+        },
+        "years": 0.961538,
+        "observed": -31.4,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -45.77743,
+              -31.154022
+            ],
+            "near": [
+              -45.654708,
+              -45.224424
+            ],
+            "inside_all": true
+          },
+          "wide": {
+            "all": [
+              -45.77743,
+              -28.683074
+            ],
+            "near": [
+              -45.654708,
+              -45.143705
+            ],
+            "inside_all": true
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "maxArc",
+          "split": "external",
+          "study": "HUYGENS",
+          "arm": "evo",
+          "visit": "1"
+        },
+        "years": 0.961538,
+        "observed": -57.5,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -97.049836,
+              -66.047673
+            ],
+            "near": [
+              -96.78966,
+              -95.877441
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -97.049836,
+              -60.809172
+            ],
+            "near": [
+              -96.78966,
+              -95.706314
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "early",
+          "visit": "1"
+        },
+        "years": 0.057692,
+        "observed": 20.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              0.014878,
+              0.058131
+            ],
+            "near": [
+              0.014878,
+              0.058131
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              0.014682,
+              0.126849
+            ],
+            "near": [
+              0.014682,
+              0.126849
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "early",
+          "visit": "2"
+        },
+        "years": 0.692308,
+        "observed": 90.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              28.456869,
+              39.050729
+            ],
+            "near": [
+              28.456869,
+              39.050729
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              28.328,
+              41.596632
+            ],
+            "near": [
+              28.328,
+              41.596632
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "late",
+          "visit": "1"
+        },
+        "years": 0.057692,
+        "observed": -5.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -0.001029,
+              -0.000263
+            ],
+            "near": [
+              -0.001029,
+              -0.000263
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -0.002246,
+              -0.00026
+            ],
+            "near": [
+              -0.002246,
+              -0.00026
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "ESCORT",
+          "arm": "late",
+          "visit": "2"
+        },
+        "years": 0.692308,
+        "observed": 65.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              17.086847,
+              25.050556
+            ],
+            "near": [
+              17.086847,
+              25.050556
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              16.99592,
+              27.142008
+            ],
+            "near": [
+              16.99592,
+              27.142008
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "Adage-Joto",
+          "arm": "evo",
+          "visit": "1"
+        },
+        "years": 0.25,
+        "observed": 110.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              1.664506,
+              4.127216
+            ],
+            "near": [
+              1.664506,
+              4.127216
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              1.647381,
+              5.612601
+            ],
+            "near": [
+              1.647381,
+              5.612601
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "Adage-Joto",
+          "arm": "evo",
+          "visit": "2"
+        },
+        "years": 0.75,
+        "observed": 130.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              41.809574,
+              50.286919
+            ],
+            "near": [
+              41.809574,
+              50.286919
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              41.68286,
+              51.513926
+            ],
+            "near": [
+              41.68286,
+              51.513926
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "Adage-Joto",
+          "arm": "standard",
+          "visit": "1"
+        },
+        "years": 0.25,
+        "observed": 50.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              0.36821,
+              0.911492
+            ],
+            "near": [
+              0.36821,
+              0.911492
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              0.364426,
+              1.237846
+            ],
+            "near": [
+              0.364426,
+              1.237846
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "Adage-Joto",
+          "arm": "standard",
+          "visit": "2"
+        },
+        "years": 0.75,
+        "observed": 70.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              10.853124,
+              13.653947
+            ],
+            "near": [
+              10.853124,
+              13.653947
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              10.816023,
+              14.23623
+            ],
+            "near": [
+              10.816023,
+              14.23623
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "HUYGENS",
+          "arm": "control",
+          "visit": "1"
+        },
+        "years": 0.961538,
+        "observed": 21.5,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              26.715563,
+              27.984886
+            ],
+            "near": [
+              26.715563,
+              27.984886
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              26.696473,
+              28.230711
+            ],
+            "near": [
+              26.696473,
+              28.230711
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "HUYGENS",
+          "arm": "evo",
+          "visit": "1"
+        },
+        "years": 0.961538,
+        "observed": 42.7,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              57.361152,
+              62.084515
+            ],
+            "near": [
+              57.361152,
+              62.084515
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              57.296008,
+              63.17234
+            ],
+            "near": [
+              57.296008,
+              63.17234
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "PACMAN-AMI",
+          "arm": "control",
+          "visit": "1"
+        },
+        "years": 1.0,
+        "observed": 33.19,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              79.972894,
+              81.511286
+            ],
+            "near": [
+              79.972894,
+              81.511286
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              79.954834,
+              81.953657
+            ],
+            "near": [
+              79.954834,
+              81.953657
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "minCap",
+          "split": "external",
+          "study": "PACMAN-AMI",
+          "arm": "ali",
+          "visit": "1"
+        },
+        "years": 1.0,
+        "observed": 62.67,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              129.448382,
+              135.899334
+            ],
+            "near": [
+              129.448382,
+              135.899334
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              129.368533,
+              137.671742
+            ],
+            "near": [
+              129.368533,
+              137.671742
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "macrophageArc",
+          "split": "PACMAN->COLOCT",
+          "study": "COLOCT",
+          "arm": "control",
+          "visit": "1"
+        },
+        "years": 1.0,
+        "observed": -8.9,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -11.835502,
+              -11.727055
+            ],
+            "near": [
+              -11.727055,
+              -11.727055
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -11.835502,
+              -11.693302
+            ],
+            "near": [
+              -11.709361,
+              -11.693302
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "macrophageArc",
+          "split": "PACMAN->COLOCT",
+          "study": "COLOCT",
+          "arm": "active",
+          "visit": "1"
+        },
+        "years": 1.0,
+        "observed": -14.0,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -15.941352,
+              -15.628615
+            ],
+            "near": [
+              -15.628615,
+              -15.628615
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -15.941352,
+              -15.572035
+            ],
+            "near": [
+              -15.598712,
+              -15.572035
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "macrophageArc",
+          "split": "COLOCT->PACMAN",
+          "study": "PACMAN-AMI",
+          "arm": "control",
+          "visit": "1"
+        },
+        "years": 1.0,
+        "observed": -15.95,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -15.159176,
+              -14.66686
+            ],
+            "near": [
+              -15.159176,
+              -15.093816
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -15.180837,
+              -14.66686
+            ],
+            "near": [
+              -15.180837,
+              -15.093816
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      },
+      {
+        "registry_row": {
+          "target": "macrophageArc",
+          "split": "COLOCT->PACMAN",
+          "study": "PACMAN-AMI",
+          "arm": "active",
+          "visit": "1"
+        },
+        "years": 1.0,
+        "observed": -25.98,
+        "rate_ranges": {
+          "primary": {
+            "all": [
+              -21.181076,
+              -20.383634
+            ],
+            "near": [
+              -20.405204,
+              -20.383634
+            ],
+            "inside_all": false
+          },
+          "wide": {
+            "all": [
+              -21.282107,
+              -20.377729
+            ],
+            "near": [
+              -20.405204,
+              -20.377729
+            ],
+            "inside_all": false
+          }
+        },
+        "checks_passed": [
+          "matched observed change and follow-up",
+          "near range inside full grid"
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "questions": {
+      "NutriForm/ClaimLibrary.lean": "466905923bc3463fbed8d0ef9b0380da7e50e78ca796d1f810326eb69be6693b",
+      "NutriForm/ClaimGuides.lean": "d4229bc221912da16ef7f2ee93c9b61a9d17ed47486f5afdf96bcea3546b9b9f",
+      "NutriForm/Validation/ClaimTransfer.lean": "7ab9fe110d66fe0878babef8834e318edca495bdc4d7a4e74722638cc2485e1b",
+      "docs/claims.json": "8ec1ffb5480164e745ca1d599b642ab022ac22e821b061d3703b000dbaa89a45",
+      "docs/claim-holdouts.csv": "dc704841ddca9134a4da86bb7064e6baacb1ffcdf4afa39d009b463d12150423",
+      "docs/claim-scores.csv": "2c8fef9362a2c8ba7a25173dd47ddd91d64e38f8c68e7c90ab0a978ad59febec",
+      "docs/claim-models.csv": "ad29e264129bfbe43e0839578057b068b881ff0738a0876d9944ccb4a3837555"
+    },
+    "mediation": {
+      "data/curated/studies/mediation-paths.tsv": "97267af4e8f6a9b58694a7f0a5a62ee1ddce224c91613b96a6e883a0967ee9ac",
+      "data/curated/studies/mediation-replication.tsv": "a21259f2f1d93613397fac5d1acc5eb13653c5fb44838869cca8df904bc8f9ad",
+      "data/curated/studies/mediation-fit.tsv": "657cc022407e0f9f5c844c13d63a2d2f1381b7859730324c9271ecb1ad66e6e3",
+      "docs/MEDIATION_PLAN.md": "93a740984905057e1b93dc74d10460b1fb76f802ee5a550ef62c6a7d19a374d0",
+      "NutriForm/Validation/SequentialMediation.lean": "7a3c3e5ba641275eb24c7b26a868238353196be939612e8675bedc805aade3f4",
+      "NutriForm/Validation/MediationTransport.lean": "096e1ce9449d13c3bf8003709e08c241616119b42f0be67dd0fab82791f842fc",
+      "scripts/prepare_mediation.py": "21008ca46ba7dee516306ca69e933c9e2264da9d71e185d65e7607fa98c4168e",
+      "scripts/mediation_screen.py": "a13ee01882f1e47b828f09d28c73a454681daeae2ac34d4162e1497b70ef50ff",
+      "scripts/mediation_papers.py": "f746c0074d25e1105359e152fe2d13b528b9afdbc05d4cd92c8b77ddeb5695f2",
+      "scripts/prepare_paper_checks.py": "66e14358844031ed39d61fd987cf25fd81b74be805a0d550481462598baa36c9",
+      "docs/mediation-sequential.csv": "4b9abb7c9b3436512c71619a344c07a45dab0a71dcf4982e39a54fe53d44009e",
+      "docs/mediation-screen.csv": "7a125385e9ef1c50e637042a9cede098fc5930221c8c0caa49a1d71978d8dfc0",
+      "docs/mediation-papers.csv": "8b89e7b3c36dc83dfadc2a22988025bb21d5e5c038badb73c11dae843fb63e64",
+      "docs/mediation-transport.csv": "c42c1b861167ef9a0119ee3de95d66b21d61a4c7e52fd789a71ad9eca73a4211",
+      "data/build/mediation/panel.tsv": "cc51057abed683d06b8e85504fbc35dc5cdfa6ffb461e8773de69ba70667e959",
+      "data/build/mediation/breakfast-late.tsv": "77f3bb234575ca061a6b969c6823ec924a69b45786b50d7d87731a8e2c009685",
+      "data/build/mediation/bath-paee.tsv": "7c8f6bbc04afbe42dcd0d9791c8a356e8364a9667ae03b05640ba7f9f56e1851",
+      "data/build/mediation-extra/edinburgh.tsv": "fc9dbf0eeab382bf3e50a9a93357e0063cfb9ae915665762ce19840a1eafd231",
+      "data/build/causal-diet/framingham.tsv": "8274b5c259af119736fe5c96e13390a944b931e5ae0509db9a552bacc5ae7e23",
+      "data/build/causal-crossover/panel.tsv": "9b5ff227be78d0211c80a0d7d3526205b10109a5bcc1a2d4e680db77002023da",
+      "data/build/feeding/panel.tsv": "0dacfea45b1e023fe3dfd9f5a745bc4932f091ea3e3c495c794df011df305100"
+    },
+    "tissue": {
+      "NutriForm/Insulin/Artery.lean": "351df1a8ff0f30b7bd8890268ae8f5a6ae8c0e9cec001d9df26325fb344eb71d",
+      "NutriForm/Validation/Artery.lean": "1d23ca67360c1d43a7776741e47fe9cf5b5b590df6c47a30e1ee0ef137081f80",
+      "NutriForm/Validation/SerialPlaque.lean": "c13b0a24268ecc553f44d79491aa31b809411b82b9b9d6790248183ab3c74cec",
+      "NutriForm/Validation/TissueKinetics.lean": "c0408824176b603aa5d77e5ad7988407507e6ed86c655c4d6bacd5ac659d2105",
+      "NutriForm/Validation/TissueUncertainty.lean": "936c672d90709d5c434a97e6595d523d693fadf1b22d80ae22e06f53d13f6d9a",
+      "docs/uncertainty-tissue.csv": "dc145570e26a7765a5903d39ad53b48ded2db4738ca933861ab1b7c50c93961d"
+    }
+  }
+}

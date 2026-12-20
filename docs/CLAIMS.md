@@ -1,5 +1,7 @@
 # Seven health questions, scoped decisions and excluded-study tests
 
+The [conclusion records](CONCLUSIONS.md) link each answer to its evidence IDs, assumptions and fixed study exclusions.
+
 See [the larger longitudinal tests](PROSPECTIVE.md) for updated meal forecasts and separate cohorts with diabetes and cardiovascular follow-up.
 
 See the [six adaptation models and their excluded-study results](ADAPTIVE_PROCESSING.md) for the next set of tests.

@@ -16,6 +16,8 @@ The clinical studies randomized the intervention. They did not randomize the cha
 
 [Numerical accuracy checks](REGRESSION.md) cover the ordinary least-squares coefficients, including the reconstructed full outcome regression. [The certificate table](regression-certificates.csv) reports all 1,306 coefficient bounds for the 94 sequential paths.
 
+For the Hall mean glucose path, adding the marker increased excluded-study mean absolute error from 0.2951 to 0.3003 in log-change units. The Framingham triglyceride path has no matching transport test. [Conclusion records](CONCLUSIONS.md) distinguish missing tests from negative results.
+
 ## Do the prepared panels reproduce the publications?
 
 [Published values and discrepancies](PAPER_CHECKS.md) · [All 54 comparisons](mediation-papers.csv). All six single-marker studies have checks. Edinburgh HOMA values do not reproduce the reported index. The Bath CGM window remains ambiguous and the Hall release is a subset.

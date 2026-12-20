@@ -41,6 +41,8 @@ CI runs these tests on a clean checkout. On a host with all prepared panels, `ma
 
 The Lake binary locates `data/` from its installed path. A relocated binary can use `NUTRIFORM_DATA_ROOT=/absolute/path/to/data`. Relative input paths resolve from your current directory. Lean exports go to `data/build/reports/` by default, or to `NUTRIFORM_REPORT_DIR`. Commands that print CSV still write to standard output. Review generated files before updating published snapshots in `docs/`.
 
+[Conclusion records](docs/CONCLUSIONS.md) link the seven original answers, 94 mediation paths and 22 plaque forecasts to their source revisions, data hashes, assumptions and excluded-study tests.
+
 ## Causal mediation and later insulin sensitivity
 
 [Sequential measurements and study exclusions](docs/MEDIATION.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mediation.html) · [Surgery clamp follow-up](docs/MEDIATION_CLAMP.md)
