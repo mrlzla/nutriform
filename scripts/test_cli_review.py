@@ -44,6 +44,23 @@ class CommandTests(unittest.TestCase):
                 self.assertIn(f"{path}:1:", p.stderr)
                 self.assertFalse(p.stdout)
 
+    def test_history_trailing_blank_rows(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "history.tsv"
+            for args in (["personal"], ["personal", "hierarchy"]):
+                cmd = [BIN, *args, "forecast", path]
+                path.write_text(MEALS)
+                expected = subprocess.run(cmd, check=True, capture_output=True)
+                for ending in ("\n", "\n \t\n\n", "\r\n\r\n"):
+                    path.write_text(MEALS + ending)
+                    result = subprocess.run(cmd, capture_output=True, check=True)
+                    self.assertEqual(result.stdout, expected.stdout)
+                    self.assertEqual(result.stderr, expected.stderr)
+                path.write_text(MEALS.splitlines()[0] + "\n\n")
+                missing = subprocess.run(cmd, text=True, capture_output=True)
+                self.assertEqual(missing.returncode, 2)
+                self.assertIn(f"{path}:2: missing pending meal", missing.stderr)
+
     def test_forecast_diagnostics(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "meals.tsv"

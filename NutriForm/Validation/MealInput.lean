@@ -31,7 +31,9 @@ def parse (line : String) : Except String History := do
 
 /-- Keep interior blank rows and field boundaries for accurate diagnostics. -/
 def read (path : String) : IO (Option (Array History)) := do
-  let lines ← IO.FS.lines path
+  let mut lines ← IO.FS.lines path
+  while lines.back?.any (fun s => s.trimAscii.isEmpty) do
+    lines := lines.pop
   unless lines[0]? == some header do
     IO.eprintln s!"{path}:1: expected TSV columns {header}"
     return none
