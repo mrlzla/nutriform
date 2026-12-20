@@ -1318,3 +1318,28 @@ end SequentialTests
 #guard (NutriForm.Statistics.cholesky #[1] #[1/0]).isNone
 #guard (NutriForm.Statistics.leastSquares #[#[1],#[0/0]] #[1,2]).isNone
 #guard (NutriForm.Statistics.leastSquares #[#[1],#[2]] #[1,1/0]).isNone
+
+namespace RegressionTests
+open NutriForm.Validation.Regression
+
+private def x : Array (Array Float) := #[#[1,0],#[1,1],#[1,2],#[1,3]]
+private def y : Array Float := #[1,3,5,7]
+
+#guard (verifiedOLS x y).isSome
+#guard (verify x y #[1,2]).any fun c => c.units 0 == 0 && c.units 1 == 0
+-- A one-bit perturbation of 1.0 at 2^-30. Its absolute error in 10^-18
+-- units is exactly 931322574.615478515625 and must round outwards.
+#guard (verify x y #[1+1/1073741824,2]).any fun c =>
+  c.units 0 == 931322575 && c.units 1 == 0
+#guard (verify x y #[1,2.0000001]).isNone
+#guard (verify x y #[1]).isNone
+#guard (verify x y #[1,0/0]).isNone
+#guard (verify x #[1,3,5] #[1,2]).isNone
+#guard (verify #[#[1,1],#[1,1]] #[3,3] #[1,2]).isNone
+#guard (verify #[#[1,1],#[1]] #[3,3] #[1,2]).isNone
+#guard (verify #[#[1],#[1/0]] #[3,3] #[3]).isNone
+#guard (verify #[] #[] #[]).isNone
+-- Even a nearly singular system can have an exactly represented solution.
+#guard (verify #[#[1,1],#[1,1+1/1073741824]] #[3,3+2/1073741824] #[1,2]).isSome
+
+end RegressionTests
