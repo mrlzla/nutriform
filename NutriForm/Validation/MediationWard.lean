@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.Sensitivity
 public import NutriForm.Paths
 public import NutriForm.Validation.CausalCrossover
 
@@ -113,8 +114,10 @@ def Fit.direct (f : Fit) : Float :=
 
 def Fit.indirect (f : Fit) : Float := f.a * f.mediatorSlope
 
-def Fit.indirectAt (f : Fit) (rho : Float) : Float :=
-  f.a * (f.mediatorSlope - rho / (1 - sq rho).sqrt * f.residualOutcomeScale / f.residualIntakeScale)
+def Fit.indirectAt (f : Fit) (rho : Rat) : Option String := do
+  let ratio := f.residualOutcomeScale / f.residualIntakeScale
+  let effects ← Sensitivity.evaluateFit f.a f.mediatorSlope f.total ratio rho
+  return Sensitivity.decimal effects.indirect
 
 def Fit.nullRho (f : Fit) : Option Float := do
   let b := f.mediatorSlope * f.residualIntakeScale
@@ -199,7 +202,7 @@ def reportEstimate (rows : Array Record) (key : String) : Option String := do
   let total := s!"{f.rawTotal},{bounds draws Fit.rawTotal},{f.total},{bounds draws Fit.total}"
   let effects := s!"{f.direct},{bounds draws Fit.direct},{f.indirect},{bounds draws Fit.indirect}"
   let rho := f.nullRho.map toString |>.getD "NA"
-  let sensitivity := s!"{f.mediatorSlope},{rho},{f.indirectAt (-0.2)},{f.indirectAt 0.2}"
+  let sensitivity := s!"{f.mediatorSlope},{rho},{← f.indirectAt (-1/5)},{← f.indirectAt (1/5)}"
   let rmseGain := if validation.rmseBase > 0 then
     toString ((1 - validation.rmseIntake / validation.rmseBase) * 100) else "NA"
   let scores := s!"{validation.rmseBase},{validation.rmseIntake},{rmseGain},{validation.maeBase},{validation.maeIntake}"

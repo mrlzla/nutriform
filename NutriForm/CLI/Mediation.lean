@@ -9,7 +9,7 @@ public import NutriForm.Validation.MediationClamp
 @[expose] public section
 namespace CLI.Mediation
 open NutriForm.Validation
-open MealHistory (scalar)
+open Sensitivity (decimal)
 
 def help := "nutriform ir mediation sequential | calibrate | joint | transport | bridge | ward\n" ++
   "nutriform ir mediation export-clamp (refresh aggregate surgery tables in the report directory)\n" ++
@@ -17,8 +17,8 @@ def help := "nutriform ir mediation sequential | calibrate | joint | transport |
 
 def sensitivity (args : List String) : IO UInt32 := do
   let [s,c,d,m,y,r] := args | do IO.eprintln help; return 2
-  let some rho := scalar r | do IO.eprintln "Invalid residual correlation."; return 2
-  unless rho.abs < 1 do IO.eprintln "Use a residual correlation strictly between -1 and 1."; return 2
+  let some rho := CLI.parseRat r | do IO.eprintln "Invalid residual correlation."; return 2
+  unless -1 < rho && rho < 1 do IO.eprintln "Use a residual correlation strictly between -1 and 1."; return 2
   let path ← NutriForm.Paths.data "curated/studies/mediation-fit.tsv"
   let lines ← IO.FS.lines path
   unless lines[0]? == some SequentialMediation.modelHeader do
@@ -36,15 +36,17 @@ def sensitivity (args : List String) : IO UInt32 := do
     IO.eprintln "No unique study path. Check the study, contrast, day, mediator and outcome."
     return 2
   let total := curve.total
-  let indirect := curve.a * curve.beta
-  let tipping := curve.tipping
-  let some shifted := curve.atRho rho | do IO.eprintln "Nonfinite sensitivity estimate."; return 1
-  if rho.abs > 0.99 then
+  let some base := curve.atRho 0 | do IO.eprintln "Invalid baseline coefficients."; return 1
+  let some model := Sensitivity.fromFit curve.a curve.beta curve.total curve.residualRatio | return 1
+  let some tipping := Sensitivity.rounded 0 model.beta (model.beta*model.beta + model.ratio*model.ratio)
+    | do IO.eprintln "Tipping point check failed."; return 1
+  let some shifted := curve.atRho rho | do IO.eprintln "Sensitivity check failed."; return 1
+  if rho < -99/100 || rho > 99/100 then
     IO.eprintln "Near ±1 the sensitivity curve is ill-conditioned. Small changes in rho can dominate the estimate."
   IO.println s!"{s} | {c} | {m} by day {d} → {y} at day {row[3]!} | groups {row[6]!} and {row[7]!}"
-  IO.println s!"Log change contrast {total}. At rho 0 the modeled indirect component is {indirect} (jackknife SE {se})."
-  IO.println s!"At assumed rho {r} the indirect component is {shifted} and the direct component is {total-shifted}."
-  IO.println s!"Mediator slope reaches zero at rho {tipping}. Fraction in the common arm range {support}."
+  IO.println s!"Log change contrast {total}. At rho 0 the modeled indirect component is {decimal base.indirect} (jackknife SE {se})."
+  IO.println s!"At assumed rho {r} the indirect component is {decimal shifted.indirect} and the direct component is {decimal shifted.direct}."
+  IO.println s!"Mediator slope reaches zero at rho {decimal tipping}. Fraction in the common arm range {support}."
   if support == 0 then IO.println "No observed mediator range overlap. This decomposition requires extrapolation."
   IO.println "Sensitivity analysis only. Assignment randomized the intervention, not the intermediate measurement."
   return 0

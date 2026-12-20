@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import csv
+from decimal import Decimal, localcontext
 from mediation_report import unpack
 from prepare_mediation import KEY, schedule, validate_paths
 import subprocess
@@ -140,8 +141,8 @@ class Numerical(unittest.TestCase):
         x,m,y=arrays(self.samples["Bath","lower_carb",28,84,"nefa","homa"])
         a,b,_=models(x,m,y)
         ratio=np.linalg.norm(y-np.c_[x,m]@b)/np.linalg.norm(m-x@a)
-        rho=0.99999999
-        expected=a[1]*(b[-1]-rho*ratio/np.sqrt((1-rho)*(1+rho)))
+        rho=Decimal("0.99999999")
+        expected=Decimal(float(a[1]))*(Decimal(float(b[-1]))-rho*Decimal(float(ratio))/(1-rho*rho).sqrt())
         p=subprocess.run([BIN,"ir","mediation","sensitivity","Bath","lower_carb",
                           "28","nefa","homa",str(rho)],capture_output=True,text=True,check=True)
         self.assertIn(f"At assumed rho {rho} the indirect component is {expected:.6f}",p.stdout)
@@ -226,6 +227,25 @@ class Commands(unittest.TestCase):
                 self.assertEqual(p.returncode,2)
                 self.assertIn(str(panel)+why,p.stderr)
                 self.assertFalse(p.stdout)
+
+    def test_exact_correlation_and_rounding(self):
+        args=["sensitivity","Bath","lower_carb","28","nefa","homa"]
+        with (ROOT/"data/curated/studies/mediation-fit.tsv").open() as src:
+            fit, = [r for r in csv.DictReader(src,delimiter="\t")
+                    if [r[k] for k in KEY]==["Bath","lower_carb","28","84","nefa","homa"]]
+        a,b,t,q=(Decimal.from_float(unpack(fit[k+"_bits"])) for k in ("a","beta","total","ratio"))
+        with localcontext() as ctx:
+            ctx.prec=90
+            # The last two values would round to ±1 as binary64.
+            for arg in ("0","3/10","-1/3","0.99999999","-0.99999999999999999999",
+                        "99999999999999999999/100000000000000000000"):
+                num,_,den=arg.partition("/")
+                r=Decimal(num)/Decimal(den or 1)
+                indirect=a*(b-r*q/(1-r*r).sqrt())
+                self.assertIn(f"At assumed rho {arg} the indirect component is {indirect:.6f} "
+                              f"and the direct component is {t-indirect:.6f}.",self.cli(*args,arg))
+        for bad in ("-1","1.00000000000000000001","1/0"):
+            self.cli(*args,bad,valid=False)
 
     def test_sensitivity(self):
         args=["sensitivity","Bath","lower_carb","28","nefa","homa"]

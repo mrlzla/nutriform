@@ -31,15 +31,18 @@ def report (gs : Array Group) : Option (Array String) := do
     for target in valid do
       if source.key.study == target.key.study || source.key.marker != target.key.marker then continue
       let (a,f) ← forecast source target.key target.intermediates
+      let curve := {f.curve with a}
+      let base ← curve.atRho 0
+      let lo ← curve.atRho (-3/10)
+      let hi ← curve.atRho (3/10)
       let pred := a*f.beta
-      let shift := 0.3*f.residualRatio/(0.91 : Float).sqrt
       let obs := (← fit target.rows).total
       let se := (← jackknife target.rows)[0]!
       let err := (pred-obs).abs
       let key := s!"{source.key.study},{source.key.contrast},{target.key.study},{target.key.contrast},{source.key.marker}"
       let sizes := s!"{source.rows.size},{target.intermediates.size},{target.rows.size}"
-      let results := s!"{f.beta},{a},{pred},{obs},{se},{obs.abs},{err},{obs.abs-err}"
-      out := out.push s!"{key},{sizes},{results},{a*(f.beta+shift)},{a*(f.beta-shift)}"
+      let results := s!"{f.beta},{a},{Sensitivity.decimal base.indirect},{obs},{se},{obs.abs},{err},{obs.abs-err}"
+      out := out.push s!"{key},{sizes},{results},{Sensitivity.decimal lo.indirect},{Sensitivity.decimal hi.indirect}"
   return out
 
 def run : IO UInt32 := do

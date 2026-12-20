@@ -1,4 +1,5 @@
 module
+public import NutriForm.Validation.Sensitivity
 public import NutriForm.Paths
 public import NutriForm.Validation.MealHistory
 
@@ -232,11 +233,8 @@ def Fit.curve (f : Fit) : Curve := ⟨f.a,f.beta,f.total,f.residualRatio⟩
 
 /-- Under correlated structural errors, rho is an assumption. Its value
     cannot be estimated from the two observed regressions. -/
-def Curve.atRho (f : Curve) (rho : Float) : Option Float := do
-  guard (rho.abs < 1)
-  let effect := f.a * (f.beta - rho*f.residualRatio/((1-rho)*(1+rho)).sqrt)
-  guard (effect.isFinite && (f.total-effect).isFinite)
-  return effect
+def Curve.atRho (f : Curve) (rho : Rat) : Option Sensitivity.Effects :=
+  Sensitivity.evaluateFit f.a f.beta f.total f.residualRatio rho
 
 def Curve.tipping (f : Curve) := f.beta / (f.beta*f.beta + f.residualRatio*f.residualRatio).sqrt
 def Fit.atRho (f : Fit) := f.curve.atRho
@@ -296,9 +294,11 @@ def report (gs : Array Group) (calibrate : Bool) : Except String (Array String) 
     else
       let n := g.rows.countP (·.active)
       let info := s!"{g.key.label},{g.active},{g.roster-g.active},{n},{g.rows.size-n},{support}"
-      let effects := s!"{f.a},{f.beta},{f.total},{f.direct},{f.indirect},{se[0]!},{se[1]!},{se[2]!}"
-      let some [lo,hi] := [(-0.3 : Float),0.3].mapM f.atRho | throw s!"{g.key.label}: invalid sensitivity"
-      lines := lines.push s!"{info},{effects},{f.tipping},{lo},{hi}"
+      let some [base,lo,hi] := [(0 : Rat),-3/10,3/10].mapM f.atRho
+        | throw s!"{g.key.label}: sensitivity check failed"
+      let effects := s!"{f.a},{f.beta},{f.total},{Sensitivity.decimal base.direct},{Sensitivity.decimal base.indirect},{se[0]!},{se[1]!},{se[2]!}"
+      let probes := s!"{Sensitivity.decimal lo.indirect},{Sensitivity.decimal hi.indirect}"
+      lines := lines.push s!"{info},{effects},{f.tipping},{probes}"
   return lines
 
 def run (calibrate := false) : IO UInt32 := do

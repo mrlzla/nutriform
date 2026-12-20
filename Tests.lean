@@ -1277,12 +1277,25 @@ def masked : Entry := {testRow with values := #[some 80,some 80,some 79,some 90,
 #guard !MediationBridge.eligible key
 def exampleFit : Fit := ⟨#[1,2,0,0],#[0,5,0,0],1.5,2⟩
 #guard exampleFit.indirect == 3 && exampleFit.direct == 2
-#guard exampleFit.atRho 0 == some 3
+#guard exampleFit.atRho 0 == some ⟨3000000,2000000⟩
 #guard (exampleFit.atRho 1).isNone && (exampleFit.atRho (-1)).isNone
-#guard (exampleFit.atRho exampleFit.tipping).any (·.abs < 1e-8)
+#guard (exampleFit.atRho (3/5)).any (·.indirect == 0)
 #guard exampleFit.forecast ⟨80,1,none⟩ true none == some 5
 #guard exampleFit.forecast ⟨80,1,none⟩ true (some 3) == some 5
 #guard exampleFit.forecast ⟨80,1,none⟩ true (some 4) == some 6.5
+
+open Sensitivity
+#guard binary64 (-0.0) == some 0
+#guard binary64 (-1.25) == some (-5/4)
+#guard binary64 (Float.ofBits 1) == some (1/(2:Rat)^1074)
+#guard (binary64 (1/0)).isNone && (binary64 (0/0)).isNone
+#guard decimal (-1) == "-0.000001"
+#guard (rounded 0 1 0).isNone
+#guard rounded 0 1 2 == some 707107
+#guard rounded 0 (-1) 2 == some (-707107)
+#guard !(decide (accepts 0 1 2 707106))
+#guard !(decide (accepts 0 1 2 (-707107)))
+#guard (evaluateFit 1 2 3 (-1) 0).isNone
 
 end SequentialTests
 
