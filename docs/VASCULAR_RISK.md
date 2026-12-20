@@ -95,14 +95,14 @@ From the `nutriform` directory with the pinned Lean toolchain, Python 3 and pand
 ```sh
 lake build
 lake test
-python3 scripts/prepare_vascular_cohorts.py
+make prepare-vascular
 .lake/build/bin/nutriform diet validate risk > data/build/risk.csv
 diff -u docs/vascular-risk.csv data/build/risk.csv
 .lake/build/bin/nutriform diet validate pressure
 python3 -B -m unittest discover -s scripts
 ```
 
-`--source DIRECTORY` reuses locally cached CDC files. The [preparation script](../scripts/prepare_vascular_cohorts.py) joins the public files by SEQN within cycle, checks uniqueness and strips the identifier. Keep the analytic input in the ignored `data/build/nhanes/` directory. Use these files only for statistical analysis in accordance with [NCHS public-use restrictions and caveats](https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-file-description.pdf).
+The [38 pinned SHA-256 digests](../data/curated/sources/nhanes-vascular.sha256) cover all four cycles, including mortality. Both downloads and cached inputs must match. These are project pins from CDC downloads that reproduced the existing panel byte for byte. If a digest changes, review the release and downstream differences before updating it. Use `python3 scripts/prepare_vascular_cohorts.py --source DIRECTORY` to reuse another cache. The [preparation script](../scripts/prepare_vascular_cohorts.py) joins the public files by SEQN within cycle, checks uniqueness and strips the identifier. Keep the analytic input in the ignored `data/build/nhanes/` directory. Use these files only for statistical analysis in accordance with [NCHS public-use restrictions and caveats](https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-file-description.pdf).
 
 | Cycle | Age 40–79 | Positive fasting weight and ApoB | Linkage eligible | Complete primary data | Available at 60 months or died |
 |---|---:|---:|---:|---:|---:|

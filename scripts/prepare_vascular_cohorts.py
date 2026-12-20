@@ -1,5 +1,7 @@
 """Prepare public-use NHANES inputs for Lean. No model fitting or outcome scoring."""
 import argparse
+from hashlib import sha256
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from urllib.request import urlopen
 import pandas as pd
@@ -10,20 +12,54 @@ LMF = ("https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortal
        "NHANES_{}_{}_MORT_2019_PUBLIC.dat")
 
 
+MANIFEST = Path(__file__).resolve().parents[1] / "data/curated/sources/nhanes-vascular.sha256"
+
+
+def read_hashes(path):
+    hashes = {}
+    for number, line in enumerate(path.read_text(encoding="ascii").splitlines(), 1):
+        digest, name = line.split()
+        if (name in hashes or len(digest) != 64 or
+                any(c not in "0123456789abcdef" for c in digest)):
+            raise ValueError(f"{path}:{number}: invalid or duplicate source digest")
+        hashes[name] = digest
+    return hashes
+
+
+HASHES = read_hashes(MANIFEST)
+
+
+def validate(path, data):
+    actual = sha256(data).hexdigest()
+    if actual != HASHES[path.name]:
+        raise ValueError(f"{path}: SHA-256 mismatch (got {actual}). Check the CDC release and cache.")
+    if len(data) < 10000 or (path.suffix == ".xpt" and not data.startswith(b"HEADER RECORD")):
+        raise ValueError(f"{path}: unexpected CDC file format")
+
+
 def fetch(folder, url):
     path = folder / url.rsplit("/", 1)[1]
-    if not path.exists():
-        for attempt in range(3):
-            try:
-                with urlopen(url, timeout=60) as response:
-                    data = response.read()
-                if len(data) < 10000 or (path.suffix == ".xpt" and not data.startswith(b"HEADER RECORD")):
-                    raise ValueError(f"Bad download from {url}")
-                path.write_bytes(data)
-                break
-            except (OSError, ValueError):
-                if attempt == 2:
-                    raise
+    if path.name not in HASHES:
+        raise ValueError(f"No pinned digest for {path.name}")
+    if path.exists():
+        validate(path, path.read_bytes())
+        return path
+    for attempt in range(3):
+        try:
+            with urlopen(url, timeout=60) as response:
+                data = response.read()
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+    validate(path, data)
+    tmp = NamedTemporaryFile(dir=folder, delete=False)
+    try:
+        with tmp:
+            tmp.write(data)
+        Path(tmp.name).replace(path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
     return path
 
 
@@ -36,7 +72,7 @@ def by_sequence(frame):
 
 def cycle(folder, year, letter):
     def read(name, columns):
-        df = pd.read_sas(fetch(folder, LAB.format(year, name, letter)))
+        df = pd.read_sas(fetch(folder, LAB.format(year, name, letter)), encoding=None)
         # SAS transport zeros can decode as tiny positive numbers in pandas.
         v = by_sequence(df)[columns.split()]
         return v.mask(v.abs() < 1e-30, 0)

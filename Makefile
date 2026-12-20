@@ -79,3 +79,12 @@ check-nonlinear: build
 		for file in dynamics-fits dynamics-scores dynamics-time-holdout; do \
 			cmp "$$out/challenge-$$file.csv" "docs/challenge-$$file.csv"; \
 		done
+
+.PHONY: prepare-vascular check-vascular
+
+prepare-vascular:
+	$(PYTHON) -B scripts/prepare_vascular_cohorts.py
+
+check-vascular: build
+	@test -s data/build/nhanes/vascular.tsv || { echo "Run make prepare-vascular first." >&2; exit 1; }
+	$(PYTHON) -B -m unittest discover -s scripts -p 'test_vascular_*.py' -v
