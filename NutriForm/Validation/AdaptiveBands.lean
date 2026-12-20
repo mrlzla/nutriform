@@ -2,6 +2,7 @@ module
 public import NutriForm.Paths
 public import NutriForm.Validation.MealInput
 public import NutriForm.Validation.AdaptiveGlucose
+import Init.Data.Array.Sort
 
 /-! Participant-disjoint calibration for hierarchical forecasts. An outer study
     is excluded from fitting, tuning, and calibration. Updating within a test or
@@ -181,7 +182,9 @@ def exportModel (target : Target) (m : Calibrated) : String :=
 
 def calibrate : IO UInt32 := do
   let some data ← PersonalTransfer.loadPanel | return 2
-  let some (training,calibration) := split data MealHistory.studies | return 1
+  let some (training,calibration) := split data MealHistory.studies | do
+    IO.eprintln "Could not split the panel into training and calibration participants."
+    return 1
   let some fitted := [Target.average,.peak].mapM (fun t => do
     let result ← train t "deployment" training calibration
     return exportModel t result.forecast) | do
@@ -202,13 +205,15 @@ private def parseModel (target : Target) (line : String) : Option Calibrated := 
   let _ ← AdaptiveGlucose.Profile.start model
   return ⟨model,fixedRadius,adaptiveQuantile⟩
 
-/-- First ten forecasts use the source scale. Thereafter use the empirical
-    rank ceil(0.8*(n+1)). No exchangeability guarantee for a time series. -/
+def cutoffIndex (n : Nat) : Nat := (4*(n+1)+4)/5-1
+
+/-- Use the source cutoff until ten residuals are available. Thereafter use
+    the empirical rank ceil(0.8*(n+1)). No exchangeability guarantee for a time series. -/
 def cutoff (initial : Float) (past : Vec) : Float :=
-  if past.size < 10 then initial
-  else
-    let sorted := past.qsort (· < ·)
-    sorted[(4*(past.size+1)+4)/5-1]?.getD initial
+  if h : past.size ≥ 10 then
+    let sorted := past.mergeSort (· ≤ ·)
+    sorted[cutoffIndex past.size]'(by simp [sorted, cutoffIndex]; omega)
+  else initial
 
 #guard cutoff 20 #[1,8,7,6,5,4,3,2,9] == 20
 #guard cutoff 20 #[1,8,7,6,5,4,3,2,9,10] == 9
@@ -220,30 +225,52 @@ structure Estimate where
   pastRadius : Option Float
   deriving Repr
 
+structure ForecastHistory where
+  profile : AdaptiveGlucose.Profile
+  pastError : Float := 0
+  scores : Vec := #[]
+
+def ForecastHistory.add (target : Target) (sourceLoss : Float) (history : ForecastHistory)
+    (row : Input × Option Outcome) : Option ForecastHistory := do
+  let (x,y) := row
+  let y ← y
+  guard (y.validFor x)
+  let observed := if target == .average then y.meanRise else y.peakRise
+  let p ← history.profile.next x
+  let scale := forecastScale sourceLoss (AdaptiveGlucose.leverage p)
+    history.scores.size history.pastError
+  let error := (p.estimate-observed).abs
+  let score := error/scale
+  let pastError := history.pastError + error
+  guard (scale.isFinite && scale > 0 && score.isFinite && score ≥ 0 && pastError.isFinite)
+  let state ← PersonalGlucose.observe p observed
+  return ⟨{history.profile with state},pastError,history.scores.push score⟩
+
+def validRadius (point radius : Float) : Bool :=
+  let lower := point-radius
+  let upper := point+radius
+  radius.isFinite && radius ≥ 0 && lower.isFinite && upper.isFinite && lower ≤ upper
+
+def ForecastHistory.finish (m : Calibrated) (history : ForecastHistory) (next : Input) :
+    Option Estimate := do
+  let p ← history.profile.next next
+  let scale := forecastScale m.model.sourceLoss (AdaptiveGlucose.leverage p)
+    history.profile.state.count history.pastError
+  let radius := m.adaptiveQuantile*scale
+  guard (scale.isFinite && scale > 0 && radius > 0 && validRadius p.estimate radius)
+  let localRadius ← if history.scores.size ≥ 10 then do
+    let w := cutoff m.adaptiveQuantile history.scores * scale
+    guard (validRadius p.estimate w)
+    pure (some w)
+  else pure none
+  return ⟨p.population,p.estimate,radius,localRadius⟩
+
 def predict (target : Target) (m : Calibrated) (rows : Array (Input × Option Outcome)) : Option Estimate := do
   let (next,pending) ← rows.back?
   guard (pending.isNone && m.model.sourceLoss.isFinite && m.model.sourceLoss > 0)
-  let mut profile ← AdaptiveGlucose.Profile.start m.model
-  let mut pastError := 0.0
-  let mut scores : Vec := #[]
-  for (x,y) in rows.pop do
-    let y ← y
-    guard y.valid
-    let observed := if target == .average then y.meanRise else y.peakRise
-    let p ← profile.next x
-    let scale := forecastScale m.model.sourceLoss (AdaptiveGlucose.leverage p) scores.size pastError
-    let error := (p.estimate-observed).abs
-    guard (scale.isFinite && scale > 0 && error.isFinite)
-    scores := scores.push (error/scale)
-    pastError := pastError + error
-    profile := {profile with state := ← PersonalGlucose.observe p observed}
-  let p ← profile.next next
-  let s := forecastScale m.model.sourceLoss (AdaptiveGlucose.leverage p) profile.state.count pastError
-  let radius := m.adaptiveQuantile*s
-  guard (radius.isFinite && radius > 0 && (p.estimate-radius).isFinite && (p.estimate+radius).isFinite)
-  let localWidth := cutoff m.adaptiveQuantile scores * s
-  guard (localWidth.isFinite && localWidth ≥ 0)
-  return ⟨p.population,p.estimate,radius,if scores.size ≥ 10 then some localWidth else none⟩
+  let profile ← AdaptiveGlucose.Profile.start m.model
+  let history ← rows.pop.foldlM (ForecastHistory.add target m.model.sourceLoss) {profile}
+  history.finish m next
 
 private def fileLines (path : String) : IO (List String) := do
   return ((← IO.FS.readFile path).trimAscii.toString.splitOn "\n").map (·.trimAscii.toString)
