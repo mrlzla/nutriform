@@ -14,6 +14,7 @@ public import NutriForm.Validation.PersonalProcessing
 public import NutriForm.Validation.ExerciseTiming
 public import NutriForm.CLI.PersonalDays
 public import NutriForm.Validation.PersonalMarkers
+public import NutriForm.Validation.GlucoseUpdate
 
 @[expose] public section
 namespace CLI.Personal
@@ -40,7 +41,7 @@ def hierarchy : List String → IO UInt32
   | [] | ["--help"] => do IO.println hierarchyHelp; return 0
   | _ => do IO.eprintln hierarchyHelp; return 2
 
-def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | intake-certificates | markers | trajectory | calibrate | certificates | forecast HISTORY.tsv\n" ++
+def help := hierarchyHelp ++ "\n" ++ "nutriform personal glucose | mass | intake | intake-certificates | update-certificates | markers | trajectory | calibrate | certificates | forecast HISTORY.tsv\n" ++
   "nutriform personal context | pairs | context-fit | compare OPTIONS.tsv\n" ++
   "nutriform personal processing [COMPARISON REFERENCE] | exercise [MEAN_MG_DL START_MIN DURATION_MIN]\n" ++
   "nutriform personal repeats [noise|peers|third] | sequence [WINDOW_MIN ORDER1 ORDER2] | digestion [COMPARISON]\n" ++
@@ -196,6 +197,7 @@ def run (args : List String) : IO UInt32 := do
   | ["mass"] => do PersonalMass.run (← NutriForm.Paths.data "build/feeding/personal_mass.tsv")
   | ["intake"] => PersonalIntake.run
   | ["intake-certificates"] => PersonalIntake.runAudit
+  | ["update-certificates"] => GlucoseUpdate.runAudit
   | ["markers"] => PersonalMarkers.run
   | ["trajectory"] => PersonalTrajectory.run
   | ["daily-fit"] => PersonalDays.exportModels

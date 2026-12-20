@@ -15,7 +15,19 @@ A successful certificate answers a numerical question about the supplied records
 | [Turnover](../NutriForm/Validation/TurnoverProofs.lean) | The remaining fraction is within 10⁻⁸ of the real constant-source equation, including the fractional power. | A numerical logarithm proposes a decay interval. Rational exponential bounds verify its endpoints. This does not identify a biological clearance rate. |
 | [Meal order](../NutriForm/Validation/MealSequenceProofs.lean) | A successful fit minimizes the weighted cross-multiplied arm-ratio loss over real coefficients. The pooled fit constrains both coefficients to agree. | [The scoring path](../NutriForm/Validation/MealSequence.lean) checks matched time windows and excludes the test study. Test MAE is a separate quantity. |
 | [Glucose personalization](../NutriForm/Validation/StudySelectionProofs.lean) | The offset, personal adjustment and grouped-prior searches minimize exact means of the supplied per-study losses. Each mean used for selection must agree with the numerical mean within 10⁻¹⁰. | Every candidate must have one finite, nonnegative score per expected study. The theorem begins after the per-study losses have been calculated. |
+| [Recursive glucose update](../NutriForm/Validation/GlucoseUpdateProofs.lean) | Every returned adjustment and covariance entry is within a relative 10⁻⁹ of the exact Sherman–Morrison step from the decoded state. The exact step keeps the covariance equal to the inverse of the updated information matrix, so without decay the recursion equals the batch ridge fit. | Starts at the decoded binary64 state of each update. Decay between meals, the population forecast and interval coverage are outside the proof. |
 | [Mortality recalibration](../NutriForm/Validation/LongRiskProofs.lean) | The intercept adjustment leaves slopes bit-identical and brings the weighted mean sigmoid within 10⁻⁸ of the intermediate cohort's weighted event rate. | The bound concerns mean calibration on the 2003–06 cycles. It is not a bound on the fitted intercept or on later individual outcomes. |
+
+## Recursive glucose updates
+
+`nutriform personal update-certificates` refits the population model without each sensor study, replays that study with the selected rule and checks every update. All selected rules run without decay, so the batch equality applies.
+
+| Target | Held-out updates | Largest relative gap |
+|---|---:|---:|
+| Mean rise | 8,092 | 2.361 × 10⁻¹⁵ |
+| Peak rise | 8,092 | 2.144 × 10⁻¹⁵ |
+
+[Per study](glucose-update-certificates.csv). The tolerance is 10⁻⁹.
 
 ## Online intake replay
 

@@ -1,5 +1,6 @@
 module
 public import NutriForm.Validation.SequentialMediation
+public import NutriForm.Validation.StudentTail
 
 /-! Retrospective multiplicity screen over every registered single-marker path.
     Each path's joint-significance p-value is the larger of two coefficient
@@ -61,6 +62,8 @@ structure Component where
   p : Float
   robust : Float
   df : Nat
+  tStat : Float
+  tRobust : Float
   deriving Inhabited
 
 /-- Ordinary and HC3 t tests for coefficient `j` of a full-rank least-squares fit.
@@ -89,7 +92,12 @@ def component (xs : Array Vector) (y : Vector) (j : Nat) : Option Component := d
   let hc3 := terms.sum.sqrt
   guard (se.isFinite && se > 0 && hc3.isFinite && hc3 > 0)
   let t := b[j]!.abs
-  return ⟨b[j]!, ← studentTail (t/se) (n-k), ← studentTail (t/hc3) (n-k), n-k⟩
+  let (z, zr) := (t/se, t/hc3)
+  return ⟨b[j]!, ← studentTail z (n-k), ← studentTail zr (n-k), n-k, z, zr⟩
+
+/-- Certified distances of the ordinary and HC3 p-values from the closed-form tail. -/
+def Component.certify (c : Component) : Option (Rat × Rat) := do
+  return (← StudentTail.certify c.df c.tStat c.p, ← StudentTail.certify c.df c.tRobust c.robust)
 
 /-- Family members at or below `q`. Tied values share the largest rank. -/
 def rank (ps : List Rat) (q : Rat) : Nat := ps.countP fun x => decide (x ≤ q)
@@ -190,6 +198,8 @@ def screen (g : Group) : Except String Screened := do
     | throw s!"{g.key.label}: mediator test in the outcome regression failed"
   unless agrees a.estimate f.a && agrees b.estimate f.beta do
     throw s!"{g.key.label}: tested coefficients differ from the certified fit"
+  unless a.certify.isSome && b.certify.isSome do
+    throw s!"{g.key.label}: a p-value is not within {StudentTail.tolerance} of the closed-form t tail"
   let (some beta, some ratio) := (Sensitivity.binary64 f.beta, Sensitivity.binary64 f.residualRatio)
     | throw s!"{g.key.label}: nonfinite fitted slope"
   let act := (g.rows.filter (·.active)).map Case.m
@@ -224,6 +234,31 @@ def table (groups : Array Group) : Except String (Array String) := do
     lines := lines.push (String.intercalate "," ([s.key.label, toString s.n, toString s.roster,
       flag s.noOverlap, flag s.tips, flag s.timing, toString s.a.df, toString s.b.df] ++ values))
   return lines
+
+def boundsHeader := "study,contrast,day_m,day_y,mediator,outcome,equation,test,df,t_bits,p_bits,error_1e18"
+
+/-- Each published p-value with its certified distance from the closed-form tail,
+    rounded up to units of 10⁻¹⁸. -/
+def bounds (groups : Array Group) : Except String (Array String) := do
+  let some order := schedule | throw "Invalid compiled mediation study schedule"
+  let byKey : Std.HashMap Path Group := groups.foldl (fun t g => t.insert g.key g) {}
+  unless order.all byKey.contains do throw "The panel and the registry define different path families"
+  let mut lines := #[boundsHeader]
+  for k in order do
+    let s ← screen byKey[k]!
+    for (name, c) in [("mediator", s.a), ("outcome", s.b)] do
+      let some (e, r) := c.certify | throw s!"{k.label}: certification failed"
+      for (test, t, p, err) in [("ols", c.tStat, c.p, e), ("hc3", c.tRobust, c.robust, r)] do
+        lines := lines.push s!"{k.label},{name},{test},{c.df},{t.toBits},{p.toBits},{(err * 1000000000000000000).ceil}"
+  return lines
+
+def runBounds : IO UInt32 := do
+  let some groups ← load | return 2
+  match bounds groups with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok lines =>
+    for line in lines do IO.println line
+    return 0
 
 def run : IO UInt32 := do
   let some groups ← load | return 2

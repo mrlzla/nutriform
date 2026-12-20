@@ -1,0 +1,9 @@
+study,target,rule_context,rule_decay,rule_slopes,updates,largest_gap_1e18
+AZT1D,mean,true,false,3.000000,2596,1172
+BUT-CGM,mean,true,false,15.000000,1960,2033
+CGMacros,mean,true,false,15.000000,1360,1734
+HUPA-UCM,mean,true,false,3.000000,2176,2361
+AZT1D,peak,true,false,15.000000,2596,1049
+BUT-CGM,peak,true,false,15.000000,1960,567
+CGMacros,peak,true,false,15.000000,1360,1328
+HUPA-UCM,peak,true,false,3.000000,2176,2144

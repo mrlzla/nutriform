@@ -1,6 +1,7 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -30,14 +31,13 @@ namespace NutriForm.Validation.Logistic
     (b : Fin n → ℝ) (shift : ℝ) : ℝ :=
   ∑ i, w i * (sig (logit X b i + shift) - y i)
 
+/-- `sig` is Mathlib's `Real.sigmoid`, so its library facts apply here. -/
+theorem sig_eq_sigmoid : sig = Real.sigmoid := by
+  funext z
+  simp [sig, Real.sigmoid, one_div]
+
 /-- The logistic sigmoid is monotone. -/
-theorem sig_monotone : Monotone sig := by
-  intro a b hab
-  unfold sig
-  apply one_div_le_one_div_of_le
-  · have := Real.exp_pos (-b)
-    linarith
-  · exact add_le_add_right (Real.exp_le_exp.mpr (neg_le_neg hab)) 1
+theorem sig_monotone : Monotone sig := sig_eq_sigmoid ▸ Real.sigmoid_monotone
 
 private theorem score_difference_lower {m n : ℕ} (X : Fin m → Fin n → ℝ)
     (y w : Fin m → ℝ) (ridge : ℝ) (b c : Fin n → ℝ) (hw : ∀ i, 0 < w i) :

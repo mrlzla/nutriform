@@ -42,6 +42,22 @@ example : Hall2015.checkDirection (-1) = .inconsistent := by decide +kernel
     (Validation.MediationScreen.formatG ·) ==
   some ["1", "0.5", "0.000148939018165", "1e-05", "1.23456789012e+14", "-2.5", "0"]
 
+-- NIST FIPS 180-4 examples for the byte-array SHA-256.
+#guard Hash.hexDigest "abc".toUTF8 ==
+  "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+#guard Hash.hexDigest "".toUTF8 ==
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+#guard Hash.hexDigest "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq".toUTF8 ==
+  "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+
+-- The byte-array version agrees with the cslib-frontier specification on every length
+-- through two padding boundaries.
+#guard (List.range 130).all fun n =>
+  let bytes := ByteArray.mk ((Array.range n).map fun i => ((i*37+11) % 256).toUInt8)
+  (Hash.sha256 bytes).toList.map (·.toNat) ==
+    (Hash.SHA256Spec.sha256Bytes (bytes.toList.map fun b =>
+      (⟨b.toNat % 256, Nat.lt_of_lt_of_le (Nat.mod_lt _ (by decide)) (by decide)⟩ : Hash.SHA256Spec.Byte))).map (·.val)
+
 example : Feasible Glucose.measured 50 := by
   rw [← show Glucose.measured.lower = 50 by decide +kernel]
   exact (endpoints Glucose.measured (by decide +kernel)).1

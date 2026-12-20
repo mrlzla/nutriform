@@ -13,7 +13,7 @@ For example, find `Hall`, `lower_carb`, days 7 and 14, `cgm_mean`, `homa`. The a
 ## Updating the snapshot
 
 1. Review the [published panel comparisons](PAPER_CHECKS.md), assumptions and source changes. Commit the revised analytical inputs first.
-2. On the prepared host run `python3 -B scripts/conclusion_records.py`. Compare `data/build/conclusion-records.json` with `docs/conclusion-records.json` and review changed hashes, eligibility and results before replacing the archive.
+2. On the prepared host run `.lake/build/bin/nutriform records > data/build/conclusion-records.json`. The [Lean writer](../NutriForm/Records.lean) hashes inputs with an [adapted SHA-256](../NutriForm/Hash/SHA256.lean). `python3 -B scripts/conclusion_records.py` repeats it independently, and the tests require identical bytes. Compare `data/build/conclusion-records.json` with `docs/conclusion-records.json` and review changed hashes, eligibility and results before replacing the archive.
 3. Run `make check-data`. Ordinary CI rebuilds the public records, links and digests. Prepared checks additionally recompute the seven TSV digests. A different byte serialization can change a digest even if estimates agree. Review the difference before refreshing.
 
 The snapshot contains aggregate outputs and hashes only. It tracks selected analysis inputs, not every dependency or raw workbook, and it does not certify external paper contents. It does not cover every exploratory sentence, additional mechanism or auxiliary panel in the repository.

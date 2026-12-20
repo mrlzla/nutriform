@@ -90,13 +90,15 @@ structure Prediction where
 abbrev Series := Array Prediction
 
 /-- Only one target study per call. Predictions use a fresh state for
-    every person and recording. A rejected overlapping window aborts the run. -/
-def replay (target : Target) (data : Panel) (b : Vec) (k : Option Nat) (r : Rule) :
-    Option Series := do
+    every person and recording. A rejected overlapping window aborts the run.
+    `step` performs each observation update and may also report a numerical gap. -/
+def replayWith (step : Pending → Float → Option (State × Rat)) (target : Target) (data : Panel)
+    (b : Vec) (k : Option Nat) (r : Rule) : Option (Series × Rat) := do
   let start ← initial r
   let row ← data[0]?
   let mut states : Std.HashMap (Nat × Nat) (State × MealHistory.Memory × Float) := {}
   let mut rows := #[]
+  let mut worst : Rat := 0
   for sample in data do
     guard (row.study == sample.study && sample.y.validFor sample.x)
     let id := (sample.person,sample.session)
@@ -105,8 +107,14 @@ def replay (target : Target) (data : Panel) (b : Vec) (k : Option Nat) (r : Rule
     let old := MealHistory.forecast memory result.population k
     let y := target.value sample
     rows := rows.push (Prediction.mk sample.person state.count y result.population old result.estimate total)
-    states := states.insert id (← observe result y,MealHistory.update memory result.population y,total+(result.estimate-y).abs)
-  return rows
+    let (next, gap) ← step result y
+    worst := max worst gap
+    states := states.insert id (next,MealHistory.update memory result.population y,total+(result.estimate-y).abs)
+  return (rows, worst)
+
+def replay (target : Target) (data : Panel) (b : Vec) (k : Option Nat) (r : Rule) :
+    Option Series :=
+  (replayWith (fun p y => do return (← observe p y, 0)) target data b k r).map (·.1)
 
 def distance (r : Prediction) := (r.observed-r.personal).abs
 

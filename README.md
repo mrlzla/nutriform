@@ -9,7 +9,9 @@ NutriForm checks conditional arguments about human health in Lean 4. Start with 
 The claim checker, Hall argument, glucose bounds and finite menu search have proofs about their executable definitions under explicit assumptions. The numerical models also have targeted guarantees.
 
 - The [sensitivity checker](NutriForm/Validation/SensitivityProofs.lean) bounds the rounding error in both mediation components to half a millionth for the stored coefficients and entered correlation.
-- The [multiplicity screen](NutriForm/Validation/MediationScreenProofs.lean) adjusts the 94 mediation p-values exactly and proves that the adjustment is the Benjamini–Hochberg or Benjamini–Yekutieli step-up rule. The p-values themselves are cross-checked against SciPy.
+- The [multiplicity screen](NutriForm/Validation/MediationScreenProofs.lean) adjusts the 94 mediation p-values exactly and proves that the adjustment is the Benjamini–Hochberg or Benjamini–Yekutieli step-up rule. All 376 component p-values are [certified](NutriForm/Validation/StudentTailProofs.lean) within 10⁻¹³ of the closed-form Student t tail at their computed statistics.
+- The [recursive glucose update](NutriForm/Validation/GlucoseUpdateProofs.lean) is the Sherman–Morrison step. Without decay it reproduces the batch ridge fit, and an audit checks every held-out update against the exact step.
+- [Conclusion records](docs/CONCLUSIONS.md) are written by Lean, with SHA-256 digests from an implementation checked against the NIST examples and the cslib-frontier specification.
 - The [forecast proofs](NutriForm/Validation/ReplayProofs.lean) cover the two-hour update window, participant separation in hierarchical glucose calibration, and study exclusion during mediation transfer.
 - [Regression accuracy](docs/REGRESSION.md) is verified for mediation least squares and the outer glucose population fits. All 1,346 published coefficients were within 10⁻⁸ of their unique real optima for the supplied numerical inputs.
 - [Nonlinear verification](docs/NONLINEAR.md) covers 28 logistic fits and 83,004 held-out model predictions. The certified absolute limits are 10⁻⁸ per coefficient and 10⁻⁷ per probability. The report also explains dose-response grids, C-peptide fits, and body-mass and adipose models.
@@ -288,3 +290,7 @@ lake exe nutriform claims validate
 Run `python3 scripts/dynamics_report.py` after building to generate the interactive feeding and recovery chart in `data/build/dynamics.html`. This offline viewer uses the Lean CLI for every simulation.
 
 The proofs are conditional on entered values and assumptions. The curated examples are drafts. No CLI command establishes an individual diet, clinical risk or safe sun-exposure time.
+
+## License
+
+NutriForm is released under the [Apache License 2.0](LICENSE). The SHA-256 specification in [SHA256Spec.lean](NutriForm/Hash/SHA256Spec.lean) is adapted from [cslib-frontier](https://github.com/cslib-community/cslib-frontier), also Apache 2.0, and keeps its copyright notice. Study data and published papers keep their own terms. The preparation scripts download them from their original sources and do not redistribute participant records.

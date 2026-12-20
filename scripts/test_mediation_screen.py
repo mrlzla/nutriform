@@ -1,3 +1,4 @@
+import csv
 import subprocess
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ import pandas as pd
 from mediation_screen import ARCHIVE, KEY, OUT, adjust, schedule, screen
 
 BIN = Path(__file__).resolve().parents[1]/".lake/build/bin/nutriform"
+BOUNDS = Path(__file__).resolve().parents[1]/"docs/mediation-screen-bounds.csv"
 
 
 class Multiplicity(unittest.TestCase):
@@ -33,6 +35,17 @@ class Multiplicity(unittest.TestCase):
         for p in ([.1]*93, [.1]*93+[np.nan], [.1]*93+[-.1]):
             with self.assertRaises(ValueError):
                 adjust(p)
+
+    def test_archived_p_value_bounds(self):
+        rows = list(csv.DictReader(BOUNDS.open()))
+        self.assertEqual(len(rows), 4*94)
+        # Tolerance 1e-13, stored in units of 1e-18.
+        self.assertTrue(all(int(r["error_1e18"]) <= 10**5 for r in rows))
+
+    @unittest.skipUnless((OUT/"panel.tsv").exists() and BIN.exists(), "prepare mediation panel and build")
+    def test_lean_bounds(self):
+        out = subprocess.run([BIN,"ir","mediation","screen-bounds"], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, BOUNDS.read_text())
 
     @unittest.skipUnless((OUT/"panel.tsv").exists() and BIN.exists(), "prepare mediation panel and build")
     def test_lean_archive(self):
