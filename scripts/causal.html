@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Randomized interventions</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:35px 5%;font:16px/1.53 system-ui;background:#faf9f5;color:#183636}
+small{font-size:12px;letter-spacing:1.55px;font-weight:650;color:#00705f}
+h1{font:500 clamp(31px,5vw,47px)/1.12 Georgia;letter-spacing:-.02em;margin:12px 0}
+p,footer{color:#486164;max-width:86ch;margin:8px 0 16px}
+h2{font-size:20px;margin:12px 0 0}section{border-top:1px solid #bfd0ca;margin:18px 0;padding-top:6px}
+nav,.pick,.key{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,select{padding:9px 13px;font:15px system-ui;color:inherit;background:white;border:1px solid #b9cac5;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#12675d;border-color:#12675d}
+label{flex:1;min-width:170px;max-width:100%;font-size:13px;font-weight:600}select{width:100%;margin-top:5px}
+.scroller{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d5dfda;white-space:nowrap;padding:9px 7px}th{font-size:13px}th:first-child,td:first-child{text-align:left}
+aside{background:#f6eddf;border-left:3px solid #ac6534;padding:11px 16px;margin:18px 0;color:#693f19}
+label[hidden]{display:none}footer{font-size:13px;margin:20px auto;color:#52655e}a{color:#006358}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:16px 0}
+.legend span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;background:var(--ink)}
+.btn{font-weight:550}
+.track{height:60px;background:linear-gradient(to right,transparent calc(50% - 1px),#b0c2bd calc(50% - 1px),#b0c2bd calc(50% + 1px),transparent calc(50% + 1px));position:relative;border-bottom:1px solid #d4dfd9}
+.track i{position:absolute;height:2px;top:18px;background:#046f63}
+.track b{position:absolute;height:12px;width:12px;border-radius:50%;transform:translate(-50%,-50%);background:var(--ink);top:19px}
+.track b:last-child{top:41px;border-radius:1px}
+.pair{display:grid;grid-template-columns:175px 1fr;align-items:center;font-size:14px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:#486164;margin:5px 0 0 175px}
+.legend span:first-child:before{border-radius:50%}section h2{margin-top:5px}
+@media(max-width:600px){body{padding:22px 4%}table,button,select{font-size:13px}.pair{grid-template-columns:108px 1fr;font-size:13px}.axis{margin-left:108px}label{min-width:135px}}
+</style>
+<main><small>NUTRIFORM &nbsp; / &nbsp; RANDOMIZED INTERVENTIONS</small>
+<h1>Do diet effects repeat across trials?</h1>
+<p>Choose a measurement to compare the difference between randomized groups with a prediction made from other studies. The doses, diets and follow-up times varied.</p>
+<nav aria-label="Comparison"></nav>
+<div class="pick">
+<label>Outcome<select id="metric"></select></label>
+<label>Diet assignment<select id="trial"></select></label>
+<label>Analysis<select id="scale"><option value="log_change">Log change</option><option value="absolute_change">Absolute change</option></select></label>
+</div>
+<article aria-live="polite"></article>
+<footer>These analyses use incomplete public releases and provide exploratory group comparisons. They cannot select an individual’s ideal diet.
+<a href="https://github.com/mrlzla/nutriform/blob/main/docs/CAUSAL.md">Methods, sources and limitations</a></footer>
+</main>
+<script>
+const data=__DATA__, $=q=>document.querySelector(q), f=x=>Number(x).toFixed(3);
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const table=(heads,rows)=>'<div class="scroller"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const part=(head,note,body)=>'<section><h2>'+head+'</h2><p>'+note+'</p>'+body+'</section>';
+const labels={homa:'HOMA1-IR',glucose:'Fasting glucose',peptide:'C-peptide',insulin:'Fasting insulin',nefa:'Free fatty acids',weight:'Weight',fat:'Fat mass',liver:'Liver fat',lpir:'Lipoprotein insulin resistance',tg:'Triglycerides',hdl:'HDL cholesterol',leptin:'Leptin',bcaa:'Total BCAA',glycogen:'Muscle glycogen',homa_ir:'HOMA-IR',hba1c:'HbA1c',bmi:'BMI',reported_homa:'Published HOMA-IR',recomputed_homa:'Recomputed HOMA1-IR'};
+const label=k=>labels[k]||k.replaceAll('_',' ');
+const units={kg:'kg',mg_dl:'mg/dL',points:'points',uU_ml:'µU/mL',ng_ml:'ng/mL',mmol_l:'mmol/L',umol_l:'µmol/L',pct_points:'percentage points',index:'index',log_fold:'log ratio',mmol_kg:'mmol/kg dry mass'};
+const which=r=>r.study+' · '+r.week+' weeks · '+({low:'lower carb',sugar:'lower sugar',moderate:'moderate carb'}[r.active]);
+const options=(q,keys,map)=>{for(const k of new Set(keys))$(q).add(new Option(map(k),k))};
+options('#metric',data.transport.map(r=>r.outcome),label);
+options('#trial',data.effects.map(which),x=>x);
+const selected=(key)=>$('#'+key).value;
+const pct=v=>(100*Number(v)).toFixed(1)+'%';
+const ref={Hall:'Plant-based low-fat diet',Bath:'Moderate-sugar diet',Framingham:'60% carbohydrate diet after weight loss'};
+const study=r=>r.test+' · '+r.week+' wk';
+function graph(rs){
+ const limit=Math.max(...rs.map(r=>Math.max(Math.abs(r.standardized),Math.abs(r.observed_adjusted)+2*r.observed_se)))*1.10;
+ const pos=v=>50+50*v/limit;
+ let html='<div class="legend"><span style="--ink:#046f63">Trial estimate ± 2 SE</span><span style="--ink:#b25e31">Predicted from other trials</span></div>';
+ for(const r of rs){
+  const x=+r.observed_adjusted,s=+r.observed_se;
+  html+='<div class="pair"><strong>'+study(r)+'</strong><div class="track"><i style="left:'+pos(x-2*s)+'%;width:'+200*s/limit+'%"></i><b style="--ink:#046f63;left:'+pos(x)+'%"></b><b style="--ink:#b25e31;left:'+pos(r.standardized)+'%"></b></div></div>';
+ }
+ return html+'<div class="axis"><span>−'+f(limit)+'</span><span>0</span><span>+'+f(limit)+'</span></div>';
+}
+let page=0;
+function render(){
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(page===i)));
+ ['metric','trial','scale'].forEach((id,i)=>$('#'+id).parentElement.hidden=i!==page);
+ let html='';
+ if(page===0){
+ const rs=data.transport.filter(r=>r.outcome===selected('metric'));
+ html=part(label(selected('metric'))+' · '+units[rs[0].unit],'Lower-carbohydrate assignment minus the trial comparator. The line shows uncertainty in the observed estimate. Predicted effects have separate uncertainty.',graph(rs))+
+ part('Whole-study exclusions','Each row uses only other studies for calibration. Overlap is the fraction of target baselines in the range of both training arms, averaged across source trials.',
+ table(['Held out','People','Trial ± SE','Prediction ± SE','Absolute error','Overlap'],rs.map(r=>[r.test,r.scored_n,f(r.observed_adjusted)+' ± '+f(r.observed_se),f(r.standardized)+' ± '+f(r.source_se),f(r.standardized_error),pct(r.baseline_overlap)])))+
+ '<aside>'+rs.map(r=>safe(r.test+' comparator · '+ref[r.test])).join('<br>')+'</aside>';
+ }else if(page===1){
+ const rs=data.effects.filter(r=>which(r)===selected('trial'));
+ const x=rs[0];
+ html=part('How much does adjustment matter?',ref[x.study]+' is the reference. Counts show usable pairs in the active and comparator groups, drawn from '+x.roster_active+' and '+x.roster_control+' released records respectively. The three estimates use the same pairs per row.',
+ table(['Measurement','Unit','Pairs','End only','Change','Adjusted','SE'],rs.map(r=>[label(r.outcome),units[r.unit],r.n_active+' / '+r.n_control,f(r.post_difference),f(r.change_difference),f(r.adjusted),f(r.adjusted_se)])));
+ const joint=data.joint.filter(r=>which(r)===selected('trial')&&r.sample!=='fasting');
+ if(joint.length)html+=part('Measured in the same participants','All measurements below share the same '+joint[0].n_active+' active and '+joint[0].n_control+' comparator participants. The estimates use the difference in mean changes.',
+ table(['Measurement','Unit','Active','Comparator','Difference','SE'],joint.map(r=>[label(r.outcome),units[r.unit]||'log change',f(r.active_change),f(r.control_change),f(r.difference),f(r.se)])));
+ html+='<aside>The biopsy subset is selected by measurement availability. Randomized diet differences do not by themselves identify a mediator.</aside>';
+ }else if(page===2){
+ const r=data.heterogeneity.filter(x=>+x.penalty===10&&x.scale===selected('scale'));
+ html=part('Can baseline markers improve HOMA1-IR predictions?', 'Separate treatment response models were trained on the opposite study. Effect error concerns the group contrast. Assigned error is mean absolute error for the outcomes people actually had.',
+ table(['Test','Baseline inputs','Effect error','Assigned error','Copy baseline','Negative predictions'],r.map(x=>[x.test,({homa:'HOMA',add_adipose:'+ Adipose',add_peptide:'+ Peptide',add_both:'+ Both'})[x.model],f(x.absolute_effect_error),f(x.assigned_mae),f(x.carry_mae),x.negative_predictions])))+
+ '<aside>The original absolute-change model produced impossible negative predictions. Log change was added after observing that failure and needs fresh validation.</aside>';
+ }else if(page===3){
+ for(const [s,name] of [['UPF','Ultra-processed minus unprocessed'],['LCLF','Ketogenic minus low-fat']]){
+ const rs=data.crossover.filter(r=>r.study===s),v=(e,k)=>f(rs.find(r=>r.endpoint===e&&r.contrast===k).estimate);
+ html+=part(name,'Use the first period to avoid effects of the previous diet. The second period compares complete diet sequences. Pairing alone cannot remove carryover.',
+ table(['Outcome','Unit','First period','Second period','Paired'],rs.filter(r=>r.contrast==='period_1').map(r=>[label(r.endpoint),r.unit,f(r.estimate),v(r.endpoint,'period_2_sequence'),v(r.endpoint,'paired_diet')])));
+ }
+ }else{
+ html=part('Independent prediabetes trial','Broccoli sprout extract minus placebo at 12 weeks. Estimates adjust for the initial value of each outcome. Glucose and triglycerides use mmol/L, insulin mIU/L and C-peptide nmol/L.',
+ table(['Measurement','Active / control','Adjusted effect','SE'],data.prediabetes.map(r=>[label(r.outcome),r.n_active+' / '+r.n_placebo,f(r.adjusted_effect),f(r.adjusted_se)])))+
+ part('Can the measured glucose change explain the response?','The slopes came from 93 people in four other cohorts. These conditional comparisons use 73 people with complete paired measurements. Contrasts are differences in mean log change.',
+ table(['Outcome','Measured','Predicted','Individual MAE'],data.pancreas.filter(r=>['glucose','both'].includes(r.model)).map(r=>[label(r.outcome),f(r.observed_contrast),f(r.predicted_contrast),f(r.mae_log)])))+
+ part('Two independent checks using published groups','These comparisons use arm-level mean shifts. The available data do not establish individual pairing.',
+ table(['Study','Measurement','Unit','Observed','Predicted','Absolute error'],data.external.map(r=>[r.test,label(r.outcome),units[r.unit],f(r.observed_mean_shift),f(r.source_mean_shift),f(r.prediction_abs_error)])));
+ }
+ $('article').innerHTML=html;
+}
+['Effect transfer','Trial details','Added markers','Crossover order','External checks'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{page=i;render()};$('nav').append(b);
+});
+document.querySelectorAll('select').forEach(s=>s.onchange=render);render();
+</script>
+</html>
