@@ -1,5 +1,7 @@
 # Sunflower oil, processing and the saturated-fat question
 
+[Extraction, refining, storage and heat transfer tests](OIL_PROCESSING.md) · [Omega-6 and omega-3 interactions](OMEGA_RESPONSE.md)
+
 See [seed oils, food processing and heart disease](OIL_CONTEXT.md) for historical US trends, linked mortality analyses and food processing trials.
 
 Additional endpoints are documented in [Heated-oil chemistry](OXIDATION.md) and [food-matrix validation](VASCULAR.md).

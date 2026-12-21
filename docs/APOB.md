@@ -1,5 +1,7 @@
 # Cumulative ApoB exposure
 
+[LDL-C, ApoB discordance and intervention tests](PARTICLE_TRANSPORT.md)
+
 **The engine integrates measured ApoB histories.** Evidence from CARDIA links greater early-adult exposure to a higher subsequent event rate. Our separate trial-level tests found no predictive advantage from multiplying an achieved ApoB difference by study duration. Those trials did not provide measured lifetime trajectories for external validation.
 
 See [why outcomes vary at similar measured ApoB](VASCULAR_RISK.md) for the NHANES analysis, five candidate explanations and independent blood-pressure trial comparisons.

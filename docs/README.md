@@ -1,5 +1,7 @@
 # NutriForm evidence and reproduction guide
 
+[Six mechanism tests](MECHANISM_TESTS.md) · [Omega interactions](OMEGA_RESPONSE.md) · [Sodium and potassium](SALT_RESPONSE.md)
+
 [Expanded 56-cohort analysis](EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](SOURCE_GATE.md)
 
 [Evidence reliability and robust calibration](RELIABILITY.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Comparator reversals](DIRECTION_STRESS.md)

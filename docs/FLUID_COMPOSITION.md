@@ -1,5 +1,7 @@
 # Dynamic body composition
 
+[Sodium, potassium, sweat and systolic pressure](SALT_RESPONSE.md)
+
 `NutriForm.Validation.FluidComposition` takes daily energy, carbohydrate and sodium intake together with a reference maintenance expenditure, reference carbohydrate and sodium intake, and opening fat mass. `State.rested` initializes a schedule, `step` advances one day, `run` returns every daily ledger, and `project` returns the closing state for a constant diet. Intake is absolute in kcal/day, g/day of carbohydrate, and mg/day of sodium. Output mass is in kg, and `State.massChange` reports change against the same baseline reference. `suites` exposes the three controlled-feeding comparisons.
 
 ## Daily state and balance

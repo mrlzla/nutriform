@@ -1,5 +1,7 @@
 # NutriForm
 
+[Six mechanism tests and study exclusions](docs/MECHANISM_TESTS.md) · [Omega-6 and omega-3](docs/OMEGA_RESPONSE.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mechanism.html)
+
 [Expanded 56-cohort analysis](docs/EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](docs/SOURCE_GATE.md)
 
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).

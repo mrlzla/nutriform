@@ -1,5 +1,7 @@
 # How well does the response of circulating fatty acids repeat?
 
+[Visceral redistribution and lipid toxicity tests](LIPID_CAPACITY.md)
+
 [Meal results](adipose-long.csv) · [Expansion threshold results](adipose-expansion.csv) · [Intervention forecasts](INTERVENTIONS.md) · [Lean dynamics](../NutriForm/Validation/AdiposeLong.lean)
 
 **Earlier fatty acid measurements were usually a stronger predictor than insulin alone.** Personalizing the insulin response improved the second-visit prediction slightly in the smaller cohort. It made errors substantially larger in the other direction.

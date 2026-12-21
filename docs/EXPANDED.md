@@ -1,5 +1,7 @@
 # Which findings survived the expanded evidence check?
 
+[Additional physiology and chemical measurements](MECHANISM_TESTS.md) use separate study groups and reversal tests.
+
 **Four of 11 comparisons passed at 20% simulated reversals.** They concern incremental glucose area after walking breaks, LDL-C on selected vegan diets, LDL-C on very-low-carbohydrate diets high in saturated fat, and diabetes incidence in lifestyle programs. None of these tests establishes the best diet for an individual. Calibration improved relative to the earlier robust fit in some comparisons, with no consistent advantage over simpler alternatives.
 
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Analysis plan](EXPANSION_PLAN.md) · [Original 27-cohort benchmark](RELIABILITY.md) · [Input ledger](../data/curated/studies/expanded.tsv)
