@@ -107,6 +107,7 @@ check-data: test-lean
         prepare-intervention prepare-artery prepare-diabetes prepare-nonlinear
 prepare-feeding:
 	$(PYTHON) -B scripts/prepare_feeding_panel.py
+	$(PYTHON) -B scripts/physiology_audit.py --prepare > data/build/physiology-audit.csv
 
 prepare-diets:
 	$(PYTHON) -B scripts/prepare_causal_diet.py
