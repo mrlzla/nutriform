@@ -35,6 +35,16 @@ class OmegaHeart(unittest.TestCase):
             mixed = (1-p)**4+4*p*(1-p)**3
             self.assertAlmostEqual(float(row["p_both_directions"]),only*mixed,places=7)
 
+    def test_trial_subgroups(self):
+        from omega_subgroups import sensitivity
+        self.assertEqual(render(sensitivity()),(DOC/"omega-subgroups.csv").read_text())
+        official = list(stress())
+        for row in sensitivity():
+            if row["panel"]=="fig-J":
+                self.assertAlmostEqual(float(row["only_ratio"]),1.33,places=2)
+                self.assertEqual(row["probability_both_majorities"],
+                                 official[row["pct"]//5]["p_both_directions"])
+
     def test_archive(self):
         ledger = read(DOC/"omega-joint.csv")
         self.assertEqual(len(ledger),120)
