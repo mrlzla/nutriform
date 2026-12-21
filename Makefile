@@ -138,3 +138,7 @@ prepare-nonlinear: prepare-diabetes prepare-vascular prepare-artery prepare-inte
 .PHONY: reconcile-sources
 reconcile-sources:
 	$(PYTHON) -B scripts/reconcile_sources.py
+
+.PHONY: prepare-omega-joint
+prepare-omega-joint:
+	$(PYTHON) -B scripts/prepare_omega_joint.py
