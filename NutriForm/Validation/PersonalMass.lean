@@ -115,11 +115,7 @@ private structure Row where
 
 private def header := "study\tperson\tphase\tday\tresting_kcal\tbaseline_fat_kg\tweight_change_kg\tintake_kcal\tcarbohydrate_g\tsodium_mg"
 
-private def numeric (s : String) : Option Float := do
-  let r ← CLI.parseRat s
-  let v := Float.ofInt r.num / Float.ofNat r.den
-  guard v.isFinite
-  return v
+private def numeric (s : String) : Option Float := CLI.parseFloat s
 
 private def parseFood (k c s : String) : Option (Option FoodDay) := do
   if k == "NA" && c == "NA" && s == "NA" then return none

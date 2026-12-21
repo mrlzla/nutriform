@@ -2,6 +2,7 @@ module
 public import NutriForm.Validation.ClaimTransfer
 public import NutriForm.Validation.ReliabilityFit
 public import NutriForm.Validation.DiabetesLong
+public import NutriForm.Numbers
 
 /-! Stress tests of the existing claim transfer registry. Fixed holdouts are never
     used for fitting, scale choice or source perturbations. Votes are descriptive
@@ -10,6 +11,7 @@ public import NutriForm.Validation.DiabetesLong
 namespace NutriForm.Validation.Reliability
 
 open Evidence ClaimTransfer
+open CLI (ratToFloat)
 
 def levels : List Nat := [0,5,10,15,20]
 
@@ -18,8 +20,6 @@ def reference : Scale → Option Float
   | .mmolL => some 0.259
   | .kg => some 2
   | s => if s.isRatio then some 0.25 else none
-
-def num (x : Rat) : Float := Float.ofInt x.num / Float.ofNat x.den
 
 def studies (f : Family) : Option (List ClaimTransfer.Observation) := do
   let obs ← (f.training ++ f.excluded).mapM (observation f)
@@ -76,7 +76,7 @@ def inputs (obs : List ClaimTransfer.Observation) (ratio : Bool) (row : Forecast
   guard (!(row.model.train.contains row.test.cohort))
   row.model.train.mapM fun name => do
     let a ← obs.find? (·.cohort == name)
-    let v := num a.value
+    let v := ratToFloat a.value
     let y := if ratio then v.log else v
     guard y.isFinite
     return y
@@ -96,8 +96,8 @@ def predictions (f : Family) : Option (List (List String)) := do
           out := out.push [f.id, if rotation then "rotate" else "fixed",
             String.intercalate " / " row.model.train, row.test.cohort, f.scale.unit,
             toString pct, toString factor, toString (s*factor),
-            toString (num row.test.value),toString (num row.model.nullValue),
-            toString (num row.model.average),toString (num row.model.cautious),
+            toString (ratToFloat row.test.value),toString (ratToFloat row.model.nullValue),
+            toString (ratToFloat row.model.average),toString (ratToFloat row.model.cautious),
             toString m.prediction, toString m.sd, String.intercalate " / " (m.wide.map toString)]
   return out.toList
 
@@ -131,11 +131,11 @@ def risk (f : Family) (obs : List ClaimTransfer.Observation) (rows : List Foreca
     (scenario : Scenario) (factor p : Float) : Option Loss := do
   let s ← reference f.scale
   let ratio := f.scale.isRatio
-  let z := num f.scale.nullValue
+  let z := ratToFloat f.scale.nullValue
   let mut loss : Loss := {}
   for row in rows do
     let ys ← inputs obs ratio row
-    let target := num row.test.value
+    let target := ratToFloat row.test.value
     for (mass,xs) in alter scenario s p ys do
       if mass == 0 then continue
       let w := mass / rows.length.toFloat

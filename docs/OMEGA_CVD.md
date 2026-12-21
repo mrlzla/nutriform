@@ -73,8 +73,8 @@ On the build server run `lake build` and `lake test`. The aggregate imports are 
 
 ```sh
 nf=.lake/build/bin/nutriform
-"$nf" claims reliability omega-events
-"$nf" claims reliability omega-trials
+"$nf" omega events
+"$nf" omega trials
 python3 -B scripts/omega_event_stress.py
 python3 -B scripts/omega_trial_stress.py
 python3 -B scripts/omega_subgroups.py

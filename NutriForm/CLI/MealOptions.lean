@@ -55,8 +55,7 @@ structure Meal where
 
 def grams (items : List Food.Profile) (key : String) : Option Float := do
   let values ← items.mapM (fun p => (p.read key .g).numeric)
-  let total := values.sum
-  return Float.ofInt total.num / Float.ofNat total.den
+  return ratToFloat values.sum
 
 /-- Only use total carbohydrate in grams, never silently substitute net
     carbohydrate, total sugars, or a zero for missing nutrient amounts. -/

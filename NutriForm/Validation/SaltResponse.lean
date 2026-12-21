@@ -84,11 +84,7 @@ structure Contrast where
   sbpChange : Float
   deriving Repr
 
-def scalar (s : String) : Option Float := do
-  let r ← CLI.parseRat s
-  let v := Float.ofInt r.num / Float.ofNat r.den
-  guard v.isFinite
-  return v
+def scalar (s : String) : Option Float := CLI.parseFloat s
 
 def parse (fields : List String) : Option Contrast := do
   let [study, contrast, unit, sodium, potassium, sbp, source, location] := fields | none
@@ -149,7 +145,7 @@ def results : Option (List MechanismResult) := do
     let training := studies.filter (· != heldOut)
     let (baseline, extended) ← fit (training.map fun id => rows.filter (·.study == id))
     let predictions := (rows.filter (·.study == heldOut)).map fun r =>
-      (⟨"salt-response", heldOut, training, "mmHg", r.sbpChange,
+      (⟨"salt-response", heldOut, training, "mmHg", .difference, r.sbpChange,
         baseline.sbp r.urineChange, extended.sbp r.urineChange⟩ : MechanismResult)
     guard (predictions.all MechanismResult.valid)
     return predictions

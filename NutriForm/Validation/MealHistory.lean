@@ -41,11 +41,7 @@ def registry : Option (List String) := do
 
 def studies := registry.getD []
 
-def scalar (s : String) : Option Float := do
-  let r ← CLI.parseRat s
-  let v := Float.ofInt r.num / Float.ofNat r.den
-  guard v.isFinite
-  return v
+def scalar (s : String) : Option Float := CLI.parseFloat s
 
 def parse (s : String) : Option Meal := do
   let [study,id,j,m,a,b,c,d] := s.splitOn "\t" | none

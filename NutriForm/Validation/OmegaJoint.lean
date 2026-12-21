@@ -1,5 +1,8 @@
 module
 public import NutriForm.Validation.VerifiedLinear
+public import NutriForm.Validation.CertifiedLogistic
+public import NutriForm.Validation.DecimalFormat
+public import NutriForm.Validation.InputTable
 public import NutriForm.Numbers
 public import NutriForm.Paths
 
@@ -26,9 +29,8 @@ structure Sample where
   prior : Bool
 
 def number (s : String) : Option Float := do
-  let r ← CLI.parseRat s
-  let x := Float.ofInt r.num / Float.ofNat r.den
-  guard (x.isFinite && x ≥ 0)
+  let x ← CLI.parseFloat s
+  guard (x ≥ 0)
   return x
 
 def parse (line : String) : Option Sample := do
@@ -95,7 +97,13 @@ def score (rows : Array Sample) (year : Nat) (label : String) (both weighted mar
   guard (sources.all fun id => train.any (·.year == id))
   let x ← design train both weighted marker m
   let hold ← design test both weighted marker m
-  let b ← if marker then ProcessingCohort.linear x 1 else VascularRisk.fit x 1
+  -- Both fits return coefficients only after an exact check of the penalized optimum.
+  let (b,predict) ← if marker then do
+      let b ← VerifiedLinear.fit x 1
+      pure (b,fun v => some (Statistics.dot v b))
+    else do
+      let f ← Logistic.fit x 1
+      pure (f.beta,Logistic.predict f)
   let total := (hold.map (·.w)).sum
   guard (total > 0 && b.all Float.isFinite)
   let mut obs := 0.0
@@ -104,7 +112,7 @@ def score (rows : Array Sample) (year : Nat) (label : String) (both weighted mar
   let mut absLoss := 0.0
   let mut scores := #[]
   for r in hold do
-    let estimate := if marker then Statistics.dot r.x b else VascularRisk.probability b r.x
+    let estimate ← predict r.x
     guard estimate.isFinite
     let err := estimate-r.y
     obs := obs+r.w*r.y
@@ -112,33 +120,22 @@ def score (rows : Array Sample) (year : Nat) (label : String) (both weighted mar
     loss := loss+r.w*err*err
     absLoss := absLoss+r.w*err.abs
     scores := scores.push (VascularRisk.Score.mk estimate (r.y == 1) r.w)
-  let auc ← if marker then pure "NA" else do pure (toString (← VascularRisk.auc scores))
+  let auc ← if marker then pure "NA" else do formatG (← VascularRisk.auc scores)
   let events := fun (panel : Array Sample) => toString (panel.filter (·.event == 1)).size
+  let [observed,predicted,mse,mae] ← [obs,pred,loss,absLoss].mapM (fun v => formatG (v/total)) | none
+  let coef := fun i => if h : i < b.size then formatG b[i] else some "NA"
   return String.intercalate "," [label,if marker then "log_epa" else "death54",name,
     String.intercalate "|" (sources.map toString),toString year,toString train.size,events train,
-    toString test.size,events test,toString (obs/total),toString (pred/total),
-    toString (loss/total),toString (absLoss/total),auc,
-    if m == .core then "NA" else toString b[15]!,
-    if b.size == 17 then toString b[16]! else "NA"]
+    toString test.size,events test,observed,predicted,mse,mae,auc,← coef 15,← coef 16]
 
 def run : IO UInt32 := do
   let path ← Paths.data "build/omega-joint/panel.tsv"
   unless ← System.FilePath.pathExists path do
     IO.eprintln "Missing omega-joint panel. Run make prepare-omega-joint on the prepared host."
     return 2
-  let h :: body := (← IO.FS.readFile path).trimAscii.toString.splitOn "\n" | do
-    IO.eprintln "Empty omega-joint panel."
-    return 2
-  unless h == header do
-    IO.eprintln "Unexpected omega-joint panel columns."
-    return 2
-  let mut panel := #[]
-  for line in body, i in [2:body.length+2] do
-    let some r := parse line | do
-      IO.eprintln s!"Invalid omega-joint measurement on line {i}."
-      return 2
-    panel := panel.push r
-  let mut output := #[csvHeader]
+  let some panel ← InputTable.read path header parse "invalid measurement" | return 2
+  -- Exact certificates dominate the run time and the fits are independent.
+  let mut fits := #[]
   for (label,both,weight,primary) in [("day1",false,true,false),("unweighted",false,false,false),
       ("both",true,true,false),("no_prior",false,true,true)] do
     let rows := panel.filter fun r => (!both || r.both.isSome) && (!primary || !r.prior)
@@ -146,10 +143,14 @@ def run : IO UInt32 := do
       for marker in [true,false] do
         for (name,m) in specs do
           if marker && (m == .epa || m == .balance) then continue
-          let some result := score rows year label both weight marker name m | do
-            IO.eprintln s!"Cannot fit or score omega-joint {label}, model {name}, marker {marker}, exclusion {year}."
-            return 1
-          output := output.push result
+          fits := fits.push (s!"{label}, model {name}, marker {marker}, exclusion {year}",
+            Task.spawn fun _ => score rows year label both weight marker name m)
+  let mut output := #[csvHeader]
+  for (fold,task) in fits do
+    let some result := task.get | do
+      IO.eprintln s!"Cannot fit, certify or score omega-joint {fold}."
+      return 1
+    output := output.push result
   for line in output do IO.println line
   return 0
 end NutriForm.Validation.OmegaJoint

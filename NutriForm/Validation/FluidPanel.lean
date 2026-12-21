@@ -33,7 +33,7 @@ def forecast (p : Period) (mult : Rat) : Option Forecast := do
   let old := AdaptiveEnergy.run .rested (List.replicate 14 (d.kcal-maintenance))
   let oldDelta := (← old[12]?).closing.mass.weightKg - (← old[5]?).closing.mass.weightKg
   let oldFat := (← old[13]?).closing.mass.fatKg
-  let f := Food.Processing.toFloat
+  let f := CLI.ratToFloat
   -- Subtract and round in the rational domain before converting large ratios.
   let kg := fun (x : Rat) => f ((((x*1000000+1/2).floor : Int) : Rat)/1000000)
   return ⟨kg oldDelta,kg delta,kg oldFat,kg fat⟩
@@ -65,7 +65,7 @@ def report (data : Panel) : Option (List String) := do
           let n := Float.ofNat ids.length
           let se := ((gains.map fun x => (x-(old-newLoss))*(x-(old-newLoss))).sum/(n*(n-1))).sqrt
           let label := if source then "UPF" else "LCLF"
-          out := out ++ [s!"{label},{target.label},{Food.Processing.toFloat mult},{first},{ids.length},{pairs.size},{avg (error (fun _ => 0))},{old},{newLoss},{se}"]
+          out := out ++ [s!"{label},{target.label},{CLI.ratToFloat mult},{first},{ids.length},{pairs.size},{avg (error (fun _ => 0))},{old},{newLoss},{se}"]
   return out
 
 end NutriForm.Validation.FluidPanel

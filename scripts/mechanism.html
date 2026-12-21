@@ -42,7 +42,7 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid #c6d3ce}
 <h2>Examine a prediction test</h2>
 <label>Model comparison<select id="family"></select></label>
 <div class="summary" aria-live="polite" id="score"></div>
-<p class="note">This panel reverses excluded outcomes, leaving fits fixed. Below are the original observed changes and predictions. A log ratio of zero means no change. Multiple rows can represent different arms or visits from one study.</p>
+<p class="note">This panel reverses excluded outcomes, leaving fits fixed. A study counts toward the forecast rule only when the better model would lose on the reversed outcome. Below are the original observed changes and predictions. A log ratio of zero means no change. Multiple rows can represent different arms or visits from one study.</p>
 <div class="scroll"><table><thead><tr><th>Excluded study</th><th>Observed</th><th>Baseline</th><th>Extended</th></tr></thead><tbody id="trials"></tbody></table></div>
 <p class="note" id="train"></p>
 <footer><a href="https://github.com/mrlzla/nutriform/blob/main/docs/MECHANISM_TESTS.md">Definitions, measurements and clinical limits</a> · <a href="https://github.com/mrlzla/nutriform/blob/main/docs/OMEGA_RESPONSE.md">Omega sources</a></footer>
@@ -67,7 +67,7 @@ function draw(){
  $("refit").textContent="At "+rate+"%, the interaction beats the additive model in "+pct(ref.probability_lower_mae)+" of the probability mass across 256 training reversal patterns.";
  $("signs").innerHTML=d.directions.filter(r=>+r.pct===rate).map(r=>'<tr><td>'+esc(labels[r.question])+'</td><td>'+r.supporting+' / '+r.studies+'</td><td>'+pct(r.majority_probability)+'</td><td>'+(+r.passes?"Yes":"No")+'</td></tr>').join("");
  const f=$("family").value, s=d.scores.find(r=>r.family===f && +r.pct===rate), rows=d.tests.filter(r=>r.family===f);
- $("score").textContent="Original study wins "+s.study_wins+" / "+s.studies+". Expected error at "+rate+"% changes from "+fmt(s.expected_baseline_mae)+" to "+fmt(s.expected_extended_mae)+" ("+s.unit+"). "+(s.passes==="true"?"Passes the forecast rule.":"Does not pass the forecast rule.");
+ $("score").textContent="Original study wins "+s.study_wins+" / "+s.studies+", of which "+s.direction_wins+" depend on the outcome’s direction. Expected error at "+rate+"% changes from "+fmt(s.expected_baseline_mae)+" to "+fmt(s.expected_extended_mae)+" ("+s.unit+"), against "+fmt(s.no_change_mae)+" originally for predicting no change. "+(s.passes==="true"?"Passes the forecast rule.":"Does not pass the forecast rule.");
  $("trials").innerHTML=rows.map(r=>'<tr><td>'+esc(r.study)+'</td><td>'+fmt(r.observed)+'</td><td>'+fmt(r.baseline)+'</td><td>'+fmt(r.extended)+'</td></tr>').join("");
  $("train").textContent="Training studies for the first row include "+rows[0].training.split("|").join(", ")+".";
 }

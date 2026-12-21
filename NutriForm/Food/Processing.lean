@@ -1,5 +1,5 @@
 module
-public import Std
+public import NutriForm.Numbers
 
 /-! Mechanisms with separate units. Texture and eating pace act on intake,
     short-interval compensation on the next course, and assayed concentrations
@@ -25,8 +25,6 @@ def density (grams kcal : Rat) : Option Rat := do
   guard (grams > 0 && kcal ≥ 0)
   return kcal/grams
 
-def toFloat (x : Rat) : Float := Float.ofInt x.num / Float.ofNat x.den
-
 structure Elasticities where
   rate : Float
   density : Float
@@ -49,7 +47,7 @@ def calibration := factorial 20 80 1.2 1.6 601 733 697 999
 
 def intakeRatio (b : Elasticities) (paceRatio edRatio : Rat) : Option Float := do
   guard (paceRatio > 0 && edRatio > 0)
-  let y := Float.pow (toFloat paceRatio) b.rate * Float.pow (toFloat edRatio) b.density
+  let y := Float.pow (CLI.ratToFloat paceRatio) b.rate * Float.pow (CLI.ratToFloat edRatio) b.density
   guard (y.isFinite && y > 0)
   return y
 

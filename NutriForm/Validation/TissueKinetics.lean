@@ -8,7 +8,7 @@ public import NutriForm.Validation.ArteryTransfer
 namespace NutriForm.Validation.TissueKinetics
 
 open NutriForm.Insulin.Artery
-open Artery (number mean sq)
+open Artery (mean sq)
 
 inductive Target where
   | lipid | immune | cap
@@ -62,8 +62,8 @@ def development (t : Target) : List Obs := Id.run do
   for a in SerialPlaque.earlier do
     if a.study != "YELLOW-II" then continue
     let some s := a.scan (if cap then .cap else .arc) | continue
-    let d : Drive := {supply := number (a.lipids.ldl1/a.lipids.ldl0)}
-    rows := rows ++ [⟨a.study,a.group,⟨number s.initial,1,[(number a.years,d)]⟩,number s.change⟩]
+    let d : Drive := {supply := CLI.ratToFloat (a.lipids.ldl1/a.lipids.ldl0)}
+    rows := rows ++ [⟨a.study,a.group,⟨CLI.ratToFloat s.initial,1,[(CLI.ratToFloat a.years,d)]⟩,CLI.ratToFloat s.change⟩]
   return if t == .immune then [] else rows
 
 def excluded (t : Target) : List Obs := Id.run do
@@ -79,8 +79,8 @@ def excluded (t : Target) : List Obs := Id.run do
     atVisits "ESCORT" "late" 186 118 [(3/52,119,181),(33/52,76,164)]
   for a in SerialPlaque.excluded do
     let some s := a.scan (if cap then .cap else .arc) | continue
-    let d : Drive := {supply := number (a.lipids.ldl1/a.lipids.ldl0)}
-    rows := rows ++ [⟨a.study,a.group,⟨number s.initial,1,[(number a.years,d)]⟩,number s.change⟩]
+    let d : Drive := {supply := CLI.ratToFloat (a.lipids.ldl1/a.lipids.ldl0)}
+    rows := rows ++ [⟨a.study,a.group,⟨CLI.ratToFloat s.initial,1,[(CLI.ratToFloat a.years,d)]⟩,CLI.ratToFloat s.change⟩]
   return rows
 
 def inflammation (name : String) (arms : List Artery.InflammationArm) : List Obs :=

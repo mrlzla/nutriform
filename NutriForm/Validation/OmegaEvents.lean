@@ -1,5 +1,6 @@
 module
 public import NutriForm.Validation.OmegaJoint
+public import NutriForm.Validation.StudyRegistry
 
 /-! Independent cohort transport on reported relative-risk scales. No linkage or multiplication
     across the dietary and biomarker endpoints. Equal weight per parent cohort within a panel. -/
@@ -24,8 +25,8 @@ def parent (diet : Bool) (id : String) : Option String := do
   | "NHS I" => return "NHS"
   | s => return s
 
-def parse (diet : Bool) (line : String) : Option Effect := do
-  let [e,id,rr,lo,hi,url,locator] := line.splitOn "\t" | none
+def parse (diet : Bool) (fields : List String) : Option Effect := do
+  let [e,id,rr,lo,hi,url,locator] := fields | none
   let legal := if diet then ["chd_incidence","chd_death"] else ["chd_total","chd_fatal"]
   guard (legal.contains e && !id.isEmpty && url.startsWith "https://" && !locator.isEmpty)
   let [r,l,h] ← [rr,lo,hi].mapM OmegaJoint.number | none
@@ -36,9 +37,8 @@ def parse (diet : Bool) (line : String) : Option Effect := do
 def source (diet : Bool) : Option (List Effect) := do
   let raw := if diet then include_str "../../data/curated/studies/la-diet-events.tsv"
     else include_str "../../data/curated/studies/epa-events.tsv"
-  let header :: lines := raw.trimAscii.toString.splitOn "\n" | none
-  guard (header == "endpoint\tcohort\teffect\tlo\thi\tsource\tlocator")
-  let rows ← lines.mapM (parse diet)
+  let rows ← (StudyRegistry.read (if diet then "la-diet-events" else "epa-events") raw
+    ["endpoint","cohort","effect","lo","hi","source","locator"] (parse diet)).toOption
   let keys := rows.map fun r => (r.endpoint,r.reported)
   guard (keys.eraseDups.length == rows.length)
   return rows

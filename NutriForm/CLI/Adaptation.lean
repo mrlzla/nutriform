@@ -88,7 +88,7 @@ def run (args : List String) : IO UInt32 := do
     let some off := m.toNat? | return ← invalid
     return ← mitochondria days off
   | ["heat",c,m] => do
-    let some [temp,t] := [c,m].mapM (fun x => (parseRat x).map Food.Processing.toFloat) | return ← invalid
+    let some [temp,t] := [c,m].mapM (fun x => (parseRat x).map CLI.ratToFloat) | return ← invalid
     let some cml := DietaryGlycation.formed .cml temp t | return ← invalid
     let some cel := DietaryGlycation.formed .cel temp t | return ← invalid
     IO.println s!"Estimated formation in sealed ground beef including juices. CML {cml} and CEL {cel} mg/kg above initial content."

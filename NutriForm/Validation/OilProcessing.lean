@@ -14,7 +14,7 @@ def extractionRatio : Float := ((688 + 33) / (669 + 27) + (634 + 37) / (585 + 34
 
 def extractionResults : List MechanismResult :=
   let row := fun study pressed solvent =>
-    ⟨"oil-extraction", study, ["Brevedan et al. 2000"], "% of press-start tocopherols",
+    ⟨"oil-extraction", study, ["Brevedan et al. 2000"], "% of press-start tocopherols", .percentChange,
       relativeChange (solvent / pressed), 0, relativeChange extractionRatio⟩
   -- Aguirre et al., Table 2 (IASP-18 and HA-89). Ghazani et al., abstract (hot press vs solvent).
   [row "Aguirre et al. 2014" 875 803, row "Aguirre et al. 2014" 651 588,
@@ -39,7 +39,7 @@ def refiningResults : List MechanismResult :=
   let full := stages.throughNeutralization * stages.throughBleaching * stages.throughDeodorization
   let row := fun study crude final predicted =>
     ⟨"oil-refining", study, ["Rhazi et al. 2022", "Ergönül and Köseoğlu 2014"],
-      "% of crude tocopherols", relativeChange (final / crude), 0, relativeChange predicted⟩
+      "% of crude tocopherols", .percentChange, relativeChange (final / crude), 0, relativeChange predicted⟩
   -- Flakelar et al., Table 4 (BC, EC, CB). Rincón-Cervera et al., Table 3 (cold and hot pressed).
   [row "Flakelar et al. 2022" 749 736 full, row "Flakelar et al. 2022" 840 840 full,
    row "Flakelar et al. 2022" 663 604 stages.throughBleaching,
@@ -56,7 +56,7 @@ def storageLightRatio : Float :=
 
 def storageResults : List MechanismResult :=
   let row := fun exposed predicted =>
-    ⟨"oil-storage", "Al Sawt et al. 2026", ["Wroniak and Rękas 2016"], "meq O2/kg",
+    ⟨"oil-storage", "Al Sawt et al. 2026", ["Wroniak and Rękas 2016"], "meq O2/kg", .difference,
       exposed - 4.2, 0, 4.2 * (predicted - 1)⟩
   -- Al Sawt et al., Table 1. Day 28 sunflower, comparison dark 25 °C in both contrasts.
   [row 9.8 storageLightRatio, row 13.5 (15 * storageLogRatioPerDegree).exp]
@@ -67,7 +67,7 @@ def heatingLossRate : Float := -((98 / 698 : Float).log + (140 / 740 : Float).lo
 
 def heatingResults : List MechanismResult :=
   let row := fun study hours measuredRetention =>
-    ⟨"oil-heating", study, ["Przybylski et al. 2013"], "% of fresh tocopherols",
+    ⟨"oil-heating", study, ["Przybylski et al. 2013"], "% of fresh tocopherols", .percentChange,
       relativeChange measuredRetention, 0, relativeChange ((-heatingLossRate * hours).exp)⟩
   -- Corsini et al., Table 2. Řeblová et al., results text reports interpolated 50% retention times.
   [row "Corsini et al. 2009" 5 (58.63 / 76.01), row "Corsini et al. 2009" 10 (47.44 / 76.01),

@@ -1,5 +1,6 @@
 module
 public import NutriForm.Numbers
+meta import NutriForm.Numbers
 public import NutriForm.Validation.Interactions
 meta import NutriForm.Validation.Interactions
 
@@ -188,7 +189,7 @@ private def fitModels (source : List Study) : Option (List (String × Model)) :=
     (if split.isSome then "separate_precedence" else "separate_precedence_pooled_fallback",
       split.getD pooled)]
 
-private def decimal (r : Rat) : String := toString (Float.ofInt r.num / Float.ofNat r.den)
+private def decimal (r : Rat) : String := toString (CLI.ratToFloat r)
 
 private def record (analysis : String) (s : Study) (c : Arm) (name : String) (y : Rat) : String :=
   let actual := observed s.reference c

@@ -1,6 +1,7 @@
 module
 public import NutriForm.Validation.Reliability
 public import NutriForm.Numbers
+public import NutriForm.Validation.StudyRegistry
 
 /-! Recalibrate on the reviewed expansion without touching either set of held-out effects.
     Training effects are native differences or log ratios. -/
@@ -19,26 +20,24 @@ structure Row where
 
 def Row.source (r : Row) := r.role == "training" || r.role == "added"
 
-def parse (line : String) : Option Row := do
-  let [family,cohort,role,unit,effect,se,label] := line.splitOn "\t" | none
+def parse (fields : List String) : Option Row := do
+  let [family,cohort,role,unit,effect,se,label] := fields | none
   let f ← families.find? (·.id == family)
   guard (f.scale.unit == unit && !cohort.isEmpty && ["training","added","test","newtest"].contains role)
   let x ← CLI.parseRat effect
-  guard ((!f.scale.isRatio || x > 0) && (num x).isFinite)
+  guard ((!f.scale.isRatio || x > 0) && (CLI.ratToFloat x).isFinite)
   let err ← if se == "NA" then do
       guard (label == "unavailable")
       pure none
     else do
-      let v := num (← CLI.parseRat se)
+      let v := CLI.ratToFloat (← CLI.parseRat se)
       guard (v > 0 && v.isFinite)
       pure (some v)
   return ⟨family,cohort,role,unit,x,err⟩
 
 def panel : Option (List Row) := do
-  let file := include_str "../../data/curated/studies/expanded.tsv"
-  let header :: lines := file.trimAscii.toString.splitOn "\n" | none
-  guard (header == "family\tcohort\trole\tunit\teffect\tse\tprecision")
-  let rows ← lines.mapM parse
+  let rows ← (StudyRegistry.read "expanded" (include_str "../../data/curated/studies/expanded.tsv")
+    ["family","cohort","role","unit","effect","se","precision"] parse).toOption
   let names := rows.map (·.cohort)
   guard (names.eraseDups.length == rows.length)
   for f in families do
@@ -55,7 +54,7 @@ def panel : Option (List Row) := do
   return rows
 
 def working (f : Family) (r : Row) : Float :=
-  if f.scale.isRatio then (num r.effect).log else num r.effect
+  if f.scale.isRatio then (CLI.ratToFloat r.effect).log else CLI.ratToFloat r.effect
 
 def back (f : Family) (x : Float) := if f.scale.isRatio then x.exp else x
 
@@ -69,8 +68,8 @@ def forecast (f : Family) (rs : List Row) : Option (List (List String)) := do
   let train := rs.filter Row.source
   let test := rs.filter (!·.source)
   let old := train.filter (·.role == "training")
-  let z := num f.scale.nullValue
-  let total := (train.map fun r => num r.effect).sum
+  let z := CLI.ratToFloat f.scale.nullValue
+  let total := (train.map fun r => CLI.ratToFloat r.effect).sum
   let raw := total / train.length.toFloat
   let cautious := (total+z)/(train.length.toFloat+1)
   let mut out := #[]
@@ -84,7 +83,7 @@ def forecast (f : Family) (rs : List Row) : Option (List (List String)) := do
     guard (values.all Float.isFinite)
     for t in test do
       out := out.push ([f.id,toString pct,f.scale.unit,String.intercalate "|" (train.map (·.cohort)),
-        t.role,t.cohort,toString (num t.effect)] ++ values.map toString)
+        t.role,t.cohort,toString (CLI.ratToFloat t.effect)] ++ values.map toString)
   return out.toList
 
 def majority (xs : List Int) : Int :=
@@ -143,7 +142,7 @@ def selection (f : Family) (rs : List Row) : Option (List (List String)) := do
         if preferred then 1 / k.toFloat else (1 : Float)
       let mu := (List.zipWith (· * ·) ws xs).sum / ws.sum
       let estimate := back f mu
-      let mae := (test.map (fun t => (estimate-num t.effect).abs)).sum / test.length.toFloat
+      let mae := (test.map (fun t => (estimate-CLI.ratToFloat t.effect).abs)).sum / test.length.toFloat
       guard (estimate.isFinite && mae.isFinite)
       out := out.push [f.id,mode,toString k,f.scale.unit,toString train.length,
         toString (train.filter (·.se.isSome)).length,toString estimate,toString mae]

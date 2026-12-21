@@ -29,6 +29,7 @@ class Mechanisms(unittest.TestCase):
 
     def test_score_all(self):
         groups = defaultdict(lambda:defaultdict(list))
+        percents = {}
         for r in self.rows:
             src = r["training"].split("|")
             self.assertTrue(all(src))
@@ -36,36 +37,50 @@ class Mechanisms(unittest.TestCase):
             self.assertNotIn(r["study"],src)
             self.assertTrue(np.isfinite(vec(r)).all())
             groups[r["family"]][r["study"]].append(vec(r))
+            expected = ("percent_change" if r["unit"].startswith("%") else
+                        "log_ratio" if "log" in r["unit"] or "ln_ratio" in r["unit"] else "difference")
+            self.assertEqual(r["scale"],expected)
+            percents[r["family"]] = expected=="percent_change"
         self.assertEqual(len(self.rows),166)
         self.assertEqual(len(groups),39)
         checks = {(r["family"],int(r["pct"])):r for r in read(DOC/"mechanism-stress.csv")}
         for family,studies in groups.items():
             n = len(studies)
+            percent = percents[family]
             def loss(a):
                 y,b,e = np.array(a).T
-                return [[abs(s*y-b).mean(),abs(s*y-e).mean()] for s in (1,-1)]
+                # Swapping arms inverts the ratio behind a percent change.
+                swapped = -100*y/(100+y) if percent else -y
+                return [[abs(v-b).mean(),abs(v-e).mean()] for v in (y,swapped)]
             losses = np.array([loss(rows) for rows in studies.values()])
+            null = np.mean([abs(np.array(rows)[:,0]).mean() for rows in studies.values()])
             wins = losses[:,:,1]+1e-8 < losses[:,:,0]
+            directional = wins[:,0] & ~wins[:,1]
             masks = list(product([0,1],repeat=n))
             for pct in RATES:
                 r = checks.pop((family,pct))
                 expected = np.zeros(2)
-                total = 0
+                total = informative = 0
                 for mask in masks:
                     weight = pct**sum(mask)*(100-pct)**(n-sum(mask))
                     expected += losses[range(n),mask].mean(axis=0)*weight/(100**n)
                     if 2*wins[range(n),mask].sum()>n:
                         total += weight
+                    if 2*(directional & (np.array(mask)==0)).sum()>n:
+                        informative += weight
                 # Inputs and the resulting error are each rounded to six decimal places.
                 np.testing.assert_allclose(expected,[float(r["expected_"+s+"_mae"])
                                                      for s in ("baseline","extended")],atol=1.51e-6)
                 self.assertEqual(int(r["studies"]),n)
                 self.assertEqual(int(r["contrasts"]),sum(map(len,studies.values())))
                 self.assertEqual(int(r["study_wins"]),wins[:,0].sum(),family)
+                self.assertEqual(int(r["direction_wins"]),directional.sum(),family)
+                self.assertAlmostEqual(float(r["no_change_mae"]),null,delta=1.51e-6,msg=family)
+                self.assertAlmostEqual(float(r["p_direction_majority"]),informative/100**n,delta=5.1e-10,msg=family)
                 self.assertAlmostEqual(float(r["p_majority_win"]),total/100**n,delta=5.1e-10,msg=family)
-                stable = n>1 and 2*(int(wins[:,0].sum())-1)>n-1
-                passes = stable and 10*total>=9*100**n and expected[1]<expected[0] and (
-                    losses[:,0,1].mean()<losses[:,0,0].mean())
+                stable = n>1 and 2*(int(directional.sum())-1)>n-1
+                passes = stable and 10*informative>=9*100**n and expected[1]<expected[0] and (
+                    losses[:,0,1].mean()<min(losses[:,0,0].mean(),null))
                 self.assertEqual(bool(passes),r["passes"]=="true",family)
         self.assertFalse(checks)
 

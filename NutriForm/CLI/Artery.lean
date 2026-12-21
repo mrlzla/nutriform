@@ -11,7 +11,7 @@ def help := "nutriform diet validate artery [participants]\n" ++
   "nutriform diet artery YEARS=SUPPLY=INFLAMMATION=EROSION=COAGULABILITY ... (dimensionless drivers)"
 
 def readNumbers (line : String) : Option (List Float) := do
-  let values := (← (line.splitOn "\t").mapM parseRat).map NutriForm.Validation.Artery.number
+  let values := (← (line.splitOn "\t").mapM parseRat).map ratToFloat
   guard (values.all Float.isFinite)
   return values
 

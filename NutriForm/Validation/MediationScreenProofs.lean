@@ -53,7 +53,7 @@ theorem adjusted_le_iff {ps : List Rat} {c p α : Rat} (hα : α < 1) :
 theorem adjust_spec {ps : Array Float} {c : Rat} {out : Array Float}
     (h : adjust ps c = some out) :
     ∃ qs, ps.toList.mapM Sensitivity.binary64 = some qs ∧ (∀ q ∈ qs, 0 ≤ q ∧ q ≤ 1) ∧
-      out = (qs.map fun q => ratToFloat (adjusted qs c q)).toArray := by
+      out = (qs.map fun q => CLI.ratToFloat (adjusted qs c q)).toArray := by
   simp only [adjust, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
   obtain ⟨qs, hqs, _, hg, rfl⟩ := h
   refine ⟨qs, hqs, ?_, rfl⟩

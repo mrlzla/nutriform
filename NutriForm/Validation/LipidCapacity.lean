@@ -109,7 +109,7 @@ def holdouts (family : String) (features : List Nat) (rows : List Contrast) :
   let training := rows.filter (·.study != row.study)
   let baseline ← calibrate [0] training
   let extended ← calibrate features training
-  let result : MechanismResult := ⟨family, row.study, (training.map (·.study)).eraseDups, "oriented_ln_ratio",
+  let result : MechanismResult := ⟨family, row.study, (training.map (·.study)).eraseDups, "oriented_ln_ratio", .logRatio,
     row.observed, baseline row, extended row⟩
   guard (MechanismResult.valid result)
   return result

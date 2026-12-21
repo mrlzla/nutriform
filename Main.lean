@@ -9,6 +9,7 @@ import NutriForm.Validation.EatingBehavior
 import NutriForm.Validation.IncidentDiabetes
 import NutriForm.CLI.Food
 import NutriForm.CLI.Claims
+import NutriForm.CLI.Omega
 import NutriForm.CLI.Diet
 import NutriForm.Numbers
 import NutriForm.Protocols
@@ -33,6 +34,7 @@ def usage := "nutriform demo\n" ++
   "nutriform uv MINUTES INDEX                             (constant UV index)\n" ++
   "nutriform keto LDL_WEIGHT TG_WEIGHT [LDL_ERROR TG_ERROR]\n" ++
   Claims.help ++ "\n" ++
+  Omega.help ++ "\n" ++
   "nutriform claims [1-7] | macros\n" ++
   "nutriform check ID point|ci|randomized THRESHOLD       (≥)\n" ++
   "nutriform check ID bound THRESHOLD ABSOLUTE_ERROR      (≥)\n" ++
@@ -250,6 +252,7 @@ def dispatch (args : List String) : IO UInt32 := do
     let some b := parseRat te | invalidNumber "Triglyceride error"
     keto l t a b
   | ["macros"] => IO.println Macros.summary; return 0
+  | "omega" :: opts => Omega.run opts
   | ["claims"] => listTopics; return 0
   | "claims" :: verb :: opts =>
     if ["evaluate","judge","absolute","compare","validate","export","reliability","--help"].contains verb then

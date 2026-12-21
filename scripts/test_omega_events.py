@@ -68,18 +68,18 @@ class OmegaHeart(unittest.TestCase):
 
     @unittest.skipUnless(BIN.is_file(),"build nutriform")
     def test_release(self):
-        for mode in ("omega-events","omega-trials"):
-            result = subprocess.check_output([BIN,"claims","reliability",mode],cwd=ROOT)
-            self.assertEqual(result,(DOC/f"{mode}.csv").read_bytes())
+        for mode in ("events","trials"):
+            result = subprocess.check_output([BIN,"omega",mode],cwd=ROOT)
+            self.assertEqual(result,(DOC/f"omega-{mode}.csv").read_bytes())
         with tempfile.TemporaryDirectory() as tmp:
-            out = subprocess.run([BIN,"claims","reliability","omega-joint"],cwd=ROOT,
+            out = subprocess.run([BIN,"omega","joint"],cwd=ROOT,
                 env={**os.environ,"NUTRIFORM_DATA_ROOT":tmp},capture_output=True,text=True)
             self.assertEqual(out.returncode,2)
             self.assertIn("prepare-omega-joint",out.stderr)
 
     @unittest.skipUnless(PANEL.exists() and BIN.exists(),"prepare-omega-joint and build")
     def test_participant_replay(self):
-        result = subprocess.check_output([BIN,"claims","reliability","omega-joint"],cwd=ROOT)
+        result = subprocess.check_output([BIN,"omega","joint"],cwd=ROOT)
         self.assertEqual(result,(DOC/"omega-joint.csv").read_bytes())
         panel = pd.read_table(PANEL)
         replay(panel)

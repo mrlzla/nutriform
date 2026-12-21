@@ -41,7 +41,7 @@ def results : Option (List MechanismResult) := do
     let ldl := b*t.deltaLDL
     let apo := a*t.deltaApoB
     let row := fun family training baseline extended =>
-      (⟨family,t.id,training,"log composite ratio",y,baseline,extended⟩ : MechanismResult)
+      (⟨family,t.id,training,"log composite ratio",.logRatio,y,baseline,extended⟩ : MechanismResult)
     out := out.push (row "nonstatin-apo" ids ldl apo)
     out := out.push (row "nonstatin-ldl-vs-null" ids 0 ldl)
     if let some sbp := t.deltaSBP then

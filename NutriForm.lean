@@ -46,6 +46,9 @@ public import NutriForm.Validation.EatingBehavior
 public import NutriForm.Validation.IncidentDiabetes
 public import NutriForm.CLI.Food
 public import NutriForm.CLI.Claims
+public import NutriForm.CLI.Omega
+public import NutriForm.CLI.IR
+public import NutriForm.CLI.Logistic
 public import NutriForm.ClaimProofs
 public import NutriForm.CLI.Diet
 public import NutriForm.Validation.ArterialProofs

@@ -1,24 +1,23 @@
 module
 public import NutriForm.Validation.RidgeCheck
 public import NutriForm.Validation.Artery
+public import NutriForm.Numbers
 
 @[expose] public section
 namespace NutriForm.Validation.Artery
 open NutriForm.Insulin.Artery
 open SerialPlaque (Arm Endpoint)
 
-def number (r : Rat) := Float.ofInt r.num / Float.ofNat r.den
-
 /-- Only use the scan for the endpoint being tested. The last scan is absent
     from Inputs. Treatment-period ApoB is a conditional exposure. -/
 def response (e : Endpoint) (x : SerialPlaque.Inputs) (p : Rates) : Option Float := do
-  let a := number x.initial
+  let a := CLI.ratToFloat x.initial
   let start : State := {
-    retained := number x.lab.apo0/100
+    retained := CLI.ratToFloat x.lab.apo0/100
     lipid := if e == .arc then a/180 else 1
     cap := if e == .cap then a/100 else 1 }
-  let d : Drive := {supply := number x.lab.apo1/100}
-  let s ← run p start [(number x.years,d)]
+  let d : Drive := {supply := CLI.ratToFloat x.lab.apo1/100}
+  let s ← run p start [(CLI.ratToFloat x.years,d)]
   match e with
   | .pav => return (s.retained-start.retained)+(s.lipid-start.lipid)+s.mineral
   | .cap => return s.cap-start.cap
@@ -27,7 +26,7 @@ def response (e : Endpoint) (x : SerialPlaque.Inputs) (p : Rates) : Option Float
 
 def armX (e : Endpoint) (a : Arm) (p : Option Rates) : Option (Array Float) := do
   let z ← SerialPlaque.inputs e a
-  let v := (← SerialPlaque.features e .serial z).map number
+  let v := (← SerialPlaque.features e .serial z).map CLI.ratToFloat
   let some par := p | return v
   return v.push (← response e z par)
 
@@ -44,7 +43,7 @@ def armFit (e : Endpoint) (train : List Arm) (p : Option Rates) : Option (Array 
   for a in train do
     let x ← armX e a p
     let w := 1 / Float.ofNat (train.filter (·.study == a.study)).length
-    let y := number (← a.scan e).change
+    let y := CLI.ratToFloat (← a.scan e).change
     design := design.push x
     weights := weights.push w
     responses := responses.push y
@@ -62,7 +61,7 @@ def armError (e : Endpoint) (train test : List Arm) (p : Option Rates) : Option 
   let b ← armFit e train p
   let errors ← test.mapM fun a => do
     let x ← armX e a p
-    let y := number (← a.scan e).change
+    let y := CLI.ratToFloat (← a.scan e).change
     return ((x.zipWith (· * ·) b).sum - y).abs
   return mean errors.toArray
 

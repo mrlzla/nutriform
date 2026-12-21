@@ -21,6 +21,15 @@ def parseRat (s : String) : Option Rat := do
   guard (den != 0)
   return mkRat (if s.startsWith "-" then -(num : Int) else num) den
 
+/-- Nearest-double quotient used wherever a decimal input enters a Float model. -/
+def ratToFloat (x : Rat) : Float := Float.ofInt x.num / Float.ofNat x.den
+
+/-- Parse a decimal or fraction as a finite Float. -/
+def parseFloat (s : String) : Option Float := do
+  let v := ratToFloat (← parseRat s)
+  guard v.isFinite
+  return v
+
 def number (x : Rat) : String :=
   let n := x.num.natAbs * 100 / x.den
   let sign := if x < 0 then "-" else ""

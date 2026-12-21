@@ -47,9 +47,9 @@ Run `make prepare-omega-joint` with the Python dependencies to fetch and verify 
 
 ```sh
 lake build
-.lake/build/bin/nutriform claims reliability omega-joint > data/build/omega-joint/scores.csv
+.lake/build/bin/nutriform omega joint > data/build/omega-joint/scores.csv
 cmp data/build/omega-joint/scores.csv docs/omega-joint.csv
 OPENBLAS_NUM_THREADS=1 python3 -B scripts/audit_omega_joint.py
 ```
 
-[Source hashes](../data/curated/sources/omega-joint.sha256) · [Panel preparation](../scripts/prepare_omega_joint.py) · [Independent optimizer, AUC and jackknife checks](../scripts/audit_omega_joint.py). The statistical audit independently fits all 120 combinations in Python. Its numerical agreement checks do not certify the study assumptions.
+[Source hashes](../data/curated/sources/omega-joint.sha256) · [Panel preparation](../scripts/prepare_omega_joint.py) · [Independent optimizer, AUC and jackknife checks](../scripts/audit_omega_joint.py). Lean returns a fit only after exact rational arithmetic bounds the distance of its coefficients from the penalized optimum, and a death risk only when the bound on its rounding and fitting error is below 10⁻⁷. The 120 certified fits take about 15 seconds on 24 cores and several minutes on one. The statistical audit independently fits all 120 combinations in Python. Its numerical agreement checks do not certify the study assumptions.

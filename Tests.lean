@@ -39,7 +39,7 @@ example : Hall2015.checkDirection (-1) = .inconsistent := by decide +kernel
 #guard CLI.parseRat "" == none
 
 #guard [1.0, 0.5, 0.000148939018164698, 1e-5, 123456789012345.0, -2.5, 0.0].mapM
-    (Validation.MediationScreen.formatG ·) ==
+    (Validation.formatG ·) ==
   some ["1", "0.5", "0.000148939018165", "1e-05", "1.23456789012e+14", "-2.5", "0"]
 
 -- NIST FIPS 180-4 examples for the byte-array SHA-256.
@@ -915,7 +915,20 @@ def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Sta
 
 #guard Validation.MechanismChecks.winProb (1/5) 2 [(true,false),(true,false),(true,false)] == 112/125
 #guard Validation.MechanismChecks.winProb (1/5) 1 [(false,false)] == 0
-#guard !(Validation.MechanismResult.mk "family" "A" ["A"] "unit" 1 1 1).valid
+#guard !(Validation.MechanismResult.mk "family" "A" ["A"] "unit" .difference 1 1 1).valid
+#guard (Validation.MechanismResult.mk "family" "A" ["B"] "unit" .percentChange (-50) 0 0).valid
+#guard !(Validation.MechanismResult.mk "family" "A" ["B"] "unit" .percentChange (-100) 0 0).valid
+#guard Validation.EffectScale.percentChange.reverse (-50) == 100
+#guard Validation.EffectScale.percentChange.reverse 100 == -50
+#guard Validation.EffectScale.logRatio.reverse 0.5 == -0.5
+-- Shrinking a forecast beats the baseline for either sign of a small outcome, so it cannot pass.
+-- Matching the sign of the outcome can.
+#guard
+  let verdict := fun (y base ext : Float) =>
+    (Validation.MechanismChecks.summary (["A","B","C"].map fun s =>
+      ⟨"family",s,["T"],"log ratio",.logRatio,y,base,ext⟩)).toOption.bind fun rows =>
+        rows.head?.bind (·.getLast?)
+  verdict 0.1 1 0.5 == some "false" && verdict 0.5 0 0.4 == some "true"
 #guard Validation.OmegaResponse.panel.any (fun rs => rs.length == 13)
 
 #guard Validation.OmegaEvents.parent false "ULSAM 70" == some "ULSAM"

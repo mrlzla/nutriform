@@ -28,11 +28,7 @@ abbrev Panel := Array Pair
 
 def header := "study\tperson\tpre\ttrend\tcarbs\tactivity\tsleep\tinsulin\tcontrast"
 
-def number (s : String) : Option Float := do
-  let r ← CLI.parseRat s
-  let v := Float.ofInt r.num / Float.ofNat r.den
-  guard v.isFinite
-  return v
+def number (s : String) : Option Float := CLI.parseFloat s
 
 def measured (s : String) : Option (Option Float) :=
   if s == "NA" then some none else some <$> number s

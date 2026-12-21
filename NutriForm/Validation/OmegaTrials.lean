@@ -1,5 +1,6 @@
 module
 public import NutriForm.Validation.OmegaJoint
+public import NutriForm.Validation.StudyRegistry
 
 /-! Exploratory replication of the randomized-trial groups from Ramsden et al.
     (BMJ 2016, supplement Fig J). Group assignment is not randomized across trials. -/
@@ -12,8 +13,8 @@ structure Trial where
   y : Float
   precision : Float
 
-def parse (s : String) : Option Trial := do
-  let [id,group,rr,l,h] := s.splitOn "\t" | none
+def parse (fields : List String) : Option Trial := do
+  let [id,group,rr,l,h] := fields | none
   let [y,lo,hi] ← [rr,l,h].mapM OmegaJoint.number | none
   guard (!id.isEmpty && ["LA","LA+ALA","LA+EPA-DHA"].contains group)
   guard (lo > 0 && lo < y && y < hi)
@@ -29,10 +30,9 @@ def forecast (sources : List Trial) : Option (Float × Float) := do
   return ((sources.map (·.y)).sum/n,(sources.map fun r => r.y*r.precision).sum/weight)
 
 def predictions : Option (List (List String)) := do
-  let raw := include_str "../../data/curated/studies/la-randomized-events.tsv"
-  let header :: entries := raw.trimAscii.toString.splitOn "\n" | none
-  guard (header == "trial\tgroup\tratio\tlo\thi")
-  let rows ← entries.mapM parse
+  let rows ← (StudyRegistry.read "la-randomized-events"
+    (include_str "../../data/curated/studies/la-randomized-events.tsv")
+    ["trial","group","ratio","lo","hi"] parse).toOption
   guard ((rows.map (·.id)).eraseDups.length == 8 && rows.length == 8)
   rows.mapM fun t => do
     let train := rows.filter (·.id != t.id)

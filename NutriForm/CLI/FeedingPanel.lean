@@ -9,11 +9,7 @@ open NutriForm.Validation.FeedingPanel
 
 def cols := "period\tei\tsodium\tprotein_kcal\tcho_kcal\tage\tweight\tfm\tree\tmale\tmet\trq\thunger\tfullness\tei11\tlater\tweek2\tbridge\tw7\tw14\tfat\tmatsuda\tbase_glucose\tbase_insulin\tbase_crp\tglucose\tinsulin\tcrp\tstudy\tperson"
 
-def scalar (s : String) : Option Float := do
-  let a ← parseRat s
-  let f := Float.ofInt a.num / Float.ofNat a.den
-  guard f.isFinite
-  return f
+def scalar (s : String) : Option Float := CLI.parseFloat s
 
 def parse (line : String) : Option Period := do
   let (front,back) := (line.splitOn "\t").splitAt 10

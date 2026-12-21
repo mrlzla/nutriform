@@ -2,6 +2,7 @@ module
 public import NutriForm.Validation.MechanismResult
 public import NutriForm.Statistics
 public import NutriForm.Numbers
+public import NutriForm.Validation.StudyRegistry
 
 /-! Diet contrasts are oriented intervention versus comparator. All responses are log ratios.
     Tissue fractions and plasma concentrations have separate validation families. -/
@@ -21,22 +22,20 @@ structure Pair where
   dha : Float
 
 def scalar (s : String) : Option Float := do
-  let r ← CLI.parseRat s
-  let x := Float.ofInt r.num / Float.ofNat r.den
-  guard (x.isFinite && x > 0)
+  let x ← CLI.parseFloat s
+  guard (x > 0)
   return x
 
-def parse (s : String) : Option Pair := do
-  let study :: matrix :: values := s.splitOn "\t" | none
+def parse (fields : List String) : Option Pair := do
+  let study :: matrix :: values := fields | none
   let [a,l,b,h,e₀,e₁,d₀,d₁] ← values.mapM scalar | none
   guard (!study.isEmpty && ["PL","RBC","plasma"].contains matrix && a+l < 100 && b+h < 100)
   return ⟨study,matrix,a,l,b,h,(e₁/e₀).log,(d₁/d₀).log⟩
 
 def panel : Option (List Pair) := do
-  let file := include_str "../../data/curated/studies/omega-response.tsv"
-  let header :: lines := file.trimAscii.toString.splitOn "\n" | none
-  guard (header == "study\tmatrix\tala0\tla0\tala1\tla1\tepa0\tepa1\tdha0\tdha1")
-  let rows ← lines.mapM parse
+  let rows ← (StudyRegistry.read "omega-response"
+    (include_str "../../data/curated/studies/omega-response.tsv")
+    ["study","matrix","ala0","la0","ala1","la1","epa0","epa1","dha0","dha1"] parse).toOption
   guard (rows.length == 13 && (rows.map (·.study)).eraseDups.length == 11)
   return rows
 
@@ -84,7 +83,7 @@ def tests (rows : List Pair) (r : Pair) (tag : String) (outcome : Pair → Float
   let additive ← predict .additive train outcome r
   let interaction ← predict .interaction train outcome r
   let row := fun family base ext =>
-    (⟨family,r.study,ids,"log ratio",outcome r,base,ext⟩ : MechanismResult)
+    (⟨family,r.study,ids,"log ratio",.logRatio,outcome r,base,ext⟩ : MechanismResult)
   return [row name additive interaction,
     row (name ++ "-LA") (← predict .precursor train outcome r) additive,
     row (name ++ "-competition") (← predict .ratio train outcome r)
@@ -101,7 +100,7 @@ def marine : List MechanismResult := Id.run do
     for (dose,level) in [((1.484 : Float),h3),(1.341,h3l6)] do
       let y := (level / control : Float).log
       let fitValue := source.log * ((dose - 0.080)/(1.482-0.076))
-      out := out ++ [⟨"marine-" ++ tag,"Migraine",["ChronicHeadache"],"log ratio",y,0,fitValue⟩]
+      out := out ++ [⟨"marine-" ++ tag,"Migraine",["ChronicHeadache"],"log ratio",.logRatio,y,0,fitValue⟩]
   return out
 
 /-- Cross-assay bridge from measured precursor ratios, not a causal pathway.
@@ -111,9 +110,9 @@ def mediators : List MechanismResult :=
   let aaSlope := (20.7/12.9 : Float).log / (10.5-3.8)
   let aaPred := aaSlope * (10-2.5)
   let hdSlope := (173.7/72.6 : Float).log / (6.79/3.92 : Float).log
-  [⟨"omega-ara-epa","Sergeant",["Liou"],"log ratio",(1.39 : Float).log,0,aaPred⟩,
-   ⟨"omega-5hete-5hepe","Sergeant",["Liou"],"log ratio",(1.53 : Float).log,0,aaPred⟩,
-   ⟨"omega-17hdha","PostTrauma",["ChronicHeadache"],"log ratio",
+  [⟨"omega-ara-epa","Sergeant",["Liou"],"log ratio",.logRatio,(1.39 : Float).log,0,aaPred⟩,
+   ⟨"omega-5hete-5hepe","Sergeant",["Liou"],"log ratio",.logRatio,(1.53 : Float).log,0,aaPred⟩,
+   ⟨"omega-17hdha","PostTrauma",["ChronicHeadache"],"log ratio",.logRatio,
      (0.19/0.066 : Float).log,0,hdSlope * (5.3/4.7 : Float).log⟩]
 
 def results : Option (List MechanismResult) := do

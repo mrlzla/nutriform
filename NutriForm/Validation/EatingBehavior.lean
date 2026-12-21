@@ -233,11 +233,7 @@ def experimentReport : List String :=
 def reinforcementTransfer (trainCorrelation testCorrelation : Float) : Float :=
   (1 + trainCorrelation*trainCorrelation - 2*trainCorrelation*testCorrelation).sqrt
 
-private def scalar (s : String) : Option Float := do
-  let a ← CLI.parseRat s
-  let f := Float.ofInt a.num / Float.ofNat a.den
-  guard f.isFinite
-  return f
+private def scalar (s : String) : Option Float := CLI.parseFloat s
 
 private def recallCols := "year\tweight\tage\tmale\tincome\tinsecurity\tenergy\tfirst\tlast\toccasions\tlate\tvariety\tenergy2\tlate2\tvariety2"
 private def wardCols := "study\tei\tprotein\tpleasant\tfamiliar\trate\ttarget"

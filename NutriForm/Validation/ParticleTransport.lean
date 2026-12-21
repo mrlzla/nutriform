@@ -1,13 +1,13 @@
 module
 public import NutriForm.Validation.MechanismResult
 public import NutriForm.Validation.ApoB
+public import NutriForm.Numbers
 
 /-! Prediction of published clinical contrasts conditional on measured treatment effects.
     An LDL-C/ApoB ratio is a composition proxy. Total ApoB includes non-LDL particles. -/
 @[expose] public section
 namespace NutriForm.Validation.ParticleTransport
-
-def fl (x : Rat) : Float := Float.ofInt x.num / Float.ofNat x.den
+open CLI (ratToFloat)
 
 structure Statin where
   trial : ApoB.Trial
@@ -21,14 +21,14 @@ def external : List Statin := List.zipWith (fun t (a,b) => ⟨t,a,b⟩)
   ApoB.later [(120,72),(132,70),(109,62)]
 
 def Statin.ldl (t : Statin) := t.ldlTreated-t.ldlControl
-def Statin.apo (t : Statin) := fl (t.trial.treated-t.trial.control)
-def Statin.cumulative (t : Statin) := t.apo * fl t.trial.years
+def Statin.apo (t : Statin) := ratToFloat (t.trial.treated-t.trial.control)
+def Statin.cumulative (t : Statin) := t.apo * ratToFloat t.trial.years
 
 /-- Decompose the cholesterol change into a particle-associated term at
     control composition and a residual composition change. The sum is ΔLDL-C. -/
-def Statin.particle (t : Statin) := t.ldlControl / fl t.trial.control * t.apo
+def Statin.particle (t : Statin) := t.ldlControl / ratToFloat t.trial.control * t.apo
 def Statin.composition (t : Statin) := t.ldl - t.particle
-def Statin.response (t : Statin) := (fl t.trial.hr).log
+def Statin.response (t : Statin) := (ratToFloat t.trial.hr).log
 
 def slope (pairs : List (Float × Float)) : Option Float := do
   let den : Float := (pairs.map fun (x,_) => x*x).sum
@@ -58,7 +58,7 @@ def results : Option (List MechanismResult) := do
   let mut out : Array MechanismResult := #[]
   for t in external do
     let row := fun family base ext =>
-      (⟨family,t.trial.id,ids,"log CHD HR",t.response,base,ext⟩ : MechanismResult)
+      (⟨family,t.trial.id,ids,"log CHD HR",.logRatio,t.response,base,ext⟩ : MechanismResult)
     let simple := b*t.ldl
     out := out.push (row "statin-apo" simple (a*t.apo))
     out := out.push (row "statin-composition" simple (simple+g*(t.composition-p*t.ldl)))

@@ -87,13 +87,13 @@ def replay(panel):
                 dif = pos[:,None]-neg
                 concordance = (dif>0)+.5*(dif==0)
                 auc = np.average(concordance,weights=np.outer(wt[yt==1],wt[yt==0]))
-                np.testing.assert_allclose(auc,float(r["auc"]),atol=5.1e-7)
+                np.testing.assert_allclose(auc,float(r["auc"]),atol=2e-7)
             expected = [float(r[f]) for f in ["observed_mean","predicted_mean","mse","mae"]]
             actual = [np.average(v,weights=wt) for v in [yt,values,(yt-values)**2,abs(yt-values)]]
             if cols:
                 actual.extend(b[15:])
                 expected.extend([float(r[k]) for k in ["diet_coef","extra_coef"][:len(cols)]])
-            np.testing.assert_allclose(actual,expected,atol=7e-7,rtol=0)
+            np.testing.assert_allclose(actual,expected,atol=2e-7,rtol=0)
     if len(keys)!=120 or len(archive)!=120:
         raise ValueError("Missing or repeated model row")
 

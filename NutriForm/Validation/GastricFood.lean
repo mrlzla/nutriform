@@ -1,5 +1,5 @@
 module
-public import Std
+public import NutriForm.Numbers
 meta import Std
 
 /-! Food contrasts in directly imaged gastric content-volume half-time.
@@ -106,7 +106,7 @@ def meanStudyMAE (rows : List Contrast) (prediction : Contrast → Rat) : Rat :=
     (inStudy.map fun c => (c.observed - prediction c).abs).sum / inStudy.length
   studyMAE.sum / studies.length
 
-private def decimal (r : Rat) : String := toString (Float.ofInt r.num / Float.ofNat r.den)
+private def decimal (r : Rat) : String := toString (CLI.ratToFloat r)
 
 private def printContrast (split : String) (c : Contrast) : IO Unit :=
   IO.println <| String.intercalate "," ([split, c.id, c.study, c.reference, c.treatment] ++

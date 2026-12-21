@@ -51,11 +51,7 @@ private def hutchinsFit : PairedFit :=
   ⟨11.54499700, 14.05967450, -3.15273000, 34.90522500, 2.51467750,
     -5.62987500, 6.91670357, 4.24117250, 4.60041214, 5.75586718, 5.54731086⟩
 
-private def scalar (value : String) : Option Float := do
-  let ratio ← CLI.parseRat value
-  let number := Float.ofInt ratio.num / Float.ofNat ratio.den
-  guard number.isFinite
-  return number
+private def scalar (value : String) : Option Float := CLI.parseFloat value
 
 private def parsePair (line : String) : Option (Float × Float) := do
   let [reference, alternative] := line.trimAscii.toString.splitOn "\t" | none

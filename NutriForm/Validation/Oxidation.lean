@@ -1,5 +1,6 @@
 module
 public import NutriForm.Food.Oxidation
+public import NutriForm.Numbers
 public import NutriForm.Validation.Benchmark
 
 @[expose] public section
@@ -115,7 +116,7 @@ def anisidineSuite : Suite :=
 def suites : List Suite := [suite, anisidineSuite]
 
 def summarize (name : String) (benchmark : Suite) : String :=
-  let rounded := fun (x : Rat) => (Float.ofInt x.num / Float.ofNat x.den).toString
+  let rounded := fun (x : Rat) => (CLI.ratToFloat x).toString
   match assess benchmark with
   | none => s!"{name} benchmark unavailable."
   | some (train, test) =>

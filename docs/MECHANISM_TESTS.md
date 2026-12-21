@@ -38,9 +38,20 @@ The DHA row had no initial majority for an increase. Reversals can occasionally 
 
 ### 2. Would the better forecast still win if a test result were reversed?
 
-The [Lean comparison](../NutriForm/Validation/MechanismChecks.lean) averages absolute errors across repeated contrasts within each study before comparing models. It reverses all held-out changes or log ratios in one study together, keeping predictions fixed. The rule requires a strict majority of study wins after any one omission, at least 90% probability of majority wins under reversals and lower mean error both originally and under the scenario. A single validation study cannot pass.
+The [Lean comparison](../NutriForm/Validation/MechanismChecks.lean) averages absolute errors across repeated contrasts within each study before comparing models. It reverses all held-out outcomes in one study together, keeping predictions fixed. Log ratios and differences change sign. A percent change inverts its underlying ratio, so −50% becomes +100%. A win counts as **directional** only if the extended model would lose on the reversed outcome. The rule requires a strict majority of directional wins after any one omission, at least 90% probability of that majority under reversals, lower mean error both originally and under the scenario, and lower original error than predicting no change. A single validation study cannot pass.
 
-Six model comparisons pass at 5% and 10%, five at 15%, and three at 20%. At 20% these are two EPA comparisons on the **same two** red-cell studies (interaction versus additive and additive versus ALA alone), plus pressure added to ApoB in the four CETP trials. The red-cell models can reduce overprediction even when the outcome sign is flipped. A robust relative win need not imply an accurate prediction. For CETP drugs the combined log error was 0.115 against 0.146 for ApoB alone, yet a no-change prediction scored 0.092.
+**No model comparison passes at any tested error rate, including 0%.** Until 21 December 2026 the rule counted every win and labelled six comparisons as passing at 5%. The table shows why they no longer do. The extended red-cell models beat their baselines even with the outcome sign flipped, because they predict smaller changes. Those wins carry no information about direction. The change was made after seeing the results and only tightens the rule.
+
+| Comparison | Studies | Wins | Directional wins | Extended error | No-change error |
+|---|---:|---:|---:|---:|---:|
+| `omega-epa-PL` | 8 | 6 | 4 | 0.226 | 0.488 |
+| `omega-epa-RBC` | 2 | 2 | 0 | 0.215 | 0.404 |
+| `omega-epa-RBC-LA` | 2 | 2 | 0 | 0.285 | 0.404 |
+| `cetp-pressure` | 4 | 4 | 2 | 0.115 | 0.092 |
+| `cetp-combined` | 4 | 4 | 3 | 0.115 | 0.092 |
+| `lipid-capacity-adipose` | 2 | 2 | 1 | 0.604 | 0.413 |
+
+The omega models still predict EPA changes much better than no change. The unresolved question is whether the interaction improves on the simpler model. For CETP drugs and adipose tissue, predicting no change was more accurate than either model.
 
 Suffixes in the ledger identify the two models. The bare EPA and DHA outcomes compare additive versus interaction. The `-LA` rows compare ALA alone versus additive. The `-competition` rows compare the dietary ratio versus a saturable conversion hypothesis. PL, RBC and plasma refer to different measurements. For the other families, see the linked reports above. A negative log ratio indicates a decrease. No errors are pooled across different outcomes or units.
 

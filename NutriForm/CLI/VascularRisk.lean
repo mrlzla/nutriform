@@ -9,9 +9,8 @@ open NutriForm.Validation.VascularRisk
 def header := "year\tstratum\tpsu\tunits\tweight\tage\tsex\tapob\tsbp\tsmoking\ta1c\tbmi\tprior\tmonths\tcause\tcrp\tglucose\tinsulin"
 
 def numeric (s : String) : Option Float := do
-  let r ← parseRat s
-  let v := Float.ofInt r.num / Float.ofNat r.den
-  guard (v.isFinite && v ≥ 0)
+  let v ← CLI.parseFloat s
+  guard (v ≥ 0)
   return v
 
 def whole (s : String) : Option Nat := do
