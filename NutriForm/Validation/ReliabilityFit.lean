@@ -1,9 +1,9 @@
 module
 
-/-! Robust calibration of one to four effects centered at a null of zero. The caller
+/-! Robust calibration of small sets of effects centered at a null of zero. The caller
 supplies effects in a common unit, such as log ratios or raw differences. The external
 scenario scale sets the prior width and nominal observation spread in that unit.
-The likelihood uses one scenario scale across studies, without study sampling standard errors.
+The original fit uses a shared scale. The expanded fit can add sampling variance to each component.
 
 The common effect has prior `θ ∼ N(0, scale²)`. Given `θ`, each reported effect comes
 independently from `N(θ, scale²)` or `N(θ, (k * scale)²)`, with prior wide-component
@@ -36,14 +36,17 @@ Conditional on the assignment, `m = ∑ rᵢ² yᵢ / A` and the posterior varia
 `scale² / A`. The log marginal likelihood, up to a shared constant, is
 `∑ log(rᵢ) - log(A)/2 - (m² + ∑ rᵢ²(yᵢ - m)²)/(2 scale²)`.
 The centered quadratic avoids cancellation between large sums of squares. -/
-private def component (ys : List Float) (scale epsilon k : Float) (wide : List Bool) :
+private def component (ys : List Float) (scale epsilon k : Float) (wide : List Bool) (ses : List Float) :
     Component :=
-  let inverse := wide.map fun flag => if flag then 1 / k else 1
+  let inverse := List.zipWith (fun (flag : Bool) (se : Float) =>
+    let width := if flag then k else 1
+    let extra := se / scale
+    if se == 0 then 1 / width else 1 / (width*width + extra*extra).sqrt) wide ses
   let precisions := inverse.map fun r => r * r
   let precision := 1 + precisions.sum
   let mean := (List.zipWith (fun y r => (r * y) * (r / precision)) ys inverse).sum
-  let priorAndScale := (wide.map fun flag =>
-    if flag then epsilon.log - k.log else (1 - epsilon).log).sum
+  let priorAndScale := (List.zipWith (fun (flag : Bool) (r : Float) =>
+    (if flag then epsilon.log else (1-epsilon).log) + r.log) wide inverse).sum
   let residuals := List.zipWith (fun y r =>
     let residual := (r * y - r * mean) / scale
     residual * residual) ys inverse
@@ -53,20 +56,22 @@ private def component (ys : List Float) (scale epsilon k : Float) (wide : List B
 
 /-- Fit in the supplied effect unit. `epsilon` must be in `[0, 1]`, `k ≥ 1`,
 and `scale > 0`. Returns `none` on invalid input or if the largest log weight is nonfinite. -/
-def fit (ys : List Float) (scale epsilon : Float) (k : Float := 5) : Option Result := do
+def fitWithSE (ys ses : List Float) (scale epsilon : Float) (k : Float := 5) : Option Result := do
   let n := ys.length
-  guard (1 ≤ n && n ≤ 4 && ys.all Float.isFinite)
+  guard (1 ≤ n && n ≤ 10 && ys.all Float.isFinite && ses.length == n &&
+    ses.all (fun e => e.isFinite && e ≥ 0))
   guard (scale.isFinite && scale > 0 && epsilon.isFinite && 0 ≤ epsilon && epsilon ≤ 1 &&
     k.isFinite && k ≥ 1)
-  if epsilon == 0 || k == 1 then
+  if (epsilon == 0 || k == 1) && ses.all (· == 0) then
     let precision := 1 + Float.ofNat n
     let total := ys.sum
     let mean := if total.isFinite then total / precision else (ys.map (· / precision)).sum
     return ⟨mean, List.replicate n epsilon, scale / precision.sqrt⟩
-  if epsilon == 1 then
-    let c := component ys scale epsilon k (List.replicate n true)
-    return ⟨c.mean, List.replicate n 1, c.sd⟩
-  let components := (assignments n).map (component ys scale epsilon k)
+  if epsilon == 1 || epsilon == 0 then
+    let c := component ys scale epsilon k (List.replicate n (epsilon == 1)) ses
+    guard (c.mean.isFinite && c.sd.isFinite)
+    return ⟨c.mean, List.replicate n epsilon, c.sd⟩
+  let components := (assignments n).map fun mask => component ys scale epsilon k mask ses
   let first ← components.head?
   let peak := components.foldl (fun best c => max best c.logWeight) first.logWeight
   guard peak.isFinite
@@ -91,6 +96,11 @@ def fit (ys : List Float) (scale epsilon : Float) (k : Float := 5) : Option Resu
     bound * squares.sum.sqrt
   guard (estimate.isFinite && sd.isFinite)
   return ⟨estimate, wide, sd⟩
+
+/-- Preserve the original four-observation interface and prior. -/
+def fit (ys : List Float) (scale epsilon : Float) (k : Float := 5) : Option Result := do
+  guard (ys.length ≤ 4)
+  fitWithSE ys (List.replicate ys.length 0) scale epsilon k
 
 /-- The Gaussian baseline, no-inflation case and isolated-outlier behavior. -/
 def smoke : Bool := Id.run do

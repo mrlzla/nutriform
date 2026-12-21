@@ -905,6 +905,14 @@ def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Sta
 #guard Validation.Reliability.retain 0 1 [-1,1] == 0
 #guard Validation.Reliability.reference .nmolL == none
 
+#guard Validation.Expanded.probability (1/5) 2 [1,1,1] == 112/125
+#guard Validation.Expanded.probability (1/5) 2 [1,0,1] == 16/25
+#guard Validation.Expanded.majority [1,0,-1] == 0
+#guard Validation.Expanded.panel.any fun rows => rows.length == 56
+#guard (Validation.ReliabilityFit.fitWithSE [1] [1] 1 0).any fun r =>
+  (r.estimate - 1/3).abs < 1e-10
+#guard (Validation.ReliabilityFit.fitWithSE [1] [] 1 0).isNone
+
 end ClaimLayerTests
 
 namespace OilContextTests
