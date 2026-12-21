@@ -1,0 +1,12 @@
+study	contrast	urine_unit	delta_urine_na	delta_urine_k	delta_sbp_mmhg	source	location
+DASH-Sodium	control-diet-low-vs-high-sodium	mmol/24h	-77	2	-6.7	https://doi.org/10.1056/NEJM200101043440101	Table 2 and Figure 1A
+DASH-Sodium	dash-diet-low-vs-high-sodium	mmol/24h	-77	6	-3.0	https://doi.org/10.1056/NEJM200101043440101	Table 2 and Figure 1A
+Berry-2010	produce-20-mmol-vs-placebo	mmol/24h	10	15	0.8	https://doi.org/10.1017/S0007114510002904	Tables 2 and 3
+Berry-2010	produce-40-mmol-vs-placebo	mmol/24h	18	24	1.7	https://doi.org/10.1017/S0007114510002904	Tables 2 and 3
+Berry-2010	citrate-40-mmol-vs-placebo	mmol/24h	7	27	1.8	https://doi.org/10.1017/S0007114510002904	Tables 2 and 3
+Gijsbers-2015	sodium-vs-placebo	mmol/24h	97.6	-2.2	7.5	https://doi.org/10.1017/S0007114515002986	Table 2
+Gijsbers-2015	potassium-vs-placebo	mmol/24h	-8.9	62.9	-3.9	https://doi.org/10.1017/S0007114515002986	Table 3
+School-EduSalt	adult-intervention-vs-control	mmol/24h	-50.0	0.1	-2.3	https://doi.org/10.1136/bmj.h770	Table 2
+SSaSS	interim-substitute-vs-regular-salt	g/24h	-0.32	0.77	-2.65	https://doi.org/10.1016/j.ahj.2019.12.020	Abstract
+Salt-Substitute-India	three-month-substitute-vs-regular-salt	g/24h	-0.07	0.24	-4.58	https://doi.org/10.1093/ajcn/nqab054	Tables 2 and 3
+AppSalt	adult-intervention-vs-control	mmol/24h	-14.02	0.15	-1.64	https://doi.org/10.1136/bmj-2021-066982	Table 2
