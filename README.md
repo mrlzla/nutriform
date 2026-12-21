@@ -1,5 +1,7 @@
 # NutriForm
 
+[Omega-6, EPA and cardiovascular events](docs/OMEGA_CVD.md) · [Download the coronary evidence explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/omega-heart.html)
+
 [Six mechanism tests and study exclusions](docs/MECHANISM_TESTS.md) · [Omega-6 and omega-3](docs/OMEGA_RESPONSE.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/mechanism.html)
 
 [Expanded 56-cohort analysis](docs/EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](docs/SOURCE_GATE.md)

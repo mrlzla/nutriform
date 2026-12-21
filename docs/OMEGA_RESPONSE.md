@@ -1,5 +1,7 @@
 # Does omega-6 exposure change omega-3 status?
 
+[Omega-6, EPA and cardiovascular events](OMEGA_CVD.md) · [Download the coronary evidence explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/omega-heart.html)
+
 **Higher linoleic acid (LA, omega-6) coincided with lower circulating EPA in three interventions holding plant omega-3 intake approximately constant.** This agreement supports a testable biochemical pattern. The studies do not establish an optimal intake ratio, a conversion rate or a change in cardiovascular risk.
 
 [Model and folds](../NutriForm/Validation/OmegaResponse.lean) · [Paired inputs](../data/curated/studies/omega-response.tsv) · [Training error stress](omega-refits.csv) · [Six-mechanism report](MECHANISM_TESTS.md)

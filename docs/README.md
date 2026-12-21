@@ -1,5 +1,7 @@
 # NutriForm evidence and reproduction guide
 
+[Omega-6, EPA and cardiovascular events](OMEGA_CVD.md) · [Download the coronary evidence explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/omega-heart.html)
+
 [Six mechanism tests](MECHANISM_TESTS.md) · [Omega interactions](OMEGA_RESPONSE.md) · [Sodium and potassium](SALT_RESPONSE.md)
 
 [Expanded 56-cohort analysis](EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](SOURCE_GATE.md)
