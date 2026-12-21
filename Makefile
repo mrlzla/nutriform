@@ -134,3 +134,7 @@ prepare-diabetes:
 prepare-nonlinear: prepare-diabetes prepare-vascular prepare-artery prepare-intervention
 	$(PYTHON) -B scripts/prepare_challenge_dynamics.py
 	$(PYTHON) -B scripts/prepare_personal_mass.py
+
+.PHONY: reconcile-sources
+reconcile-sources:
+	$(PYTHON) -B scripts/reconcile_sources.py
