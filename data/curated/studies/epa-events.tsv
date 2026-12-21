@@ -1,0 +1,28 @@
+endpoint	cohort	effect	lo	hi	source	locator
+chd_total	HPFS	0.72	0.52	1.00	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, total plasma
+chd_total	KIHD	1.08	0.98	1.19	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, total plasma
+chd_total	NHS I	1.07	0.93	1.24	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, total plasma
+chd_total	SCHS	0.40	0.23	0.68	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, total plasma
+chd_total	InCHIANTI	0.94	0.79	1.12	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, total plasma
+chd_total	3C study	1.23	0.77	1.96	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, total plasma
+chd_total	CHS	0.85	0.67	1.08	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	NSHDS II	0.69	0.55	0.86	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	PHS	0.93	0.77	1.13	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	EPIC-Norfolk	0.95	0.89	1.02	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	MESA	0.64	0.39	1.07	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	NSHDS I	0.73	0.42	1.28	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	ARIC	1.02	0.93	1.12	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, phospholipid
+chd_total	ULSAM 70	1.19	1.05	1.33	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, adipose tissue
+chd_total	ULSAM 50	0.97	0.88	1.07	https://pmc.ncbi.nlm.nih.gov/articles/instance/5183535/bin/NIHMS833377-supplement-Supptext.pdf	eFigure 4, EPA panel, PDF p. 53, cholesterol esters
+chd_fatal	HPFS	0.95	0.43	2.10	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, total plasma
+chd_fatal	KIHD	1.00	0.86	1.17	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, total plasma
+chd_fatal	NHS I	0.80	0.30	2.15	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, total plasma
+chd_fatal	SCHS	0.33	0.14	0.82	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, total plasma
+chd_fatal	CHS	0.72	0.47	1.11	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, phospholipid
+chd_fatal	NSHDS II	0.39	0.19	0.77	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, phospholipid
+chd_fatal	PHS	0.92	0.65	1.31	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, phospholipid
+chd_fatal	EPIC-Norfolk	0.89	0.79	1.00	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, phospholipid
+chd_fatal	MCCS	0.91	0.78	1.06	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, phospholipid
+chd_fatal	MESA	0.59	0.27	1.29	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, phospholipid
+chd_fatal	ULSAM 70	1.08	0.86	1.37	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, adipose tissue
+chd_fatal	ULSAM 50	0.97	0.83	1.14	https://doi.org/10.1001/jamainternmed.2016.2925	Figure 1, EPA panel, p. 1160, cholesterol esters
