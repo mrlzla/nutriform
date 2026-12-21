@@ -1,0 +1,9 @@
+trial	group	ratio	lo	hi
+MCE	LA	1.12	0.78	1.62
+Sydney	LA	1.74	1.04	2.91
+Rose-corn	LA	4.64	0.58	37.15
+LA-Veterans	LA+ALA	0.82	0.56	1.21
+MRC-soy	LA+ALA	0.97	0.58	1.64
+DART	LA+ALA	1.00	0.76	1.30
+Oslo	LA+EPA-DHA	0.74	0.51	1.08
+STARS	LA+EPA-DHA	0.35	0.04	3.12

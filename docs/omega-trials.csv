@@ -1,0 +1,9 @@
+trial,group,training,matched,log_observed,log_mean,log_precision,log_group,log_group_precision
+MCE,LA,Sydney|Rose-corn|LA-Veterans|MRC-soy|DART|Oslo|STARS,Sydney|Rose-corn,0.113329,0.072680,-0.038243,1.044300,0.610438
+Sydney,LA,MCE|Rose-corn|LA-Veterans|MRC-soy|DART|Oslo|STARS,MCE|Rose-corn,0.553885,0.009744,-0.066249,0.824022,0.155897
+Rose-corn,LA,MCE|Sydney|LA-Veterans|MRC-soy|DART|Oslo|STARS,MCE|Sydney,1.534714,-0.130375,-0.020266,0.333607,0.261074
+LA-Veterans,LA+ALA,MCE|Sydney|Rose-corn|MRC-soy|DART|Oslo|STARS,MRC-soy|DART,-0.198451,0.117220,0.022601,-0.015230,-0.006413
+MRC-soy,LA+ALA,MCE|Sydney|Rose-corn|LA-Veterans|DART|Oslo|STARS,LA-Veterans|DART,-0.030459,0.093221,-0.010193,-0.099225,-0.064855
+DART,LA+ALA,MCE|Sydney|Rose-corn|LA-Veterans|MRC-soy|Oslo|STARS,LA-Veterans|MRC-soy,0.000000,0.088870,-0.017594,-0.114455,-0.138883
+Oslo,LA+EPA-DHA,MCE|Sydney|Rose-corn|LA-Veterans|MRC-soy|DART|STARS,STARS,-0.301105,0.131885,0.045093,-1.049822,-1.049822
+STARS,LA+EPA-DHA,MCE|Sydney|Rose-corn|LA-Veterans|MRC-soy|DART|Oslo,Oslo,-1.049822,0.238845,-0.006837,-0.301105,-0.301105
