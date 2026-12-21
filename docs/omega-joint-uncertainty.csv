@@ -1,0 +1,13 @@
+target,model,metric,estimate,delete_psu_se
+log_epa,diet,last_slope,0.008039345,0.046785804
+log_epa,diet,mse_gain,0.000006258,0.000190275
+log_epa,high,last_slope,-0.002498527,0.052788965
+log_epa,high,mse_gain,-0.000030006,0.000642299
+death54,diet,last_slope,0.075088503,0.539164223
+death54,diet,mse_gain,-0.000000648,0.000005856
+death54,high,last_slope,0.203097593,0.620385045
+death54,high,mse_gain,0.000001602,0.000004830
+death54,epa,last_slope,-0.125674104,0.405745945
+death54,epa,mse_gain,0.000011759,0.000038549
+death54,ara_epa,last_slope,0.214093725,0.579412624
+death54,ara_epa,mse_gain,0.000017440,0.000039367
