@@ -4,6 +4,7 @@ public import NutriForm.Validation.ClaimTransfer
 public import NutriForm.Validation.Reliability
 public import NutriForm.Validation.Expanded
 public import NutriForm.Validation.MechanismChecks
+public import NutriForm.Validation.OmegaJoint
 public import NutriForm.Numbers
 public import NutriForm.Validation.DiabetesLong
 public import Lean.Data.Json
@@ -18,7 +19,7 @@ def help := "nutriform claims evaluate [1-7]\n" ++
   "nutriform claims absolute ID BASELINE_PER_1000\n" ++
   "nutriform claims compare FAMILY [MARGIN]\n" ++
   "nutriform claims validate [csv|rows|models] | claims export\n" ++
-  "nutriform claims reliability [directions|rows|stress|expanded|survival|selection|mechanisms|mechanism-stress]"
+  "nutriform claims reliability [directions|rows|stress|expanded|survival|selection|mechanisms|mechanism-stress|omega-joint]"
 
 def invalid (msg : String := "") : IO UInt32 := do
   if !msg.isEmpty then IO.eprintln msg
@@ -240,6 +241,7 @@ def topicJson (t : Topic) : Option Json := do
     ("models",toJson (← modelRows t))]
 
 def reliability (mode : String) : IO UInt32 := do
+  if mode == "omega-joint" then return ← OmegaJoint.run
   if ["mechanisms","mechanism-stress"].contains mode then
     match MechanismChecks.report mode with
     | .error msg =>
