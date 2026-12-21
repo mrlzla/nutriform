@@ -1,0 +1,57 @@
+family	cohort	role	unit	effect	se	precision
+sugar	Aeberli	training	ratio of means	0.926186000	NA	unavailable
+sugar	Kuzma-B	test	ratio of means	1.134146000	NA	unavailable
+fat-type	KANWU	training	percentage points	-12.000000000	NA	unavailable
+fat-type	RISCK	test	percentage points	-6.200000000	6.229140534	arm-width
+lifestyle	Finnish-DPS	training	rate ratio	0.410256000	0.232349284	poisson
+lifestyle	DPP	test	rate ratio	0.436364000	0.098216603	poisson
+lifestyle	Da-Qing	test	rate ratio	0.611465000	NA	unavailable
+walking	Dunstan	training	ratio of means	0.753623000	NA	unavailable
+walking	Dempsey	test	ratio of means	0.611570000	NA	unavailable
+sleep	Donga	training	ratio of means	1.222222000	NA	unavailable
+sleep	Rao	test	ratio of means	0.633333000	NA	unavailable
+heart	Oslo	training	RR	0.840426000	0.116566667	binomial
+heart	Sydney	test	RR	1.613861000	0.246374001	rounded-count
+spf	Vail	training	percentage points	50.251256000	4.207354069	paired-score
+spf	Florida	test	percentage points	16.666667000	5.119125974	paired-score
+meat	SWAP-MEAT	training	mg/dL	-10.800000000	3.316326531	contrast-width
+meat	Toh	test	mg/dL	-3.088803000	NA	unavailable
+meat	FOOD-1	test	mg/dL	-6.000000000	2.066326531	contrast-width
+plants	Barnard-diabetes	training	mg/dL	-4.100000000	6.275510204	contrast-width
+plants	Kahleova	training	mg/dL	-19.305019000	4.924749823	contrast-width
+plants	Barnard-Med	test	mg/dL	-14.800000000	4.413265306	contrast-width
+plants	Twins	test	mg/dL	-13.900000000	5.841836735	contrast-width
+macros	Stern	training	kg	1.900000000	1.505102041	contrast-width
+macros	Bazzano	training	kg	3.500000000	1.071428571	contrast-width
+macros	DIETFITS	test	kg	0.700000000	0.461734694	contrast-width
+keto	Brinkworth	training	mmol/L	0.600000000	0.204081633	contrast-width
+keto	Umea-LCHF	test	mmol/L	1.820000000	0.293367347	contrast-width
+heart	Low-fat-MI	added	RR	0.891463415	0.304863101	derived-se
+heart	Rose-corn	added	RR	4.642857143	1.061048621	derived-se
+heart	MRC-soya	added	RR	1.052864322	0.258567732	derived-se
+heart	DART-fat	added	RR	0.997053045	0.136568725	derived-se
+heart	STARS	newtest	RR	0.345679012	1.122756434	derived-se
+keto	Sharman-men	added	mmol/L	0.370000000	NA	unavailable
+keto	Volek-women	added	mmol/L	0.310800000	NA	unavailable
+keto	Johnston	added	mmol/L	0.528222222	0.269681591	derived-se
+keto	Noakes	added	mmol/L	0.580000000	0.210950231	derived-se
+keto	Retterstol	newtest	mmol/L	0.900000000	NA	unavailable
+lifestyle	EDIPS-Newcastle	added	rate ratio	0.487332000	0.539360000	derived-se
+lifestyle	Zensharen	added	rate ratio	0.724138000	0.219498000	derived-se
+lifestyle	Japan-Diabetes-Prevention-Program	newtest	rate ratio	0.529412000	0.408248000	derived-se
+macros	Dansinger	added	kg	-1.200000000	1.381394000	derived-se
+macros	A-to-Z	added	kg	2.500000000	1.084709000	derived-se
+macros	Davis-low-carb	added	kg	0.000000000	NA	unavailable
+macros	Foster-2010	newtest	kg	0.060000000	1.008841000	derived-se
+plants	GEICO	added	mg/dL	-7.200000000	2.142857143	contrast-width
+plants	Eco-Atkins	added	mg/dL	-18.918919000	4.136789796	contrast-width
+plants	Bunner-neuropathy	added	mg/dL	-8.200000000	9.005102041	contrast-width
+plants	Lee-brown-rice	added	mg/dL	-1.800000000	5.015334000	derived-se
+plants	BROAD	newtest	mg/dL	-15.444015000	9.849499745	contrast-width
+walking	Peddie	added	ratio of means	0.612705000	0.131377000	derived-se
+walking	Hansen	added	ratio of means	0.849206000	NA	unavailable
+walking	Henson	added	ratio of means	0.716981000	NA	unavailable
+walking	Brocklebank	added	ratio of means	0.445000000	NA	unavailable
+walking	Gillen	added	ratio of means	0.841270000	NA	unavailable
+walking	Wongpipit-Hong-Kong	added	ratio of means	0.823529000	NA	unavailable
+walking	Wongpipit	newtest	ratio of means	0.821918000	NA	unavailable
