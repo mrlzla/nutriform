@@ -52,6 +52,13 @@ def vote(v):
 
 
 class ExpandedChecks(unittest.TestCase):
+    def test_offline_report(self):
+        from expanded_report import build
+        html = build()
+        self.assertEqual(html,(DOC/"expanded.html").read_text())
+        self.assertNotIn("__DATA__",html)
+        self.assertNotIn("<script src=",html)
+
     def test_scoring(self):
         results = read(DOC/"expanded-predictions.csv")
         keys = set(product([r["cohort"] for r in read(ARCHIVE) if "test" in r["role"]],LEVELS))

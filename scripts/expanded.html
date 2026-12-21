@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriForm · Expanded trial audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#182f33;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:42px 28px}h1,h2,h3,p{margin:0 0 12px}
+h1{font:normal clamp(33px,4vw,47px)/1.14 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:23px;margin-top:30px;line-height:1.2}h3{font-size:17px}
+p{max-width:80ch}a{color:#00635b}small,.note{font-size:14px;color:#405c5f}
+.kicker{font-size:12px;letter-spacing:.14em;font-weight:720;color:#116a61;margin-bottom:14px}
+.controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:20px 0}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #c1cdca;border-radius:6px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#075952;border-color:#075952}
+select{max-width:100%;padding-right:20px}button:hover,select:hover{border-color:#075952}
+.summary{background:#e2eee7;border-left:4px solid #107569;padding:14px 18px;font-size:16px;margin:15px 0}
+.columns{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start}
+aside{padding:21px;background:white;border:1px solid #dfe4df;border-radius:9px}
+.row{width:100%;display:grid;grid-template-columns:1fr 30%;gap:10px;text-align:left;align-items:center;margin-bottom:6px;padding:12px;font-size:15px}
+.row[aria-expanded=true]{border:2px solid #107569;padding:11px;background:#edf5ee}
+.row small{display:block;font-size:13px;margin-top:4px}
+.meter{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;font-weight:650}
+.track{display:block;height:8px;margin:6px 0;background:#e5ebe8;position:relative}
+.track:after{content:"";position:absolute;left:90%;top:-3px;height:14px;border-left:2px solid #304648}
+.fill{display:block;height:100%;background:#167469}.miss{background:#a3642a}
+article{border-top:1px solid #d1dcd7;padding-top:12px;margin:14px 0;font-size:14px;overflow-wrap:anywhere}
+article p{margin:4px 0}article a{font-weight:650}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;background:white;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #dde4de}
+th:first-child,td:first-child{text-align:left;min-width:174px}
+th{background:#e2eae5;color:#2d494a;font-size:13px}td:last-child{font-weight:700}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #c6d3ce}
+@media(max-width:780px){main{padding:24px 14px}.columns{grid-template-columns:1fr}.row{font-size:14px}.controls{gap:7px}button{padding:8px 10px}}
+aside{max-height:940px;overflow:auto}article{font-size:13px}.cut{color:#95561a}.row[aria-expanded=true]{background:#e5efeb}@media(max-width:780px){aside{max-height:570px}.columns{grid-template-columns:minmax(0,1fr)}}</style>
+<main>
+<div class="kicker">NUTRIFORM &nbsp; / &nbsp; 56 COHORTS &nbsp; / &nbsp; 20 HELD OUT</div>
+<h1>Which results survive reporting errors?</h1>
+<p>Choose a chance of reversing each published comparison independently. The bars show how often the original majority keeps its direction. A tie counts as a loss.</p>
+<div id="rates" class="controls" role="group" aria-label="Hypothetical reversal rate"></div>
+<div class="controls"><label>Additional unpublished opposing cohorts<select id="hidden"><option value="retained">None</option><option value="one_missing_opposite">One</option><option value="two_missing_opposite">Two</option></select></label></div>
+<div class="summary" id="headline" aria-live="polite"></div>
+<p class="note">The mark is 90%. The original test also requires agreement on every excluded estimate and stability after removing any single cohort. Extra opposing votes stay fixed and affect only the majority test. Retention does not measure clinical importance or the probability a claim is true.</p>
+<div class="columns"><div id="rows"></div><aside id="detail"></aside></div>
+<h2>Did the expanded fit predict the holdouts better?</h2>
+<p>Here the percentage controls the model’s assumed chance of an unusually noisy training observation. Held-out estimates stay fixed. All numbers are signed effects, with ratios measured against one and differences against zero.</p>
+<div class="controls"><label>Evaluation set<select id="set"><option value="newtest">Six additional holdouts</option><option value="test">Fourteen original holdouts</option></select></label></div>
+<div class="summary" id="wins" aria-live="polite"></div>
+<div class="scroll"><table><thead><tr><th>Excluded cohort</th><th>Unit</th><th>Observed</th><th>Old robust fit</th><th>More sources</th><th>With source SEs</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="note">The middle forecast adds new cohorts without sampling errors. The last column also uses available standard errors. A missing SE keeps the original assumed spread. The model was never trained on these excluded results.</p>
+<footer class="note"><a href="https://github.com/mrlzla/nutriform/blob/main/docs/EXPANDED.md">Methods and caveats</a> · Retrospective comparisons. Most episodes of dietary exposure are much shorter than the duration needed to evaluate disease.</footer></main>
+<script>
+const data=__DATA__;
+const names={sugar:"Glucose vs fructose · fasting insulin","fat-type":"Saturated vs monounsaturated fat · insulin sensitivity",lifestyle:"Diet and activity program · diabetes incidence",walking:"Walking breaks · glucose iAUC",sleep:"Sleep restriction · liver glucose production",heart:"Modified fat diet · coronary death",spf:"SPF 50+ vs 100+ · excess worse sunburn",meat:"Plant substitutes vs meat · LDL-C",plants:"Vegan vs comparison diets · LDL-C",macros:"Low-fat vs low-carb · 12-month weight change",keto:"Very low carb, high saturated fat · LDL-C"};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+let rate=20,selected="walking";
+const roles={training:"Original calibration",added:"Added calibration",test:"Original holdout",newtest:"New holdout"};
+const fmt=x=>(+x).toFixed(3);
+for(const p of [0,5,10,15,20]){
+ const b=document.createElement("button");b.textContent=p+"%";b.onclick=()=>{rate=p;draw()};b.dataset.p=p;$("rates").append(b);
+}
+function details(){
+ const group=data.cohorts.filter(r=>r.family===selected);
+ const info=data.selection.filter(r=>r.family===selected && +r.relative_probability===5).map(r=>+r.weighted_estimate);
+ const start=data.selection.find(r=>r.family===selected && +r.relative_probability===1);
+ const v=data.survival.find(r=>r.family===selected && +r.pct===rate);
+ $("detail").innerHTML='<div class="kicker">SELECTED EVIDENCE</div><h3>'+esc(names[selected])+'</h3>'+
+ '<p>'+v.lower+' lower · '+v.higher+' higher · '+v.zero+' tied. '+v.precision+' of '+group.length+' have an SE.</p>'+
+ '<p class="note">Training mean on the effect scale '+fmt(start.weighted_estimate)+'. Under fivefold selective reporting, estimates range from '+fmt(Math.min(...info))+' to '+fmt(Math.max(...info))+' '+esc(start.unit)+'. Ratios use geometric means. A single training source cannot show variation here.</p>'+
+ (selected==="walking"?'<p class="cut">Net and positive-only areas differ. See the separate convention checks in the report.</p>':'')+
+ group.map(r=>'<article><a href="'+esc(r.url)+'">'+esc(r.cohort)+'</a> · '+roles[r.role]+'<p>'+esc(r.scope)+'</p><b>'+fmt(r.effect)+' '+esc(r.unit)+'</b><p class="note">'+(r.se==="NA"?"SE unavailable":'Working SE '+fmt(r.se)+' · '+esc(r.precision))+'<br>'+esc(r.locator)+'</p></article>').join("");
+ $("detail").scrollTop=0;
+ for(const b of $("rows").children)b.setAttribute("aria-expanded",String(b.dataset.family===selected));
+}
+function errors(){
+ const rows=data.predictions.filter(r=>+r.pct===rate && r.role===$("set").value);
+ const better=k=>rows.filter(r=>Math.abs(r.with_se-r.observed)<Math.abs(r[k]-r.observed)-1e-6).length;
+ $("wins").textContent="The fit using available SEs beats the old robust fit in "+better("legacy")+" of "+rows.length+" holdouts, and the expanded fit without SEs in "+better("equal_spread")+" of "+rows.length+".";
+ $("results").innerHTML=rows.map(r=>'<tr><td>'+esc(r.excluded)+'<br><small>'+esc(names[r.family])+'</small></td><td>'+esc(r.unit)+'</td>'+["observed","legacy","equal_spread","with_se"].map(k=>'<td>'+fmt(r[k])+'</td>').join("")+'</tr>').join("");
+}
+function draw(){
+ for(const b of $("rates").children)b.setAttribute("aria-pressed",String(+b.dataset.p===rate));
+ const rows=data.survival.filter(r=>+r.pct===rate);
+ $("rows").replaceChildren();
+ let passing=0;
+ for(const r of rows){
+  const prob=data.missing.find(x=>r.family===x.family && +x.pct===rate)[$("hidden").value];
+  const tie=prob==="NA",pass=!tie && +prob>=.9 && r.loo==="true" && r.all_agree==="true";
+  if(pass)passing++;
+  const b=document.createElement("button");b.className="row";b.dataset.family=r.family;b.setAttribute("aria-controls","detail");
+  const why=tie?"no majority":r.all_agree!=="true"?"holdouts disagree":r.loo!=="true"?"sensitive to omission":pass?"passes":"below threshold";
+  b.innerHTML='<span>'+esc(names[r.family])+'<small>'+((+r.train)+(+r.test))+' cohorts · '+r.direction+' · '+why+'</small></span><span class="meter">'+
+  (tie?"—":(100*prob).toFixed(2)+'%<span class="track"><span class="fill '+(pass?"":"miss")+'" style="width:'+(100*prob)+'%"></span></span>')+'</span>';
+  b.onclick=()=>{selected=r.family;details();if(innerWidth<781)$("detail").scrollIntoView({block:"start"})};$("rows").append(b);
+ }
+ $("headline").textContent=passing+" of 11 comparisons pass at "+rate+"%. Select a comparison to see its studies and reporting sensitivity.";
+ details();errors();
+}
+$("hidden").onchange=draw;$("set").onchange=errors;draw();
+</script></html>
