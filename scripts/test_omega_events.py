@@ -45,6 +45,13 @@ class OmegaHeart(unittest.TestCase):
                 self.assertEqual(row["probability_both_majorities"],
                                  official[row["pct"]//5]["p_both_directions"])
 
+    def test_offline_report(self):
+        from omega_heart_report import build
+        html = build()
+        self.assertEqual(html,(DOC/"omega-heart.html").read_text())
+        self.assertNotIn("__DATA__",html)
+        self.assertNotIn("<script src=",html)
+
     def test_archive(self):
         ledger = read(DOC/"omega-joint.csv")
         self.assertEqual(len(ledger),120)

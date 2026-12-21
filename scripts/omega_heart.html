@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriForm · Linoleic acid and heart disease</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#1b3337;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:40px 24px}h1,h2,p{margin:0 0 12px}h1{font:normal clamp(32px,4vw,47px)/1.1 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:23px;margin-top:30px;line-height:1.28}p{max-width:83ch}a{color:#006258}.note,small{font-size:14px;color:#465e60}
+.kicker{letter-spacing:.13em;color:#0a665c;font-size:12px;font-weight:700;margin-bottom:12px}
+button,select{background:white;border:1px solid #adbfbb;border-radius:6px;color:inherit;padding:9px 14px;cursor:pointer;font:inherit;max-width:100%}
+button[aria-pressed=true]{color:white;background:#075952;border-color:#075952}button:hover,select:hover{border-color:#075952}
+.controls{display:flex;gap:8px;align-items:center;margin:15px 0;flex-wrap:wrap}
+label{font-weight:620;font-size:15px}.summary{padding:14px 18px;background:#e4eeea;border-left:4px solid #117567;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.grid div,figure{padding:16px;background:white;border:1px solid #d6dfdc;border-radius:8px}
+.grid b{display:block;color:#12695f;font:normal 30px Georgia,serif;margin:4px 0}.grid div:last-child b{color:#94551e}
+figure{margin:14px 0}.line{display:grid;grid-template-columns:minmax(115px,23%) 1fr 176px;align-items:center;padding:0 3px;column-gap:12px;min-height:32px;font-size:14px;font-variant-numeric:tabular-nums}
+.axis{border-bottom:1px solid #ccd9d8;color:#516166}.bar{position:relative;height:34px;background:linear-gradient(to right,#f3f8f6 50%,#fdf7f1 50%)}
+.bar:after{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #536364}
+.ci,.dot{position:absolute;background:#485e62;top:50%;height:2px}.dot{z-index:2;transform:translate(-50%,-44%);height:10px;width:10px;border-radius:100%}
+.line span:last-child{text-align:right}.ticks{display:flex;justify-content:space-between}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;background:white;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:10px;border-bottom:1px solid #dae1de}td:first-child,th:first-child{text-align:left;min-width:170px}
+th{background:#e5ebe8}footer{margin-top:24px;padding-top:16px;border-top:1px solid #ccd9d8}
+@media(max-width:670px){main{padding:23px 13px}.grid{grid-template-columns:1fr}.grid b{font-size:24px}button{padding:8px 10px}.line{grid-template-columns:1fr 1fr;font-size:13px;gap:1px 5px;padding:4px 0}.line span:last-child{grid-column:2;grid-row:1}.bar,.ticks{grid-column:1/3;grid-row:2;height:24px}figure{padding:10px}}
+</style>
+<main>
+<div class="kicker">NUTRIFORM &nbsp; / &nbsp; DIET AND CARDIOVASCULAR EVENTS</div>
+<h1>Does lowering EPA explain heart disease?</h1>
+<p>Higher dietary linoleic acid (LA) lowered EPA in a controlled feeding trial. Whether this leads to coronary events through EPA or lipid mediators remains unresolved.</p>
+<h2>How much agreement survives a reporting error?</h2>
+<p>Choose a hypothetical chance that a study’s direction is reversed. Each study flips independently, with all its strata kept together. The cards show the chance of retaining each listed majority.</p>
+<div id="rates" class="controls" role="group" aria-label="Chance of study reversal"></div>
+<div class="grid" id="cards" aria-live="polite"></div>
+<p class="note">These are different populations and comparisons. Do not multiply the percentages or read them as probabilities of causation. The last card concerns replacing saturated fat, not adding calories.</p>
+<h2>Study results and held-out predictions</h2>
+<div class="controls"><label for="family">Outcome</label><select id="family"><option value="trials">Diet trials · coronary death</option><option value="la-incidence">Dietary LA · coronary events</option><option value="la-death">Dietary LA · coronary death</option><option value="epa-total">EPA biomarker · coronary events</option><option value="epa-fatal">EPA biomarker · coronary death</option></select></div>
+<p id="scope" class="note"></p>
+<figure><div class="line axis"><b>Source</b><div class="ticks"><span>0.1</span><strong>1</strong><span>10</span></div><span>Ratio [95% interval]</span></div><div id="forest"></div>
+<figcaption class="note">The dashed line is no difference. Points below 1 indicate lower risk with the exposure or intervention. Lines show reported uncertainty on a log axis, clipped to 0.1–10. Numbers retain the printed limits. Select a study for the source.</figcaption></figure>
+<div id="scores" class="summary" aria-live="polite"></div>
+<p class="note">The plotted estimates are the originals. The score changes as we refit on altered sources, keeping each excluded result fixed. Scores are mean absolute errors in log ratio units. Lower is better.</p>
+<h2>Do blood measurements improve prediction?</h2>
+<p>US NHANES adults aged 40–79. The outcome is death from heart disease or stroke within 54 months. The dietary measure is recalled 18:2, a proxy for LA. Blood EPA and diet are measured at approximately the same time.</p>
+<div class="controls"><label for="cycle">Excluded cycle</label><select id="cycle"><option value="2013">2013–14 · primary</option><option value="2011">2011–12</option><option value="2003">2003–04</option></select></div>
+<p id="n"></p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Brier × 1,000 ↓</th><th>AUC ↑</th><th>Predicted risk</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p class="note">No simulated errors are introduced into individual mortality records. The few events make small changes in prediction uncertain.</p>
+<footer><a href="https://github.com/mrlzla/nutriform/blob/main/docs/OMEGA_CVD.md">Analysis and limitations</a> · <a href="https://github.com/mrlzla/nutriform/blob/main/docs/OXYLIPIN_EVENTS.md">Mediators and cohort evidence</a></footer>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const pct=x=>(100*Number(x)).toFixed(2)+"%",fmt=x=>(+x).toFixed(3);
+let rate=10;
+for(const p of [0,5,10,15,20]){
+ const b=document.createElement("button");b.type="button";b.dataset.p=p;b.textContent=p+"%";b.onclick=()=>{rate=p;draw()};$("rates").append(b);
+}
+function draw(){
+ for(const b of $("rates").children)b.setAttribute("aria-pressed",String(+b.dataset.p===rate));
+ const get=k=>data.scores.find(r=>r.family===k && +r.pct===rate);
+ const a=data.feeding.find(r=>+r.pct===rate),e=get("epa-fatal"),d=get("la-incidence");
+ $("cards").innerHTML=[["Higher LA, lower EPA",a.majority_probability,"3 feeding studies at similar ALA"],["Higher EPA, fewer coronary deaths",e.p_majority_lower,"11 cohort groups"],["Higher LA, fewer coronary events",d.p_majority_lower,"7 cohort groups replacing saturated fat"]].map(([label,v,n])=>'<div>'+label+'<b>'+pct(v)+'</b><small>'+n+'</small></div>').join("");
+ const f=$("family").value,tr=f==="trials",s=tr?data.trial.find(r=>+r.pct===rate):get(f);
+ $("scope").textContent=tr?"Historical trial groups from the published sensitivity figure. Co-interventions included plant omega-3 (ALA) or marine omega-3 (EPA and DHA). Group membership was not randomized across studies.":f.startsWith("la")?"5 percentage points of energy from LA replacing saturated fat. Sex strata are plotted separately but travel together in a fold.":"Per study-specific standard deviation of EPA. Repeated samples from one cohort travel together in a fold.";
+ const pos=x=>Math.min(100,Math.max(0,50+50*Math.log10(x)));
+ $("forest").innerHTML=data.source[f].map(r=>'<div class="line"><a href="'+esc(r.source)+'">'+esc(r.cohort)+'</a><div class="bar"><i class="ci" style="left:'+pos(r.lo)+'%;width:'+(pos(r.hi)-pos(r.lo))+'%"></i><i class="dot" style="left:'+pos(r.effect)+'%;background:'+(+r.effect>1?"#ab5c19":"#00685d")+'"></i></div><span>'+esc(r.effect)+' ['+esc(r.lo)+', '+esc(r.hi)+']</span></div>').join("");
+ $("scores").textContent=tr?"Trial grouping gives error "+fmt(s.mae_group)+" versus "+fmt(s.mae_mean)+" across all sources and "+fmt(s.mae_null)+" for no difference. The LA-only higher and mixed lower majorities both persist in "+pct(s.p_both_directions)+" of scenarios.":"Across "+s.cohorts+" exclusions, the cautious fit gives error "+fmt(s.cautious_mae)+", the precision-weighted fit "+fmt(s.precision_mae)+", and no difference "+fmt(s.null_mae)+".";
+}
+function survey(){
+ const names={context:"Risk and diet context",diet:"Context + dietary 18:2",high:"Context + 10% indicator",interaction:"Diet + marine interaction",epa:"Diet + EPA",ara_epa:"Diet + ARA/EPA"};
+ const rows=data.survey.filter(r=>r.excluded===$("cycle").value),r=rows[0];
+ $("n").textContent=r.n_test+" participants · "+r.events_test+" deaths · "+pct(r.observed_mean)+" weighted observed risk";
+ $("metrics").innerHTML=rows.map(r=>'<tr><td>'+names[r.model]+'</td><td>'+fmt(1000*r.mse)+'</td><td>'+fmt(r.auc)+'</td><td>'+pct(r.predicted_mean)+'</td></tr>').join("");
+}
+$("cycle").onchange=survey;$("family").onchange=draw;draw();survey();
+</script></html>
