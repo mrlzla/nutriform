@@ -918,6 +918,11 @@ def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Sta
 #guard !(Validation.MechanismResult.mk "family" "A" ["A"] "unit" 1 1 1).valid
 #guard Validation.OmegaResponse.panel.any (fun rs => rs.length == 13)
 
+#guard Validation.OmegaEvents.parent false "ULSAM 70" == some "ULSAM"
+#guard Validation.OmegaEvents.parent true "VIP-F" == some "VIP"
+#guard Validation.OmegaEvents.parent true "VIP" == none
+#guard Validation.OmegaEvents.ledger.any (fun rows => rows.length == 40)
+
 end ClaimLayerTests
 
 namespace OilContextTests
