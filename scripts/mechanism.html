@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriForm · Six mechanism tests</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#182f33;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1010px;margin:auto;padding:40px 24px}h1,h2,p{margin:0 0 14px}h1{font:normal clamp(32px,4vw,47px)/1.12 Georgia,serif;letter-spacing:-.03em}h2{font-size:23px;margin-top:30px}
+p{max-width:80ch}a{color:#00635b}small,.note{font-size:14px;color:#405c5f}
+.kicker{font-size:12px;letter-spacing:.14em;font-weight:720;color:#116a61;margin-bottom:14px}
+.controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:20px 0}
+label{font-size:14px;font-weight:600;display:grid;gap:6px;max-width:100%}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #c1cdca;border-radius:6px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#075952;border-color:#075952}
+select{max-width:100%;min-width:0}button:hover,select:hover{border-color:#075952}
+.summary{background:#e2eee7;border-left:4px solid #107569;padding:14px 18px;font-size:16px;margin:15px 0}
+.bar{display:grid;grid-template-columns:175px auto 62px;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.track{height:16px;background:#e5ebe8}.fill{height:100%;background:#78969a}.highlight{background:#007365}
+figure{background:white;border:1px solid #dfe4df;padding:18px;border-radius:8px;margin:12px 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;background:white;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #dde4de}
+th:first-child,td:first-child{text-align:left;min-width:167px}
+th{background:#e2eae5;color:#2d494a;font-size:13px}td:last-child{font-weight:650}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #c6d3ce}
+@media(max-width:640px){main{padding:24px 14px}.controls{gap:7px}button{padding:8px 10px}.bar{grid-template-columns:116px auto 48px;gap:6px;font-size:13px}figure{padding:12px}}
+</style>
+<main>
+<div class="kicker">NUTRIFORM &nbsp; / &nbsp; 166 HELD-OUT PREDICTIONS</div>
+<h1>How well do the mechanisms transfer?</h1>
+<p>Choose a hypothetical chance that a study’s response was recorded in the wrong direction. All comparisons from the same study reverse together. No participant records appear here.</p>
+<div id="rates" class="controls" role="group" aria-label="Chance of reversal"></div>
+<h2>Omega-6 and omega-3</h2>
+<p>Reverse training responses, refit on every eligible subset and keep excluded outcomes unchanged. LA is linoleic acid and ALA is alpha-linolenic acid. Lower mean absolute log error is better.</p>
+<div class="controls">
+<label>Omega-3 outcome<select id="target"><option value="epa">EPA</option><option value="dha">DHA</option></select></label>
+<label>Held-out measurement<select id="matrix"><option value="PL">Plasma phospholipids · 8 studies</option><option value="RBC">Red cells · 2 studies</option><option value="plasma">Plasma concentration · 1 study</option></select></label>
+</div>
+<figure id="bars"></figure>
+<div id="refit" class="summary" aria-live="polite"></div>
+<p class="note">The concentration comparison is the Sergeant feeding trial. After 12 weeks the higher-LA group had a plasma EPA ratio of 0.70 versus the lower-LA group. The EPA model with an interaction predicted 0.652 before any reversals. Neither this trial nor the model establishes an optimal diet.</p>
+<h2>Which observed directions persist?</h2>
+<p>Here the percentage applies to each observed study sign. Passing requires a stable majority after any one study is removed and at least 90% probability of majority support. The comparisons are descriptive.</p>
+<div class="scroll"><table><thead><tr><th>Observation</th><th>Original support</th><th>Majority probability</th><th>Passes</th></tr></thead><tbody id="signs"></tbody></table></div>
+<h2>Examine a prediction test</h2>
+<label>Model comparison<select id="family"></select></label>
+<div class="summary" aria-live="polite" id="score"></div>
+<p class="note">This panel reverses excluded outcomes, leaving fits fixed. Below are the original observed changes and predictions. A log ratio of zero means no change. Multiple rows can represent different arms or visits from one study.</p>
+<div class="scroll"><table><thead><tr><th>Excluded study</th><th>Observed</th><th>Baseline</th><th>Extended</th></tr></thead><tbody id="trials"></tbody></table></div>
+<p class="note" id="train"></p>
+<footer><a href="https://github.com/mrlzla/nutriform/blob/main/docs/MECHANISM_TESTS.md">Definitions, measurements and clinical limits</a> · <a href="https://github.com/mrlzla/nutriform/blob/main/docs/OMEGA_RESPONSE.md">Omega sources</a></footer>
+</main>
+<script>
+const d=__DATA__, $=id=>document.getElementById(id);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const labels={"higher-ALA-higher-epa":"Higher ALA and higher EPA","higher-ALA-higher-dha":"Higher ALA and higher DHA","higher-LA-lower-EPA":"Higher LA and lower EPA at similar ALA","sodium-and-sbp-same-direction":"Sodium and systolic pressure move together","excluded-statin-lower-apo-lower-events":"Statins · lower ApoB and fewer events","nonstatin-lower-apo-lower-events":"Other drugs · lower ApoB and fewer events","oil-refining-lower-tocopherols":"Less tocopherol after refining","oil-heating-lower-tocopherols":"Less tocopherol after heating"};
+const pct=x=>(100*Number(x)).toFixed(2)+'%', fmt=x=>Number(x).toFixed(3);
+let rate=10;
+for(const p of [0,5,10,15,20]){
+ const b=document.createElement("button");b.textContent=p+"%";b.onclick=()=>{rate=p;draw()};b.dataset.p=p;$("rates").append(b);
+}
+for (const f of [...new Set(d.tests.map(r=>r.family))].sort())$("family").add(new Option(f,f));
+$("family").value="omega-epa-PL";
+function draw(){
+ for(const b of $("rates").children)b.setAttribute("aria-pressed",String(+b.dataset.p===rate));
+ const ref=d.refits.find(r=>+r.pct===rate && r.matrix===$("matrix").value && r.endpoint===$("target").value);
+ const approaches={precursor:"ALA only",ratio:"ALA / LA ratio",competition:"Saturable conversion",additive:"LA and ALA",interaction:"Plus interaction"};
+ const max=Math.max(...Object.keys(approaches).map(k=>+ref[k]));
+ $("bars").innerHTML=Object.entries(approaches).map(([k,name])=>'<div class="bar"><span>'+name+'</span><div class="track"><div class="fill '+(k==="interaction"?"highlight":"")+'" style="width:'+100*ref[k]/max+'%"></div></div><b>'+fmt(ref[k])+'</b></div>').join("");
+ $("refit").textContent="At "+rate+"%, the interaction beats the additive model in "+pct(ref.probability_lower_mae)+" of the probability mass across 256 training reversal patterns.";
+ $("signs").innerHTML=d.directions.filter(r=>+r.pct===rate).map(r=>'<tr><td>'+esc(labels[r.question])+'</td><td>'+r.supporting+' / '+r.studies+'</td><td>'+pct(r.majority_probability)+'</td><td>'+(+r.passes?"Yes":"No")+'</td></tr>').join("");
+ const f=$("family").value, s=d.scores.find(r=>r.family===f && +r.pct===rate), rows=d.tests.filter(r=>r.family===f);
+ $("score").textContent="Original study wins "+s.study_wins+" / "+s.studies+". Expected error at "+rate+"% changes from "+fmt(s.expected_baseline_mae)+" to "+fmt(s.expected_extended_mae)+" ("+s.unit+"). "+(s.passes==="true"?"Passes the forecast rule.":"Does not pass the forecast rule.");
+ $("trials").innerHTML=rows.map(r=>'<tr><td>'+esc(r.study)+'</td><td>'+fmt(r.observed)+'</td><td>'+fmt(r.baseline)+'</td><td>'+fmt(r.extended)+'</td></tr>').join("");
+ $("train").textContent="Training studies for the first row include "+rows[0].training.split("|").join(", ")+".";
+}
+for(const id of ["target","matrix","family"])$(id).onchange=draw;draw();
+</script></html>
