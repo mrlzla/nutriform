@@ -103,8 +103,11 @@ class Mechanisms(unittest.TestCase):
         np.testing.assert_allclose(np.asarray(heating)[:,2],100*np.expm1(rate*times),atol=5.1e-7)
         refine = [vec(r) for r in self.rows if r["family"]=="oil-refining"]
         stages = np.array([[764.82,704.80,674.16,699.67],[737,708.3,666.8,633.8],[822.8,759.5,690.5,617.]])
-        coef = np.average(stages[:,1:]/stages[:,:-1],axis=0,weights=[2,1,1]).cumprod()
-        np.testing.assert_allclose(np.asarray(refine)[:,2],100*(coef[[2,2,1,2,2]]-1),atol=5.1e-7)
+        coef = np.average(stages[:,1:]/stages[:,:-1],axis=0,weights=[2,1,1])
+        # Flakelar CB is cold pressed and bleached only. The other four use all stages.
+        retention = np.full(5,coef.prod())
+        retention[2] = coef[1]
+        np.testing.assert_allclose(np.asarray(refine)[:,2],100*(retention-1),atol=5.1e-7)
 
     def test_salt(self):
         rows = read(DATA/"salt-response.tsv")
