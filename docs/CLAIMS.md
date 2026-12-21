@@ -1,5 +1,7 @@
 # Seven health questions, scoped decisions and excluded-study tests
 
+[Expanded 56-cohort analysis](EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](SOURCE_GATE.md)
+
 [Evidence reliability and robust calibration](RELIABILITY.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Comparator reversals](DIRECTION_STRESS.md)
 
 The [conclusion records](CONCLUSIONS.md) link each answer to its evidence IDs, assumptions and fixed study exclusions.

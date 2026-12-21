@@ -1,5 +1,7 @@
 # Which findings survive unreliable study inputs?
 
+[Expanded 56-cohort analysis](EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](SOURCE_GATE.md)
+
 **The most stable directions in this catalog concern three specific comparisons.** The selected diet and activity programs had lower diabetes incidence, the selected plant-based meat substitutes had lower LDL-C than animal meat, and weight change at 12 months favored low carbohydrate in the three selected low-fat comparisons. All three directions passed through the 15% reversal scenario and narrowly missed at 20%. Their clinical implications differ substantially.
 
 [Download the offline explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/reliability.html) · [Frozen analysis plan](RELIABILITY_PLAN.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Original seven answers](CLAIMS.md)

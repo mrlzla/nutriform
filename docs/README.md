@@ -1,5 +1,7 @@
 # NutriForm evidence and reproduction guide
 
+[Expanded 56-cohort analysis](EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](SOURCE_GATE.md)
+
 [Evidence reliability and robust calibration](RELIABILITY.md) · [Study inventory](EVIDENCE_INVENTORY.md) · [Comparator reversals](DIRECTION_STRESS.md)
 
 Start with the [seven health questions](CLAIMS.md), the [evidence table](EVIDENCE.md) and the [scope of the Lean proofs](ARCHITECTURE.md). Study reports link to their aggregate CSVs. Participant records stay in the local data directory.

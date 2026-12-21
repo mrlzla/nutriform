@@ -1,8 +1,10 @@
 # NutriForm
 
+[Expanded 56-cohort analysis](docs/EXPANDED.md) · [Download the interactive explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/expanded.html) · [Source checks](docs/SOURCE_GATE.md)
+
 NutriForm checks conditional arguments about human health in Lean 4. Start with the [Hall carbohydrate-necessity argument](docs/HALL.md), explore the [seven health questions](docs/CLAIMS.md) or inspect the [architecture and proof contracts](docs/ARCHITECTURE.md).
 
-[Evidence reliability and robust calibration](docs/RELIABILITY.md) · [Download the interactive study explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/reliability.html)
+[Original 27-cohort calibration](docs/RELIABILITY.md) · [Original study explorer](https://raw.githubusercontent.com/mrlzla/nutriform/main/docs/reliability.html)
 
 [Study reports and prepared-data checks](docs/README.md) · [Validation module map](NutriForm/Validation/README.md)
 
@@ -204,6 +206,9 @@ lake exe nutriform claims 1
 lake exe nutriform claims evaluate 1
 lake exe nutriform claims validate
 lake exe nutriform claims reliability directions
+lake exe nutriform claims reliability expanded
+lake exe nutriform claims reliability survival
+lake exe nutriform claims reliability selection
 ```
 
 **[Seed oils and ultra-processed foods](docs/OIL_CONTEXT.md)** · Run `lake exe nutriform diet validate oil-context history` for the US timeline or `trials` for randomized food-processing comparisons. The report includes linked dietary and mortality records, two-day checks and later-cycle prediction scores.
