@@ -1,0 +1,41 @@
+question,pct,cohorts,studies,supporting,neutral,opposing,majority_probability,passes
+higher-ALA-higher-epa,0,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,6,0,2,1.000000000,1
+higher-ALA-higher-epa,5,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,6,0,2,0.970209569,1
+higher-ALA-higher-epa,10,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,6,0,2,0.904579650,1
+higher-ALA-higher-epa,15,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,6,0,2,0.826306147,0
+higher-ALA-higher-epa,20,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,6,0,2,0.747110400,0
+higher-ALA-higher-dha,0,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,3,0,5,0.000000000,0
+higher-ALA-higher-dha,5,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,3,0,5,0.019527240,0
+higher-ALA-higher-dha,10,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,3,0,5,0.061476850,0
+higher-ALA-higher-dha,15,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,3,0,5,0.109981904,0
+higher-ALA-higher-dha,20,Colombo|Finnegan|Goyens|Li|Mantzioris|Raatz|Valsta|Wallace,8,3,0,5,0.157401600,0
+higher-LA-lower-EPA,0,Goyens|Sergeant|Liou,3,3,0,0,1.000000000,1
+higher-LA-lower-EPA,5,Goyens|Sergeant|Liou,3,3,0,0,0.992750000,1
+higher-LA-lower-EPA,10,Goyens|Sergeant|Liou,3,3,0,0,0.972000000,1
+higher-LA-lower-EPA,15,Goyens|Sergeant|Liou,3,3,0,0,0.939250000,1
+higher-LA-lower-EPA,20,Goyens|Sergeant|Liou,3,3,0,0,0.896000000,0
+sodium-and-sbp-same-direction,0,DASH-Sodium|Gijsbers-2015|School-EduSalt|SSaSS|Salt-Substitute-India|AppSalt,6,6,0,0,1.000000000,1
+sodium-and-sbp-same-direction,5,DASH-Sodium|Gijsbers-2015|School-EduSalt|SSaSS|Salt-Substitute-India|AppSalt,6,6,0,0,0.997770156,1
+sodium-and-sbp-same-direction,10,DASH-Sodium|Gijsbers-2015|School-EduSalt|SSaSS|Salt-Substitute-India|AppSalt,6,6,0,0,0.984150000,1
+sodium-and-sbp-same-direction,15,DASH-Sodium|Gijsbers-2015|School-EduSalt|SSaSS|Salt-Substitute-India|AppSalt,6,6,0,0,0.952661406,1
+sodium-and-sbp-same-direction,20,DASH-Sodium|Gijsbers-2015|School-EduSalt|SSaSS|Salt-Substitute-India|AppSalt,6,6,0,0,0.901120000,1
+excluded-statin-lower-apo-lower-events,0,CARDS|SPARCL|JUPITER,3,3,0,0,1.000000000,1
+excluded-statin-lower-apo-lower-events,5,CARDS|SPARCL|JUPITER,3,3,0,0,0.992750000,1
+excluded-statin-lower-apo-lower-events,10,CARDS|SPARCL|JUPITER,3,3,0,0,0.972000000,1
+excluded-statin-lower-apo-lower-events,15,CARDS|SPARCL|JUPITER,3,3,0,0,0.939250000,1
+excluded-statin-lower-apo-lower-events,20,CARDS|SPARCL|JUPITER,3,3,0,0,0.896000000,0
+nonstatin-lower-apo-lower-events,0,IMPROVE-IT|FOURIER|ODYSSEY-Outcomes|ILLUMINATE|ACCELERATE|REVEAL,6,4,0,2,1.000000000,1
+nonstatin-lower-apo-lower-events,5,IMPROVE-IT|FOURIER|ODYSSEY-Outcomes|ILLUMINATE|ACCELERATE|REVEAL,6,4,0,2,0.831258906,0
+nonstatin-lower-apo-lower-events,10,IMPROVE-IT|FOURIER|ODYSSEY-Outcomes|ILLUMINATE|ACCELERATE|REVEAL,6,4,0,2,0.711990000,0
+nonstatin-lower-apo-lower-events,15,IMPROVE-IT|FOURIER|ODYSSEY-Outcomes|ILLUMINATE|ACCELERATE|REVEAL,6,4,0,2,0.626452656,0
+nonstatin-lower-apo-lower-events,20,IMPROVE-IT|FOURIER|ODYSSEY-Outcomes|ILLUMINATE|ACCELERATE|REVEAL,6,4,0,2,0.563200000,0
+oil-refining-lower-tocopherols,0,Flakelar et al. 2022|Rincón-Cervera et al. 2024,2,2,0,0,1.000000000,1
+oil-refining-lower-tocopherols,5,Flakelar et al. 2022|Rincón-Cervera et al. 2024,2,2,0,0,0.902500000,1
+oil-refining-lower-tocopherols,10,Flakelar et al. 2022|Rincón-Cervera et al. 2024,2,2,0,0,0.810000000,0
+oil-refining-lower-tocopherols,15,Flakelar et al. 2022|Rincón-Cervera et al. 2024,2,2,0,0,0.722500000,0
+oil-refining-lower-tocopherols,20,Flakelar et al. 2022|Rincón-Cervera et al. 2024,2,2,0,0,0.640000000,0
+oil-heating-lower-tocopherols,0,Corsini et al. 2009|Řeblová et al. 2009,2,2,0,0,1.000000000,1
+oil-heating-lower-tocopherols,5,Corsini et al. 2009|Řeblová et al. 2009,2,2,0,0,0.902500000,1
+oil-heating-lower-tocopherols,10,Corsini et al. 2009|Řeblová et al. 2009,2,2,0,0,0.810000000,0
+oil-heating-lower-tocopherols,15,Corsini et al. 2009|Řeblová et al. 2009,2,2,0,0,0.722500000,0
+oil-heating-lower-tocopherols,20,Corsini et al. 2009|Řeblová et al. 2009,2,2,0,0,0.640000000,0
