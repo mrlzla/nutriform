@@ -3,6 +3,7 @@ public import NutriForm.ClaimGuides
 public import NutriForm.Validation.ClaimTransfer
 public import NutriForm.Validation.Reliability
 public import NutriForm.Validation.Expanded
+public import NutriForm.Validation.MechanismChecks
 public import NutriForm.Numbers
 public import NutriForm.Validation.DiabetesLong
 public import Lean.Data.Json
@@ -17,7 +18,7 @@ def help := "nutriform claims evaluate [1-7]\n" ++
   "nutriform claims absolute ID BASELINE_PER_1000\n" ++
   "nutriform claims compare FAMILY [MARGIN]\n" ++
   "nutriform claims validate [csv|rows|models] | claims export\n" ++
-  "nutriform claims reliability [directions|rows|stress|expanded|survival|selection]"
+  "nutriform claims reliability [directions|rows|stress|expanded|survival|selection|mechanisms|mechanism-stress]"
 
 def invalid (msg : String := "") : IO UInt32 := do
   if !msg.isEmpty then IO.eprintln msg
@@ -239,6 +240,15 @@ def topicJson (t : Topic) : Option Json := do
     ("models",toJson (← modelRows t))]
 
 def reliability (mode : String) : IO UInt32 := do
+  if ["mechanisms","mechanism-stress"].contains mode then
+    match MechanismChecks.report mode with
+    | .error msg =>
+      IO.eprintln msg
+      return 1
+    | .ok (header,rows) =>
+      IO.println header
+      for row in rows do IO.println (csv row)
+      return 0
   let config ← match Expanded.table mode with
     | none => pure (Reliability.table mode)
     | some (header,runTable) => do
@@ -247,7 +257,7 @@ def reliability (mode : String) : IO UInt32 := do
         return 1
       pure (some (header,fun f => runTable f (panel.filter (·.family == f.id))))
   let some (header,report) := config
-    | return ← invalid "Choose directions, rows, stress, expanded, survival or selection."
+    | return ← invalid "Choose directions, rows, stress, expanded, survival, selection, mechanisms or mechanism-stress."
   let mut output := #[header]
   for family in families do
     let some rows := report family | do

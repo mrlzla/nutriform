@@ -913,6 +913,11 @@ def statusFor (key : String) (p : Policy) (margin error : Rat := 0) : Option Sta
   (r.estimate - 1/3).abs < 1e-10
 #guard (Validation.ReliabilityFit.fitWithSE [1] [] 1 0).isNone
 
+#guard Validation.MechanismChecks.winProb (1/5) 2 [(true,false),(true,false),(true,false)] == 112/125
+#guard Validation.MechanismChecks.winProb (1/5) 1 [(false,false)] == 0
+#guard !(Validation.MechanismResult.mk "family" "A" ["A"] "unit" 1 1 1).valid
+#guard Validation.OmegaResponse.panel.any (fun rs => rs.length == 13)
+
 end ClaimLayerTests
 
 namespace OilContextTests
